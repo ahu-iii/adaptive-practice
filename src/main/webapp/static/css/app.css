@@ -362,7 +362,7 @@ label.option:hover { background: var(--surface-sunk); }
 .auth-side {
     position: relative; overflow: hidden; isolation: isolate;
     display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-8);
-    padding: var(--sp-12);
+    padding: var(--sp-12) var(--sp-12) var(--sp-12) 38px;
     background: var(--navy-800); color: var(--navy-100);
 }
 .auth-side > * { position: relative; z-index: 1; }
@@ -373,7 +373,7 @@ label.option:hover { background: var(--surface-sunk); }
 /* 复习曲线：铺在左侧下半部，向右出血，不参与布局 */
 .auth-side > .auth-curve {
     /* left 让曲线起点和标题左边对齐；bottom 给页脚文字留出位置 */
-    position: absolute; z-index: 0; left: 24px; bottom: 92px;
+    position: absolute; z-index: 0; left: 10px; bottom: 92px;
     width: 108%; max-width: none; height: auto;
     pointer-events: none; user-select: none;
 }
