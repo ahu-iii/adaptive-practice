@@ -497,8 +497,24 @@ a.stem-cell:hover { color: var(--navy-600); text-decoration: underline; }
 .check input { margin: 0; accent-color: var(--navy-800); }
 .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--sp-2); }
 
-/* 导入错误清单：每行一个问题 */
+/* 导入错误：汇总表 + 可折叠的逐行明细 */
+.import-issues { display: grid; gap: var(--sp-4); }
+.import-issues .panel-header { margin-bottom: 0; }
 .issue-list { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
+.num-list { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* 折叠区：箭头随展开旋转 */
+.disclosure > summary {
+    display: inline-flex; align-items: center; gap: var(--sp-2);
+    padding: var(--sp-1) 0; list-style: none; cursor: pointer;
+    font-weight: 600; color: var(--ink);
+}
+.disclosure > summary::-webkit-details-marker { display: none; }
+.disclosure > summary .muted { font-weight: 400; }
+.disclosure > summary .icon { transition: transform var(--dur-fast) ease-out; }
+.disclosure[open] > summary .icon { transform: rotate(90deg); }
+.disclosure > summary:hover { color: var(--navy-600); }
+.disclosure > .table-wrap { margin-top: var(--sp-3); animation: enter var(--dur) var(--ease-out); }
 
 /* ---------- 登录页 ---------- */
 .auth {

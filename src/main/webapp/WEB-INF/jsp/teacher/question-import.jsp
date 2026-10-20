@@ -19,28 +19,68 @@
     </c:if>
 
     <c:if test="${not empty result && not result.ok}">
-        <section class="panel">
+        <section class="panel import-issues">
             <div class="alert alert-error" role="alert">
                 <ui:icon name="circle-alert"/>
-                <span>有 ${fn:length(result.errors)} 行不合格，整份文件都没有导入。按下面的提示改好后重新上传。</span>
+                <span>有 ${fn:length(result.errors)} 行不合格，整份文件都没有导入。先按下面的汇总把问题改掉，再重新上传。</span>
+            </div>
+
+            <div class="panel-header">
+                <div>
+                    <h2>问题汇总</h2>
+                    <p>同样的问题合成一条，影响行数多的排在前面。行号是 Excel 里看到的行号。</p>
+                </div>
+                <c:if test="${not empty result.report}">
+                    <a class="btn btn-secondary btn-sm" href="${ctx}/teacher/questions/import/report"><ui:icon name="download" cls="icon-sm"/>下载错误报告</a>
+                </c:if>
             </div>
             <div class="table-wrap">
                 <table class="table">
-                    <thead><tr><th class="num">行号</th><th>问题</th></tr></thead>
+                    <thead><tr><th>问题</th><th>出现在第几行</th><th class="num">行数</th></tr></thead>
                     <tbody>
-                    <c:forEach var="e" items="${result.errors}">
+                    <c:forEach var="g" items="${result.groups}">
                         <tr>
-                            <td class="num">第 ${e.rowNum} 行</td>
-                            <td>
-                                <ul class="issue-list">
-                                    <c:forEach var="m" items="${e.messages}"><li><c:out value="${m}"/></li></c:forEach>
-                                </ul>
-                            </td>
+                            <td><c:out value="${g.message}"/></td>
+                            <td class="num-list">${g.rowsText}</td>
+                            <td class="num">${g.count}</td>
                         </tr>
                     </c:forEach>
                     </tbody>
                 </table>
             </div>
+            <c:if test="${not empty result.report}">
+                <p class="hint">错误报告就是你上传的文件，最后多了一列“问题”，写着每个出错行的原因。直接在这份文件里改，改好后上传它即可，“问题”这一列会被忽略。</p>
+            </c:if>
+
+            <details class="disclosure">
+                <summary>
+                    <ui:icon name="chevron-right" cls="icon-sm"/>
+                    逐行明细
+                    <span class="muted">
+                        <c:choose>
+                            <c:when test="${result.hiddenRows > 0}">（页面列出前 ${fn:length(result.preview)} 行，其余 ${result.hiddenRows} 行见错误报告）</c:when>
+                            <c:otherwise>（共 ${fn:length(result.preview)} 行）</c:otherwise>
+                        </c:choose>
+                    </span>
+                </summary>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th class="num">行号</th><th>问题</th></tr></thead>
+                        <tbody>
+                        <c:forEach var="e" items="${result.preview}">
+                            <tr>
+                                <td class="num">第 ${e.rowNum} 行</td>
+                                <td>
+                                    <ul class="issue-list">
+                                        <c:forEach var="m" items="${e.messages}"><li><c:out value="${m}"/></li></c:forEach>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </c:forEach>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
         </section>
     </c:if>
 

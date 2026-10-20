@@ -2,6 +2,7 @@ package com.blaise.practice.controller;
 
 import com.blaise.practice.service.BizException;
 import com.blaise.practice.service.CourseService;
+import com.blaise.practice.service.ImportErrorReport.Report;
 import com.blaise.practice.service.QuestionImportService;
 import com.blaise.practice.service.QuestionImportService.ImportResult;
 import com.blaise.practice.util.WebUtil;
@@ -11,6 +12,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.Part;
 
 import java.io.IOException;
@@ -20,12 +22,18 @@ import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Locale;
 
-/** 教师：Excel 批量导入题目、下载导入模板。 */
-@WebServlet(urlPatterns = {"/teacher/questions/import", "/teacher/questions/template"})
+/** 教师：Excel 批量导入题目、下载导入模板、下载上一次导入的错误报告。 */
+@WebServlet(urlPatterns = {"/teacher/questions/import", "/teacher/questions/template", "/teacher/questions/import/report"})
 @MultipartConfig(maxFileSize = QuestionImportServlet.MAX_FILE_BYTES, maxRequestSize = QuestionImportServlet.MAX_FILE_BYTES + 64 * 1024)
 public class QuestionImportServlet extends HttpServlet {
 
     static final long MAX_FILE_BYTES = 2 * 1024 * 1024;
+
+    /**
+     * 最近一次导入失败的错误报告放在 Session 里：只有上传的人能下载，下次导入或退出登录就没了。
+     * 文件不超过 2 MB，每个会话只留一份。
+     */
+    private static final String SESSION_REPORT = "importErrorReport";
 
     private final CourseService courseService = new CourseService();
     private final QuestionImportService importService = new QuestionImportService();
@@ -33,10 +41,21 @@ public class QuestionImportServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         if ("/teacher/questions/template".equals(req.getServletPath())) {
-            String filename = URLEncoder.encode("题目导入模板.xlsx", StandardCharsets.UTF_8).replace("+", "%20");
             resp.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            resp.setHeader("Content-Disposition", "attachment; filename=\"template.xlsx\"; filename*=UTF-8''" + filename);
+            attachment(resp, "题目导入模板.xlsx", "template.xlsx");
             importService.writeTemplate(resp.getOutputStream());
+            return;
+        }
+        if ("/teacher/questions/import/report".equals(req.getServletPath())) {
+            HttpSession session = req.getSession(false);
+            Report report = session == null ? null : (Report) session.getAttribute(SESSION_REPORT);
+            if (report == null) {
+                throw BizException.notFound("错误报告已经失效，请重新上传文件");
+            }
+            resp.setContentType(report.getContentType());
+            resp.setContentLength(report.getContent().length);
+            attachment(resp, report.getFileName(), "error-report" + (report.getFileName().endsWith(".xls") ? ".xls" : ".xlsx"));
+            resp.getOutputStream().write(report.getContent());
             return;
         }
         showPage(req, resp, WebUtil.paramLong(req, "courseId"), null, null);
@@ -49,16 +68,22 @@ public class QuestionImportServlet extends HttpServlet {
         }
         long teacherId = WebUtil.currentUser(req).getId();
         Long courseId = WebUtil.paramLong(req, "courseId");
+        // 新的一次导入开始，上一次的错误报告作废
+        req.getSession().removeAttribute(SESSION_REPORT);
         try {
             if (courseId == null) {
                 throw new BizException("请选择要导入到哪门课");
             }
             Part file = filePart(req);
-            ImportResult result;
+            byte[] data;
             try (InputStream in = file.getInputStream()) {
-                result = importService.importExcel(in, courseId, teacherId);
+                data = in.readAllBytes();
             }
+            ImportResult result = importService.importExcel(data, file.getSubmittedFileName(), courseId, teacherId);
             if (!result.isOk()) {
+                if (result.getReport() != null) {
+                    req.getSession().setAttribute(SESSION_REPORT, result.getReport());
+                }
                 showPage(req, resp, courseId, result, null);
                 return;
             }
@@ -77,6 +102,13 @@ public class QuestionImportServlet extends HttpServlet {
         } catch (SQLException e) {
             throw new ServletException(e);
         }
+    }
+
+    /** 下载文件名：中文名用 RFC 5987 的 filename*，老浏览器退回 ASCII 名。 */
+    private static void attachment(HttpServletResponse resp, String fileName, String asciiFallback) {
+        String encoded = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");
+        resp.setHeader("Content-Disposition",
+                "attachment; filename=\"" + asciiFallback + "\"; filename*=UTF-8''" + encoded);
     }
 
     private static Part filePart(HttpServletRequest req) throws IOException, ServletException {

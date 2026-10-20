@@ -100,6 +100,7 @@
 | 分页 | `<ui:pager page="${page}" path="/teacher/questions" unit="道"/>` | 保留当前查询参数，只换 `page` |
 | 行内操作 | `.row-actions`，删除用 `.btn-ghost.is-danger` | 写操作是 POST 表单；`form[data-confirm]` 提交前确认 |
 | 弹出小表单 | `details.pop` › `summary` + `.pop-body` | 改名、加子项这类一两个字段的操作；同时只开一个，Esc 关闭，小屏改为行内展开 |
+| 折叠区 | `details.disclosure` › `summary`（前面放 `<ui:icon name="chevron-right" cls="icon-sm"/>`） | 次要的长内容，例如导入失败的逐行明细；展开时箭头转 90° |
 | 多项勾选 | `.check-grid` › `label.check` | 选课学生、判断题对错这类可点的选项块 |
 | 选项编辑 | `.option-editor` › `.option-edit`（`.answer-pick` + `.option-letter` + `.input`） | 题目表单里勾正确答案，用绿色（正确）而不是红色 |
 | 题目 | `.question` › `.question-meta` + `.stem` + `.options` › `.option` | 作答时选项用 `label.option` 包住 radio / checkbox |

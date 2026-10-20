@@ -14,6 +14,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -22,11 +23,14 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Excel 批量导入题目。规则：
  * <ul>
- *     <li>只要有一行不合格，整份文件都不导入，并列出每一行的问题，改好后重新上传；</li>
+ *     <li>只要有一行不合格，整份文件都不导入。页面按问题归类汇总，逐行明细只列前 {@value #PREVIEW_ROWS} 行，
+ *         完整内容在错误报告里（原文件加一列“问题”，见 {@link ImportErrorReport}），改好后重新上传；</li>
  *     <li>和课程里已有题目（或文件里前面的行）题型、题干相同的，算重复题，跳过不报错；</li>
  *     <li>合格的题目在一个事务里写入，状态为“已启用”，来源为“Excel 导入”。</li>
  * </ul>
@@ -34,6 +38,10 @@ import java.util.Set;
 public class QuestionImportService {
 
     public static final int MAX_ROWS = 1000;
+    /** 页面上逐行明细最多列多少行，再多就看错误报告。 */
+    public static final int PREVIEW_ROWS = 20;
+
+    private static final Logger LOG = Logger.getLogger(QuestionImportService.class.getName());
 
     private final QuestionDao questionDao = new QuestionDao();
     private final KnowledgePointDao kpDao = new KnowledgePointDao();
@@ -55,6 +63,7 @@ public class QuestionImportService {
         private int imported;
         private int duplicates;
         private final List<RowError> errors = new ArrayList<>();
+        private ImportErrorReport.Report report;
 
         public int getImported() {
             return imported;
@@ -71,16 +80,40 @@ public class QuestionImportService {
         public boolean isOk() {
             return errors.isEmpty();
         }
+
+        /** 按问题内容归类，影响行数多的在前。 */
+        public List<ImportErrorReport.ErrorGroup> getGroups() {
+            return ImportErrorReport.group(errors);
+        }
+
+        /** 页面上逐行列出的前几行。 */
+        public List<RowError> getPreview() {
+            return errors.subList(0, Math.min(PREVIEW_ROWS, errors.size()));
+        }
+
+        /** 没在页面上列出、只在错误报告里的行数。 */
+        public int getHiddenRows() {
+            return Math.max(0, errors.size() - PREVIEW_ROWS);
+        }
+
+        /** 错误报告；生成失败时为 null，页面上就不显示下载按钮。 */
+        public ImportErrorReport.Report getReport() {
+            return report;
+        }
     }
 
-    public ImportResult importExcel(InputStream in, long courseId, long teacherId) throws SQLException {
+    /**
+     * @param data     上传的文件内容（已限制大小）。要读两遍：先校验，出错时再在原文件上生成错误报告
+     * @param fileName 上传时的文件名，用来给错误报告命名
+     */
+    public ImportResult importExcel(byte[] data, String fileName, long courseId, long teacherId) throws SQLException {
         courseService.requireOwned(courseId, teacherId);
         KpResolver kps = new KpResolver(kpDao.findByCourse(courseId));
         Set<String> seen = new HashSet<>(questionDao.findDedupKeys(courseId));
 
         ImportResult result = new ImportResult();
         List<Question> toInsert = new ArrayList<>();
-        try (Workbook wb = open(in)) {
+        try (Workbook wb = open(new ByteArrayInputStream(data))) {
             Sheet sheet = wb.getSheetAt(0);
             DataFormatter formatter = new DataFormatter();
             FormulaEvaluator evaluator = wb.getCreationHelper().createFormulaEvaluator();
@@ -116,6 +149,12 @@ public class QuestionImportService {
         }
 
         if (!result.isOk()) {
+            try {
+                result.report = ImportErrorReport.build(data, result.errors, fileName);
+            } catch (IOException | RuntimeException e) {
+                // 报告只是辅助，生成失败不影响页面上的错误清单
+                LOG.log(Level.WARNING, "生成导入错误报告失败", e);
+            }
             return result;
         }
         TxManager.inTx(() -> {
