@@ -60,6 +60,10 @@ src/main/webapp/WEB-INF/jsp/    页面，浏览器不能直接访问
 src/main/webapp/static/         css / js
 ```
 
+## 界面设计
+
+设计系统「红笔批改」：蓝黑墨水色的界面，只有批改和出错用红笔。规范见 [docs/design/DESIGN.md](docs/design/DESIGN.md)，启动后可以在 `/static/styleguide.html` 看到所有组件。页面用 `WEB-INF/tags` 里的 `<ui:app>`、`<ui:bare>`、`<ui:icon>` 标签搭骨架。
+
 ## 约定
 
 - 配置和密钥只从环境变量（或本地 `app.properties`）读取，仓库里不出现任何密钥。

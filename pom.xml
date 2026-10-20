@@ -14,6 +14,8 @@
         <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- WAR 内文件写入真实打包时间；否则时间戳固定为 1980 年，浏览器和 Tomcat 会误用旧缓存 -->
+        <project.build.outputTimestamp>${maven.build.timestamp}</project.build.outputTimestamp>
 
         <servlet-api.version>6.0.0</servlet-api.version>
         <jstl-api.version>3.0.0</jstl-api.version>

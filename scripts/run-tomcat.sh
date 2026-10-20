@@ -38,6 +38,8 @@ cp "$ROOT/setenv.sh" "$CATALINA_BASE/bin/setenv.sh"
 
 (cd "$ROOT" && mvn -q -DskipTests package)
 rm -rf "$CATALINA_BASE/webapps/adaptive-practice" "$CATALINA_BASE/webapps/adaptive-practice.war"
+# WAR 里的文件时间戳是固定值，Tomcat 会误以为旧的 JSP 编译结果仍然有效，所以每次清掉
+rm -rf "$CATALINA_BASE/work/Catalina/localhost/adaptive-practice"
 cp "$ROOT/target/adaptive-practice.war" "$CATALINA_BASE/webapps/"
 
 echo "启动中：http://localhost:$PORT/adaptive-practice/"

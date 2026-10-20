@@ -26,6 +26,8 @@ public class AppContextListener implements ServletContextListener {
     public void contextInitialized(ServletContextEvent sce) {
         DbUtil.init();
         LOG.info("连接池已初始化");
+        // 静态资源版本号，拼在 css/js/图标的 URL 上；每次部署都会变，浏览器不会用到旧文件
+        sce.getServletContext().setAttribute("assetVersion", Long.toString(System.currentTimeMillis(), 36));
     }
 
     @Override

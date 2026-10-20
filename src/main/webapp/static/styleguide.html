@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>组件示例 · 自适应练习与复习系统</title>
+    <link rel="stylesheet" href="css/app.css">
+    <style>
+        /* 只用于本示例页的排版，不属于设计系统 */
+        .sg { max-width: 1040px; margin: 0 auto; padding: var(--sp-8) var(--sp-4) var(--sp-12); display: grid; gap: var(--sp-8); }
+        .sg-section { display: grid; gap: var(--sp-4); }
+        .sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+        .sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
+        .sg-swatch { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--surface); font-size: var(--text-sm); }
+        .sg-swatch i { display: block; height: 56px; }
+        .sg-swatch div { padding: var(--sp-2) var(--sp-3); display: grid; }
+        .sg-swatch code { font: var(--text-xs)/1.4 var(--font-mono); color: var(--ink-2); }
+        .sg-type { display: grid; gap: var(--sp-3); }
+        .sg-type > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--sp-4); align-items: baseline; }
+        .sg-type code { font: var(--text-xs) var(--font-mono); color: var(--ink-2); }
+        .sg-nav { width: 240px; border-radius: var(--r-md); }
+        .sg-nav.sidebar { position: static; height: auto; }
+        @media (max-width: 900px) { .sg-nav.sidebar { flex-direction: column; align-items: stretch; } .sg-nav .nav { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<main class="sg">
+    <header class="page-header">
+        <div>
+            <h1>组件示例</h1>
+            <p>设计系统「红笔批改」的令牌和组件，全部直接使用 <code>static/css/app.css</code>。规则见 <code>docs/design/DESIGN.md</code>。</p>
+        </div>
+    </header>
+
+    <section class="sg-section">
+        <h2>颜色</h2>
+        <div class="sg-swatches">
+            <div class="sg-swatch"><i style="background:var(--navy-800)"></i><div>蓝黑墨水<code>--navy-800 #1D2B4A</code></div></div>
+            <div class="sg-swatch"><i style="background:var(--navy-600)"></i><div>蓝黑悬停<code>--navy-600 #33467A</code></div></div>
+            <div class="sg-swatch"><i style="background:var(--paper)"></i><div>纸面<code>--paper #F2F4F8</code></div></div>
+            <div class="sg-swatch"><i style="background:var(--surface)"></i><div>纸白<code>--surface #FFFFFF</code></div></div>
+            <div class="sg-swatch"><i style="background:var(--ink)"></i><div>正文墨色<code>--ink #1B2232</code></div></div>
+            <div class="sg-swatch"><i style="background:var(--ink-2)"></i><div>次要文字<code>--ink-2 #545D70</code></div></div>
+            <div class="sg-swatch"><i style="background:var(--line-strong)"></i><div>控件边框<code>--line-strong #B7C0CF</code></div></div>
+            <div class="sg-swatch"><i style="background:var(--pen)"></i><div>批改红（只表示“错”）<code>--pen #D0202E</code></div></div>
+            <div class="sg-swatch"><i style="background:var(--ok)"></i><div>正确 / 已启用<code>--ok #1F7349</code></div></div>
+            <div class="sg-swatch"><i style="background:var(--warn)"></i><div>待处理<code>--warn #8F5400</code></div></div>
+            <div class="sg-swatch"><i style="background:var(--info)"></i><div>进行中<code>--info #2B5592</code></div></div>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2>文字</h2>
+        <div class="sg-type">
+            <div><code>28 / 700 黑体</code><h1>页面标题</h1></div>
+            <div><code>22 / 700 黑体</code><h2>区块标题</h2></div>
+            <div><code>16 / 700 黑体</code><h3>小标题</h3></div>
+            <div><code>14 / 400 黑体</code><p>正文和界面文字。按钮、表格、表单都用这个字号。</p></div>
+            <div><code>18 / 500 宋体</code><p class="stem">题干和选项用宋体，和印刷试卷一致。</p></div>
+            <div><code>26 手写体</code><span class="remark">概念不清</span></div>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2>按钮</h2>
+        <div class="sg-row">
+            <button class="btn btn-primary" type="button">开始复习</button>
+            <button class="btn btn-secondary" type="button">查看解析</button>
+            <button class="btn btn-ghost" type="button">跳过</button>
+            <button class="btn btn-danger" type="button">删除题目</button>
+            <button class="btn btn-primary" type="button" disabled>发布练习</button>
+            <button class="btn btn-secondary btn-sm" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="icons/sprite.svg#plus"/></svg>新建</button>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2>表单</h2>
+        <div class="grid-2">
+            <div class="form">
+                <div class="field">
+                    <label for="sg-title">练习名称</label>
+                    <input class="input" id="sg-title" value="第三章 Servlet 生命周期">
+                    <span class="hint">学生在练习列表里看到的名字。</span>
+                </div>
+                <div class="field">
+                    <label for="sg-search">搜索题目</label>
+                    <div class="input-group">
+                        <svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#search"/></svg>
+                        <input class="input" id="sg-search" placeholder="题干关键词">
+                    </div>
+                </div>
+            </div>
+            <div class="form">
+                <div class="field">
+                    <label for="sg-type">题型</label>
+                    <select class="select" id="sg-type"><option>单选</option><option>多选</option><option>判断</option><option>填空</option><option>简答</option></select>
+                </div>
+                <div class="field">
+                    <label for="sg-end">截止时间</label>
+                    <input class="input" id="sg-end" value="2026-10-18 23:00" aria-invalid="true" aria-describedby="sg-end-err">
+                    <span class="field-error" id="sg-end-err">截止时间必须晚于现在，请重新选择。</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2>提示条与状态标签</h2>
+        <div class="alert alert-error" role="alert"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#circle-alert"/></svg><span>这次练习已经交卷，不能再修改答案。</span></div>
+        <div class="alert alert-info"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#info"/></svg><span>答案每 30 秒自动保存一次。</span></div>
+        <div class="alert alert-success"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#circle-check"/></svg><span>已导入 48 道题，跳过 2 道重复题。</span></div>
+        <div class="sg-row">
+            <span class="chip chip-ok">已启用</span><span class="chip chip-warn">待审核</span><span class="chip chip-err">已驳回</span><span class="chip chip-off">已停用</span>
+            <span class="chip chip-info">作答中</span><span class="chip chip-warn">待复核</span><span class="chip chip-ok">已出分</span>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2>批改（标志性组件）</h2>
+        <div class="grid-2">
+            <article class="panel question">
+                <div class="question-meta"><span>第 <b>2 / 5</b> 题</span><span>单选</span><span>Servlet 生命周期</span><span>累计做错 <b>3</b> 次</span></div>
+                <p class="stem">Servlet 的 init() 方法默认在什么时候被调用？</p>
+                <ol class="options">
+                    <li class="option"><span class="option-letter">A.<svg class="pen-circle" aria-hidden="true"><use href="icons/sprite.svg#pen-circle"/></svg></span><span class="option-text">每次请求到来时</span><svg class="pen-mark" role="img" aria-label="答错"><use href="icons/sprite.svg#pen-cross"/></svg></li>
+                    <li class="option"><span class="option-letter">B.</span><span class="option-text">第一次被请求时</span><svg class="pen-mark" role="img" aria-label="正确答案"><use href="icons/sprite.svg#pen-check"/></svg></li>
+                    <li class="option"><span class="option-letter">C.</span><span class="option-text">Tomcat 关闭时</span></li>
+                    <li class="option"><span class="option-letter">D.</span><span class="option-text">每次 Session 创建时</span></li>
+                </ol>
+                <div class="analysis">
+                    <div class="verdict"><span class="verdict-wrong">回答错误</span><span>正确答案 B</span><span class="score" style="margin-left:auto">0 / 2</span></div>
+                    <span class="remark">概念不清</span>
+                    <p>把 init() 和 service() 混淆了。init() 只在 Servlet 实例化后调用一次，之后每次请求调用的是 service()。</p>
+                    <p class="muted">按 init → service → destroy 的顺序记生命周期。</p>
+                    <p class="note">错因由 AI 分析，仅供参考。</p>
+                </div>
+            </article>
+            <article class="panel question">
+                <div class="question-meta"><span>作答中</span><span>多选</span><span>Filter 与 Listener</span></div>
+                <p class="stem">下面哪些是 Filter 的典型用途？</p>
+                <div class="options" role="group" aria-label="选项">
+                    <label class="option"><input type="checkbox" checked><span class="option-letter">A.</span><span class="option-text">统一设置字符编码</span></label>
+                    <label class="option"><input type="checkbox" checked><span class="option-letter">B.</span><span class="option-text">登录校验</span></label>
+                    <label class="option"><input type="checkbox"><span class="option-letter">C.</span><span class="option-text">渲染 JSP 页面</span></label>
+                    <label class="option"><input type="checkbox"><span class="option-letter">D.</span><span class="option-text">统一异常处理</span></label>
+                </div>
+                <p class="hint">作答时不出现红笔；交卷判分后才显示批改痕迹。</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2>表格与空状态</h2>
+        <div class="grid-2">
+            <div class="panel">
+                <div class="panel-header"><h3>知识点掌握度</h3><p>近 30 天</p></div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>知识点</th><th class="num">已作答</th><th class="num">掌握度</th><th>状态</th></tr></thead>
+                        <tbody>
+                        <tr><td>Servlet 生命周期</td><td class="num">13</td><td class="num">62%</td><td><span class="chip chip-warn">复习中</span></td></tr>
+                        <tr><td>Filter 与 Listener</td><td class="num">8</td><td class="num">85%</td><td><span class="chip chip-ok">已掌握</span></td></tr>
+                        <tr><td>PreparedStatement 与 SQL 注入</td><td class="num">10</td><td class="num">48%</td><td><span class="chip chip-err">薄弱</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="empty">
+                <svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#calendar-clock"/></svg>
+                <strong>今天没有要复习的题</strong>
+                <p>做完练习后，答错的题会自动进入错题本，并在第 1、2、4、7、15 天提醒你复习。</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section">
+        <h2>侧栏导航</h2>
+        <div class="sidebar sg-nav">
+            <span class="brand">自适应练习与复习系统</span>
+            <nav class="nav" aria-label="示例导航">
+                <a class="nav-item is-active" href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#house"/></svg><span>首页</span></a>
+                <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#notebook-pen"/></svg><span>错题本</span><span class="count">12</span></a>
+                <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#calendar-clock"/></svg><span>今日复习</span><span class="count">5</span></a>
+                <span class="nav-item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#gauge"/></svg><span>掌握度</span><span class="soon">即将开放</span></span>
+            </nav>
+        </div>
+    </section>
+</main>
+</body>
+</html>
