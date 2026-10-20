@@ -1,0 +1,635 @@
+<title>界面风格四选一</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Long+Cang&family=Noto+Serif+SC:wght@500;700&display=swap">
+<style>
+/* 布局：页面外壳保持中性、安静；四套风格各自渲染同一个“今日复习”学生界面，用标签切换，整宽展示 */
+:root {
+  --bg: #F3F4F6;
+  --surface: #FFFFFF;
+  --fg: #17191E;
+  --muted: #5B616D;
+  --line: #D9DCE2;
+  --tab-on-bg: #17191E;
+  --tab-on-fg: #FFFFFF;
+  --focus: #2F6FDE;
+  --cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111317; --surface: #1A1D23; --fg: #E8EAEE; --muted: #9DA3AF; --line: #2B3039;
+    --tab-on-bg: #E8EAEE; --tab-on-fg: #111317; --focus: #7FA8F0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111317; --surface: #1A1D23; --fg: #E8EAEE; --muted: #9DA3AF; --line: #2B3039;
+  --tab-on-bg: #E8EAEE; --tab-on-fg: #111317; --focus: #7FA8F0; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 15px/1.6 var(--cjk);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.page { max-width: 1240px; margin: 0 auto; display: grid; gap: 24px; }
+.intro { display: grid; gap: 8px; max-width: 72ch; }
+.intro h1 { margin: 0; font-size: clamp(26px, 4vw, 34px); line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+.intro p { margin: 0; color: var(--muted); }
+.intro strong { color: var(--fg); font-weight: 600; }
+
+.tabs {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  padding-block: 8px; background: var(--bg);
+}
+.tab {
+  display: grid; gap: 8px; text-align: left; cursor: pointer;
+  padding: 12px 14px; border-radius: 10px;
+  background: var(--surface); color: var(--fg);
+  border: 1px solid var(--line); font: inherit;
+}
+.tab:hover { border-color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--tab-on-bg); color: var(--tab-on-fg); border-color: var(--tab-on-bg); }
+.tab:focus-visible, .spec :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tab-name { font-weight: 700; font-size: 15px; line-height: 1.3; }
+.tab-key { font-weight: 600; opacity: .6; margin-right: 6px; }
+.chips { display: flex; gap: 4px; }
+.chips i { width: 18px; height: 18px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
+@media (max-width: 720px) {
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); position: static; }
+}
+
+.brief {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px 40px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px;
+}
+.brief h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.3; text-wrap: balance; }
+.brief .lede { margin: 0; color: var(--muted); }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.swatches span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.swatches i { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(127,127,127,.4); }
+.swatches code { font: 12px/1 "JetBrains Mono", ui-monospace, monospace; color: var(--muted); }
+@media (max-width: 860px) { .brief { grid-template-columns: 1fr; } }
+
+.frame { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.note { color: var(--muted); font-size: 13px; margin: 0; }
+
+/* ============ 共用的产品骨架：四套风格只改变量和标志性细节 ============ */
+.spec {
+  container-type: inline-size;
+  --s-font: var(--cjk);
+  --s-head: var(--cjk);
+  --s-stem: var(--cjk);
+  --s-num: var(--cjk);
+  --s-r: 8px; --s-r-sm: 6px;
+}
+.app {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 640px;
+  background: var(--s-ground); color: var(--s-ink);
+  font: 14px/1.6 var(--s-font);
+}
+.app svg.lucide { width: 18px; height: 18px; stroke-width: 1.75; flex: none; }
+.nav { display: flex; flex-direction: column; gap: 2px; padding: 20px 12px; background: var(--s-nav-bg); color: var(--s-nav-ink); }
+.brand { display: block; padding: 0 10px 18px; font: 700 15px/1.35 var(--s-head); color: var(--s-brand, inherit); }
+.nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--s-r-sm); color: inherit; text-decoration: none; white-space: nowrap; }
+.nav a:hover { background: var(--s-nav-hover); }
+.nav a.on { background: var(--s-nav-on-bg); color: var(--s-nav-on-ink); font-weight: 600; }
+.nav .count { margin-left: auto; font: 600 13px/1 var(--s-num); font-variant-numeric: tabular-nums; }
+.me { margin-top: auto; padding: 16px 10px 0; font-size: 13px; color: var(--s-nav-muted); display: grid; gap: 2px; }
+.me b { color: var(--s-nav-ink); font-weight: 600; }
+
+.work { display: grid; gap: 20px; padding: 24px 28px; min-width: 0; align-content: start; }
+.work-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.work-head h2 { margin: 0; font: 700 26px/1.25 var(--s-head); color: var(--s-title, var(--s-ink)); }
+.work-head p { margin: 4px 0 0; color: var(--s-muted); }
+.head-side { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.work-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
+
+.q { position: relative; background: var(--s-panel); border: var(--s-border); border-radius: var(--s-r); padding: 24px; min-width: 0; }
+.q-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--s-muted); font-size: 13px; }
+.q-meta b { color: var(--s-ink); font-weight: 600; font-family: var(--s-num); font-variant-numeric: tabular-nums; }
+.stem { margin: 14px 0 18px; font: 500 18px/1.6 var(--s-stem); color: var(--s-ink); }
+.opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.opt { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--s-line); border-radius: var(--s-r-sm); }
+.opt-t { flex: 1; min-width: 0; }
+.let { flex: none; display: inline-grid; place-items: center; min-width: 28px; height: 26px; font: 700 15px/1 var(--s-num); }
+.tag { flex: none; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.tag-err { color: var(--s-err); background: var(--s-err-bg); }
+.tag-ok { color: var(--s-ok); background: var(--s-ok-bg); }
+.opt.is-chosen { border-color: var(--s-err); }
+.opt.is-correct { border-color: var(--s-ok); }
+
+.result { margin-top: 20px; display: grid; gap: 10px; padding: 16px; border-radius: var(--s-r-sm); background: var(--s-soft); }
+.result-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-weight: 600; }
+.result-line .bad { color: var(--s-err); display: inline-flex; align-items: center; gap: 6px; }
+.why { display: grid; gap: 6px; }
+.why-type { font-weight: 700; color: var(--s-ink); }
+.why p { margin: 0; }
+.why .tip { color: var(--s-muted); }
+.ai-note { font-size: 12px; color: var(--s-muted); }
+.sched { font-size: 13px; color: var(--s-muted); }
+.sched b { color: var(--s-ink); font-family: var(--s-num); font-variant-numeric: tabular-nums; }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; font: 600 14px/1 var(--s-font); border-radius: var(--s-r-sm); border: 1.5px solid transparent; cursor: pointer; white-space: nowrap; }
+.btn-primary { background: var(--s-primary); color: var(--s-on-primary); }
+.btn-primary:hover { filter: brightness(1.1); }
+.btn-secondary { background: transparent; color: var(--s-ink); border-color: var(--s-line-strong); }
+.btn-ghost { background: transparent; color: var(--s-muted); }
+.btn-ghost:hover { color: var(--s-ink); }
+.btn-danger { background: var(--s-err); color: var(--s-on-err, #fff); }
+
+.side { display: grid; gap: 16px; min-width: 0; }
+.panel { background: var(--s-panel); border: var(--s-border); border-radius: var(--s-r); padding: 16px 18px; }
+.panel h3 { margin: 0 0 12px; font: 700 15px/1.3 var(--s-head); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.panel h3 small { font: 400 12px/1 var(--s-font); color: var(--s-muted); }
+.queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.queue li { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; }
+.queue .n { font: 700 14px/1 var(--s-num); width: 18px; text-align: right; font-variant-numeric: tabular-nums; color: var(--s-muted); }
+.queue .k { flex: 1; min-width: 0; }
+.queue .s { font-size: 12px; color: var(--s-muted); }
+.queue li.done .s { color: var(--s-ok); }
+.queue li.now { font-weight: 600; }
+.queue li.now .s { color: var(--s-err); }
+
+.mastery { display: grid; gap: 10px; }
+.m-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 13px; }
+.m-val { font: 600 14px/1.2 var(--s-num); font-variant-numeric: tabular-nums; }
+.m-row.low .m-val { color: var(--s-err); }
+.bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--s-track); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--s-bar); border-radius: inherit; }
+.m-row.low .bar i { background: var(--s-err); }
+
+.kit { display: grid; gap: 12px; padding-top: 18px; border-top: 1px solid var(--s-line); }
+.kit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.kit-label { font-size: 12px; color: var(--s-muted); width: 56px; flex: none; }
+.field { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; min-width: 0; width: 240px; max-width: 100%; border: 1.5px solid var(--s-focus); border-radius: var(--s-r-sm); background: var(--s-panel); color: var(--s-ink); box-shadow: 0 0 0 3px var(--s-focus-ring); }
+.field input { border: 0; outline: 0; background: transparent; font: inherit; color: inherit; min-width: 0; flex: 1; caret-color: var(--s-focus); }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; font-size: 12px; font-weight: 600; border-radius: 999px; }
+.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.c-ok { color: var(--s-ok); background: var(--s-ok-bg); }
+.c-warn { color: var(--s-warn); background: var(--s-warn-bg); }
+.c-err { color: var(--s-err); background: var(--s-err-bg); }
+.c-off { color: var(--s-muted); background: var(--s-soft); }
+.c-info { color: var(--s-info); background: var(--s-info-bg); }
+
+.app ::selection { background: var(--s-select); color: var(--s-ink); }
+
+/* 窄屏：侧栏变成顶部横向导航，复习队列移到题目下方 */
+@container (max-width: 860px) {
+  .app { grid-template-columns: 1fr; min-height: 0; }
+  .nav { flex-direction: row; align-items: center; overflow-x: auto; padding: 10px 12px; gap: 4px; }
+  .brand { padding: 0 10px 0 4px; white-space: nowrap; }
+  .me { display: none; }
+  .work { padding: 20px 16px; }
+  .work-grid { grid-template-columns: 1fr; }
+}
+
+/* ============ A 答题卡 ============ */
+.sp-a {
+  --s-ground: #FFFFFF; --s-panel: #FFFFFF; --s-ink: #232529; --s-muted: #686C74;
+  --s-print: #D23A55; --s-line: #F2B6C0; --s-line-strong: #D23A55;
+  --s-border: 1.5px solid #F2B6C0; --s-r: 4px; --s-r-sm: 3px;
+  --s-nav-bg: #FFFFFF; --s-nav-ink: #232529; --s-nav-muted: #686C74; --s-nav-hover: #FFF1F3;
+  --s-nav-on-bg: #232529; --s-nav-on-ink: #FFFFFF; --s-brand: #D23A55; --s-title: #D23A55;
+  --s-primary: #232529; --s-on-primary: #FFFFFF;
+  --s-err: #B4232F; --s-err-bg: #FCE8EA; --s-ok: #1E7346; --s-ok-bg: #E4F3EA;
+  --s-warn: #9A5B00; --s-warn-bg: #FFF2DB; --s-info: #2E5C9A; --s-info-bg: #E8F0FA;
+  --s-soft: #FFF6F7; --s-track: #FBE3E7; --s-bar: #232529;
+  --s-focus: #D23A55; --s-focus-ring: rgba(210,58,85,.16); --s-select: #F8C9D1;
+  --s-num: "Barlow Condensed", "Arial Narrow", var(--cjk);
+}
+.sp-a .nav { border-right: 1.5px solid #F2B6C0; }
+.sp-a .q { padding-left: 44px; }
+.sp-a .q::before {
+  /* 答题卡左缘的定位标记 */
+  content: ""; position: absolute; left: 14px; top: 24px; bottom: 24px; width: 12px;
+  background: repeating-linear-gradient(to bottom, #232529 0 6px, transparent 6px 22px);
+}
+.sp-a .let { min-width: 40px; height: 22px; color: #D23A55; border: 1.5px solid #D23A55; border-radius: 2px; font-size: 15px; }
+.sp-a .opt.is-chosen .let { background: #232529; border-color: #232529; color: #FFFFFF; }
+.sp-a .opt { border-color: transparent; border-bottom: 1px dashed #F2B6C0; border-radius: 0; padding-inline: 4px; }
+.sp-a .opt.is-chosen, .sp-a .opt.is-correct { border-color: transparent; border-bottom-color: #F2B6C0; }
+.sp-a .tag { border-radius: 2px; }
+.sp-a .result { border: 1.5px solid #F2B6C0; background: #FFFFFF; }
+.sp-a .why-type { color: #D23A55; }
+.sp-a .chip { border-radius: 2px; }
+.sp-a .chip::before { border-radius: 1px; }
+.sp-a .work-head h2 { letter-spacing: .04em; }
+/* 复习队列画成涂卡格 */
+.sp-a .queue { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.sp-a .queue li { flex-direction: column; gap: 4px; padding: 0; }
+.sp-a .queue .n { width: auto; text-align: center; color: #D23A55; }
+.sp-a .queue .cell { width: 100%; height: 26px; border: 1.5px solid #D23A55; border-radius: 2px; }
+.sp-a .queue li.done .cell { background: #232529; border-color: #232529; }
+.sp-a .queue li.now .cell { border: 2.5px solid #232529; }
+.sp-a .queue .k, .sp-a .queue .s { display: none; }
+.sp-a .queue-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 10px; font-size: 12px; color: #686C74; }
+.sp-a .queue-legend i { display: inline-block; width: 12px; height: 9px; margin-right: 4px; border: 1.5px solid #D23A55; border-radius: 1px; vertical-align: -1px; }
+.sp-a .queue-legend i.f { background: #232529; border-color: #232529; }
+/* 掌握度画成十格涂卡 */
+.sp-a .bar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; height: 12px; background: none; border-radius: 0; }
+.sp-a .bar i { display: none; }
+.sp-a .bar b { border: 1.5px solid #F2B6C0; border-radius: 1px; }
+.sp-a .bar b.f { background: #232529; border-color: #232529; }
+.sp-a .m-row.low .bar b.f { background: #B4232F; border-color: #B4232F; }
+.sp-a .m-val { font-size: 16px; }
+
+/* ============ B 红笔批改 ============ */
+.sp-b {
+  --s-ground: #F2F4F8; --s-panel: #FFFFFF; --s-ink: #1B2232; --s-muted: #5C6578;
+  --s-line: #DCE1EA; --s-line-strong: #B7C0CF; --s-border: 1px solid #DCE1EA; --s-r: 6px; --s-r-sm: 4px;
+  --s-nav-bg: #1D2B4A; --s-nav-ink: #DCE3F0; --s-nav-muted: #93A0BA; --s-nav-hover: #263759;
+  --s-nav-on-bg: #F2F4F8; --s-nav-on-ink: #1D2B4A; --s-brand: #FFFFFF;
+  --s-primary: #1D2B4A; --s-on-primary: #FFFFFF;
+  --s-pen: #D0202E;
+  --s-err: #C81E2B; --s-err-bg: #FCEAEC; --s-ok: #1F7349; --s-ok-bg: #E5F3EB;
+  --s-warn: #9A5A00; --s-warn-bg: #FFF1D9; --s-info: #2B5592; --s-info-bg: #E7EEF9;
+  --s-soft: #F6F7FA; --s-track: #E6EAF1; --s-bar: #1D2B4A;
+  --s-focus: #1D2B4A; --s-focus-ring: rgba(29,43,74,.14); --s-select: #CCD7EE;
+  --s-stem: "Noto Serif SC", "Songti SC", "SimSun", serif;
+}
+.sp-b .opt { border-color: transparent; padding-inline: 6px; }
+.sp-b .opt.is-chosen, .sp-b .opt.is-correct { border-color: transparent; }
+.sp-b .let { font-family: "Noto Serif SC", "Songti SC", serif; font-weight: 700; position: relative; }
+.sp-b .opt-t { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 16px; }
+.sp-b .pen-circle { position: absolute; left: -2px; top: 50%; width: 46px; height: 36px; transform: translateY(-50%); pointer-events: none; }
+.sp-b .pen { fill: none; stroke: #D0202E; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sp-b .pen-mark { width: 26px; height: 26px; flex: none; }
+.sp-b .tag { display: none; }
+.sp-b .result { background: #FFFFFF; border: 1px solid #DCE1EA; padding: 18px 18px 16px; }
+.sp-b .result-line .bad { color: #D0202E; }
+.sp-b .why-type {
+  font-family: "Long Cang", "Kaiti SC", "KaiTi", cursive; font-weight: 400; font-size: 26px; line-height: 1.1;
+  color: #D0202E; justify-self: start; padding: 2px 12px; border: 2px solid #D0202E; border-radius: 50% / 46%; transform: rotate(-3deg);
+}
+.sp-b .score { font-family: "Long Cang", "Kaiti SC", cursive; font-size: 30px; line-height: 1; color: #D0202E; margin-left: auto; }
+
+/* ============ C 黑板 ============ */
+.sp-c {
+  --s-ground: #1C2B24; --s-panel: #233529; --s-ink: #EAEFE6; --s-muted: #A8B7AC;
+  --s-line: #3B5345; --s-line-strong: #D9E0D5; --s-border: 1px solid #3B5345; --s-r: 10px; --s-r-sm: 8px;
+  --s-nav-bg: #16231D; --s-nav-ink: #DDE5D9; --s-nav-muted: #93A398; --s-nav-hover: #22352B;
+  --s-nav-on-bg: #2D4537; --s-nav-on-ink: #F1D46F; --s-brand: #F1D46F;
+  --s-primary: #F1D46F; --s-on-primary: #1C2B24;
+  --s-err: #F2A1A9; --s-err-bg: rgba(242,161,169,.14); --s-on-err: #1C2B24;
+  --s-ok: #ADDC9F; --s-ok-bg: rgba(173,220,159,.14);
+  --s-warn: #F1D46F; --s-warn-bg: rgba(241,212,111,.14); --s-info: #A3CBE8; --s-info-bg: rgba(163,203,232,.14);
+  --s-soft: #1F3027; --s-track: #2F4538; --s-bar: #F1D46F;
+  --s-focus: #F1D46F; --s-focus-ring: rgba(241,212,111,.18); --s-select: #4A6A55;
+  --s-head: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", var(--cjk);
+  --s-stem: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", var(--cjk);
+  --s-num: "Barlow Condensed", "Arial Narrow", var(--cjk);
+  color-scheme: dark;
+}
+.sp-c .work-head h2 { font-size: 30px; font-weight: 700; }
+.sp-c .stem { font-size: 20px; font-weight: 700; }
+.sp-c .let { border-radius: 50%; width: 28px; height: 28px; min-width: 28px; border: 1.5px solid #A8B7AC; color: #DDE5D9; font-size: 15px; }
+.sp-c .opt.is-chosen .let { border-color: #F2A1A9; color: #F2A1A9; }
+.sp-c .opt.is-correct .let { background: #F1D46F; border-color: #F1D46F; color: #1C2B24; }
+.sp-c .why-type { color: #F1D46F; font-family: "Kaiti SC", "STKaiti", "KaiTi", var(--cjk); font-size: 18px; }
+.sp-c .countdown {
+  /* 黑板右上角的倒计时 */
+  display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 10px;
+  padding: 8px 16px; border: 2px solid #DDE5D9; border-radius: 4px;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", var(--cjk); color: #DDE5D9;
+}
+.sp-c .countdown .big { grid-row: span 2; font: 700 44px/1 "Barlow Condensed", var(--cjk); color: #F1D46F; }
+.sp-c .countdown small { font-size: 13px; color: #A8B7AC; }
+
+/* ============ D 检验报告 ============ */
+.sp-d {
+  --s-ground: #FFFFFF; --s-panel: #FFFFFF; --s-ink: #14171B; --s-muted: #59616E;
+  --s-line: #D4D8DE; --s-line-strong: #14171B; --s-border: 0; --s-r: 2px; --s-r-sm: 2px;
+  --s-nav-bg: #F3F5F8; --s-nav-ink: #14171B; --s-nav-muted: #59616E; --s-nav-hover: #E7EBF1;
+  --s-nav-on-bg: #1C4C8F; --s-nav-on-ink: #FFFFFF; --s-brand: #1C4C8F;
+  --s-primary: #1C4C8F; --s-on-primary: #FFFFFF;
+  --s-err: #BF1D1D; --s-err-bg: #FBE9E9; --s-ok: #17703F; --s-ok-bg: #E4F2E9;
+  --s-warn: #925400; --s-warn-bg: #FCF0DC; --s-info: #1C4C8F; --s-info-bg: #E6EEF8;
+  --s-soft: #F5F7FA; --s-track: #E4E8EE; --s-bar: #1C4C8F;
+  --s-focus: #1C4C8F; --s-focus-ring: rgba(28,76,143,.16); --s-select: #CFDDF2;
+  --s-num: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+.sp-d .nav { border-right: 1px solid #D4D8DE; }
+.sp-d .q, .sp-d .panel { border-top: 2px solid #14171B; border-bottom: 1px solid #14171B; padding-inline: 0; }
+.sp-d .q-meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 16px; padding-bottom: 10px; border-bottom: 1px solid #D4D8DE; }
+.sp-d .opt { border-color: transparent; border-bottom: 1px solid #D4D8DE; border-radius: 0; padding-inline: 4px; }
+.sp-d .opt.is-chosen, .sp-d .opt.is-correct { border-color: transparent; border-bottom-color: #D4D8DE; }
+.sp-d .let { font-size: 14px; color: #59616E; min-width: 20px; }
+.sp-d .tag { border-radius: 2px; font-family: var(--s-num); font-weight: 600; }
+.sp-d .result { background: #F5F7FA; border-left: 0; }
+.sp-d .result h4 { margin: 0; font-size: 15px; }
+.sp-d .why { grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; }
+.sp-d .why dt { color: #59616E; }
+.sp-d .why dd { margin: 0; }
+.sp-d .flag { font-family: var(--s-num); font-weight: 600; }
+.sp-d .report { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sp-d .work-grid { grid-template-columns: minmax(0, 1fr) 340px; }
+.sp-d .report th { text-align: left; font-weight: 600; color: #59616E; padding: 4px 6px; border-bottom: 1px solid #14171B; white-space: nowrap; }
+@container (max-width: 860px) { .sp-d .work-grid { grid-template-columns: 1fr; } }
+.sp-d .report td { padding: 7px 6px; border-bottom: 1px solid #D4D8DE; }
+.sp-d .report td.num { font-family: var(--s-num); font-variant-numeric: tabular-nums; text-align: right; }
+.sp-d .report th.num { text-align: right; }
+.sp-d .report tr.low td { color: #BF1D1D; }
+.sp-d .report td.ref { color: #59616E; font-family: var(--s-num); }
+.sp-d .chip, .sp-d .btn { border-radius: 2px; }
+.sp-d .chip::before { border-radius: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .panelset > section { animation: rise .32s cubic-bezier(.16, 1, .3, 1); }
+  @keyframes rise { from { transform: translateY(6px); } to { transform: none; } }
+}
+</style>
+
+<div class="page">
+  <header class="intro">
+    <h1>界面风格四选一</h1>
+    <p>四套风格展示的是<strong>同一个学生页面</strong>：“今日复习”里第 2 题答错后的样子，包括错因分析、复习队列、知识点掌握度，以及常用按钮和状态标签。页面里的数据都是示例。四套方向都从学生和老师熟悉的东西里找来源，刻意避开了教育类产品常见的靛蓝、青绿配色。</p>
+    <p>参考：impeccable（设计方向与质量底线）、ui-ux-pro-max（教育类配色和可用性规范）、frontend-design；图标用 Lucide。</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="风格方案">
+    <button class="tab" role="tab" id="tab-a" aria-controls="panel-a" data-key="a">
+      <span class="tab-name"><span class="tab-key">A</span>答题卡</span>
+      <span class="chips"><i style="background:#FFFFFF"></i><i style="background:#D23A55"></i><i style="background:#F2B6C0"></i><i style="background:#232529"></i></span>
+    </button>
+    <button class="tab" role="tab" id="tab-b" aria-controls="panel-b" data-key="b">
+      <span class="tab-name"><span class="tab-key">B</span>红笔批改</span>
+      <span class="chips"><i style="background:#1D2B4A"></i><i style="background:#F2F4F8"></i><i style="background:#FFFFFF"></i><i style="background:#D0202E"></i></span>
+    </button>
+    <button class="tab" role="tab" id="tab-c" aria-controls="panel-c" data-key="c">
+      <span class="tab-name"><span class="tab-key">C</span>黑板</span>
+      <span class="chips"><i style="background:#1C2B24"></i><i style="background:#233529"></i><i style="background:#F1D46F"></i><i style="background:#F2A1A9"></i></span>
+    </button>
+    <button class="tab" role="tab" id="tab-d" aria-controls="panel-d" data-key="d">
+      <span class="tab-name"><span class="tab-key">D</span>检验报告</span>
+      <span class="chips"><i style="background:#FFFFFF"></i><i style="background:#14171B"></i><i style="background:#1C4C8F"></i><i style="background:#BF1D1D"></i></span>
+    </button>
+  </div>
+
+  <div class="panelset">
+    <section id="panel-a" role="tabpanel" aria-labelledby="tab-a" class="page" hidden></section>
+    <section id="panel-b" role="tabpanel" aria-labelledby="tab-b" class="page" hidden></section>
+    <section id="panel-c" role="tabpanel" aria-labelledby="tab-c" class="page" hidden></section>
+    <section id="panel-d" role="tabpanel" aria-labelledby="tab-d" class="page" hidden></section>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+const STYLES = {
+  a: {
+    name: "A · 答题卡",
+    lede: "来自标准化考试的答题卡：红色印刷线框、黑色铅笔涂块、左缘一列定位标记。每个学生都涂过几十张，一眼就能认出来。",
+    source: "高考、四六级用的机读答题卡",
+    swatches: [["纸白", "#FFFFFF"], ["印刷红", "#D23A55"], ["线框粉", "#F2B6C0"], ["铅笔黑", "#232529"], ["正确绿", "#1E7346"]],
+    type: "界面用系统黑体；题号、分数、百分比用 Barlow Condensed（答题卡上的窄体数字）",
+    signature: "选项框像答题卡一样“涂黑”；复习队列画成一排涂卡格；掌握度用十格涂卡表示，涂黑几格就是几成",
+    fit: "辨识度最高，答辩时老师一眼能记住；信息密度适中",
+    risk: "红色同时用于印刷线框和“答错”，需要靠图标和文字区分；风格感强，做多了容易像“考试”而不像“练习”"
+  },
+  b: {
+    name: "B · 红笔批改",
+    lede: "来自老师批改作业的场景：深蓝黑墨水写的页面，题干用试卷常用的宋体，只有批改痕迹用红笔，红色就只代表“老师的判断”。",
+    source: "老师用红笔批改作业和试卷",
+    swatches: [["蓝黑墨水", "#1D2B4A"], ["纸面灰", "#F2F4F8"], ["纸白", "#FFFFFF"], ["批改红", "#D0202E"], ["正确绿", "#1F7349"]],
+    type: "界面用系统黑体；题干和选项用思源宋体（Noto Serif SC，和印刷试卷一致）；只有错因批注用手写体 Long Cang",
+    signature: "答错的选项被红笔圈出并打叉，正确选项打红勾；错因类型像老师的批注一样圈在旁边",
+    fit: "最贴合“错因驱动”：错题、批改、订正是一条线；深蓝侧栏稳重，适合教师端的大量表格",
+    risk: "手写体只能用在一两个词上，用多了会显得花哨；需要加载宋体和手写体网络字体"
+  },
+  c: {
+    name: "C · 黑板",
+    lede: "来自教室的黑板：深绿底、粉笔白字、黄色粉笔划重点，标题用楷体。右上角放“距下次复习还有 1 天”，就像黑板角落的高考倒计时。",
+    source: "教室黑板、粉笔字、黑板角落的倒计时",
+    swatches: [["黑板绿", "#1C2B24"], ["板面", "#233529"], ["粉笔白", "#EAEFE6"], ["粉笔黄", "#F1D46F"], ["粉笔粉", "#F2A1A9"]],
+    type: "标题和题干用楷体（系统自带：Mac 的楷体-简、Windows 的楷体）；数字用 Barlow Condensed",
+    signature: "页面右上角的复习倒计时；正确答案用黄色粉笔圈出",
+    fit: "晚上在宿舍、图书馆复习时不刺眼；氛围最强，学生端很有亲切感",
+    risk: "深色界面放在教师端的大表格、导出页上不如浅色好读；楷体在没有安装楷体的电脑上会回退成黑体"
+  },
+  d: {
+    name: "D · 检验报告",
+    lede: "来自医院的检验报告单：细黑线分隔、等宽数字、参考区间和 ↑↓ 提示。系统的核心是“错因诊断”，所以错题分析写成“诊断意见”，掌握度写成检验结果。",
+    source: "医院化验单、体检报告（对应“错因诊断”）",
+    swatches: [["报告白", "#FFFFFF"], ["墨黑", "#14171B"], ["检验蓝", "#1C4C8F"], ["异常红", "#BF1D1D"], ["正常绿", "#17703F"]],
+    type: "界面用系统黑体；所有数字用 JetBrains Mono 等宽字体，表格里能上下对齐",
+    signature: "掌握度做成检验结果表：项目、结果、参考区间、↑↓ 提示；错因分析写成“诊断意见”",
+    fit: "最严谨、最像正式系统，教师端表格和统计页可以直接沿用；概念上和“错因诊断”完全对应",
+    risk: "视觉上最克制，第一眼的惊艳感不如 A、C；需要把“诊断”的比喻控制在错因和掌握度两处，别处不要硬套"
+  }
+};
+
+const Q = {
+  course: "Java Web 程序设计", kp: "Servlet 生命周期", type: "单选", diff: "易", wrongCount: 3,
+  stem: "Servlet 的 init() 方法默认在什么时候被调用？",
+  opts: [["A", "每次请求到来时"], ["B", "第一次被请求时"], ["C", "Tomcat 关闭时"], ["D", "每次 Session 创建时"]],
+  chosen: "A", answer: "B",
+  why: {
+    type: "概念不清",
+    text: "把 init() 和 service() 混淆了。init() 只在 Servlet 实例化后调用一次，之后每次请求调用的是 service()。",
+    tip: "按 init → service → destroy 的顺序记生命周期；配置了 load-on-startup 时，init() 会提前到 Tomcat 启动时调用。"
+  }
+};
+const QUEUE = [
+  { kp: "Filter 与 Listener", state: "done" },
+  { kp: "Servlet 生命周期", state: "now" },
+  { kp: "PreparedStatement 与 SQL 注入", state: "todo" },
+  { kp: "事务隔离级别", state: "todo" },
+  { kp: "Servlet 生命周期", state: "todo" }
+];
+const MASTERY = [["Servlet 生命周期", 62], ["Filter 与 Listener", 85], ["PreparedStatement 与 SQL 注入", 48], ["事务隔离级别", 91]];
+
+const icon = (n) => `<i data-lucide="${n}" aria-hidden="true"></i>`;
+const PEN_CIRCLE = `<svg class="pen-circle" viewBox="0 0 46 36" aria-hidden="true"><path class="pen" d="M30 6 C18 3 5 9 4 18 C3 27 16 32 28 30 C39 28 44 20 41 12 C39 7 33 5 25 6"/></svg>`;
+const PEN_CROSS = `<svg class="pen-mark" viewBox="0 0 26 26" role="img" aria-label="错误"><path class="pen" d="M6 6 L20 20 M20 5 L6 21"/></svg>`;
+const PEN_CHECK = `<svg class="pen-mark" viewBox="0 0 26 26" role="img" aria-label="正确答案"><path class="pen" d="M4 14 L10 20 L22 5"/></svg>`;
+
+function nav() {
+  const items = [["house", "首页"], ["clipboard-list", "我的练习", 2], ["notebook-pen", "错题本", 12], ["calendar-clock", "今日复习", 5, true], ["gauge", "掌握度"]];
+  return `<nav class="nav" aria-label="主导航">
+    <span class="brand">自适应练习与复习系统</span>
+    ${items.map(([i, t, c, on]) => `<a href="#" class="${on ? "on" : ""}" ${on ? 'aria-current="page"' : ""}>${icon(i)}<span>${t}</span>${c ? `<span class="count">${c}</span>` : ""}</a>`).join("")}
+    <div class="me"><b>张三</b><span>学生 · 计科 2302</span></div>
+  </nav>`;
+}
+
+function options(k) {
+  return Q.opts.map(([letter, text]) => {
+    const chosen = letter === Q.chosen, correct = letter === Q.answer;
+    const cls = ["opt", chosen && "is-chosen", correct && "is-correct"].filter(Boolean).join(" ");
+    if (k === "b") {
+      return `<li class="${cls}"><span class="let">${letter}.${chosen ? PEN_CIRCLE : ""}</span><span class="opt-t">${text}</span>${chosen ? PEN_CROSS : ""}${correct ? PEN_CHECK : ""}</li>`;
+    }
+    const chosenTag = k === "d" ? "你的答案 · 错误" : "你的答案";
+    const correctTag = k === "d" ? "参考答案" : "正确答案";
+    return `<li class="${cls}"><span class="let">${letter}</span><span class="opt-t">${text}</span>${chosen ? `<span class="tag tag-err">${chosenTag}</span>` : ""}${correct ? `<span class="tag tag-ok">${correctTag}</span>` : ""}</li>`;
+  }).join("");
+}
+
+function meta(k) {
+  if (k === "d") {
+    return `<div class="q-meta">
+      <span>课程：<b>${Q.course}</b></span><span>知识点：<b>${Q.kp}</b></span>
+      <span>题型：<b>${Q.type}</b></span><span>难度：<b>${Q.diff}</b></span>
+      <span>序号：<b>2 / 5</b></span><span>累计做错：<b>${Q.wrongCount} 次</b></span>
+    </div>`;
+  }
+  return `<div class="q-meta"><span>第 <b>2 / 5</b> 题</span><span>${Q.type}</span><span>${Q.kp}</span><span>难度 ${Q.diff}</span><span>累计做错 <b>${Q.wrongCount}</b> 次</span></div>`;
+}
+
+function result(k) {
+  const sched = `<div class="sched">答错后复习阶段重置为第 <b>1</b> 阶段，<b>明天（10 月 21 日）</b>再复习这道题。</div>`;
+  if (k === "d") {
+    return `<div class="result">
+      <h4>诊断意见</h4>
+      <dl class="why">
+        <dt>结果</dt><dd><span class="flag" style="color:var(--s-err)">异常</span> · 你的答案 A，参考答案 B</dd>
+        <dt>诊断</dt><dd><b>${Q.why.type}</b></dd>
+        <dt>说明</dt><dd>${Q.why.text}</dd>
+        <dt>建议</dt><dd>${Q.why.tip}</dd>
+      </dl>
+      <div class="ai-note">诊断由 AI 生成，仅供参考；以题目解析为准。</div>
+      ${sched}
+    </div>`;
+  }
+  if (k === "b") {
+    return `<div class="result">
+      <div class="result-line"><span class="bad">回答错误</span><span>正确答案 B</span><span class="score">0 / 2</span></div>
+      <div class="why"><span class="why-type">${Q.why.type}</span><p>${Q.why.text}</p><p class="tip">${Q.why.tip}</p></div>
+      <div class="ai-note">错因由 AI 分析，仅供参考。</div>
+      ${sched}
+    </div>`;
+  }
+  return `<div class="result">
+    <div class="result-line"><span class="bad">${icon("circle-x")}回答错误</span><span>正确答案 B</span></div>
+    <div class="why"><span class="why-type">错因：${Q.why.type}</span><p>${Q.why.text}</p><p class="tip">${Q.why.tip}</p></div>
+    <div class="ai-note">错因由 AI 分析，仅供参考。</div>
+    ${sched}
+  </div>`;
+}
+
+function queue(k) {
+  const label = { done: "已答对", now: "答错", todo: "待复习" };
+  const items = QUEUE.map((q, i) => `<li class="${q.state}"><span class="n">${i + 1}</span>${k === "a" ? '<span class="cell"></span>' : ""}<span class="k">${q.kp}</span><span class="s">${label[q.state]}</span></li>`).join("");
+  const legend = k === "a" ? `<div class="queue-legend"><span><i class="f"></i>已完成</span><span><i></i>待复习</span><span>粗框为当前题</span></div>` : "";
+  return `<section class="panel"><h3>复习队列<small>今天 5 道</small></h3><ol class="queue">${items}</ol>${legend}</section>`;
+}
+
+function mastery(k) {
+  if (k === "d") {
+    const rows = MASTERY.map(([n, v]) => `<tr class="${v < 60 ? "low" : ""}"><td>${n}</td><td class="num">${v}%</td><td class="num flag">${v < 80 ? "↓" : ""}</td><td class="ref">≥80%</td></tr>`).join("");
+    return `<section class="panel"><h3>知识点掌握度<small>近 30 天</small></h3>
+      <table class="report"><thead><tr><th>项目</th><th class="num">结果</th><th class="num">提示</th><th>参考区间</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  }
+  const rows = MASTERY.map(([n, v]) => {
+    const bar = k === "a"
+      ? `<span class="bar" role="img" aria-label="${v}%">${Array.from({ length: 10 }, (_, i) => `<b class="${i < Math.round(v / 10) ? "f" : ""}"></b>`).join("")}</span>`
+      : `<span class="bar" role="img" aria-label="${v}%"><i style="width:${v}%"></i></span>`;
+    return `<div class="m-row ${v < 60 ? "low" : ""}"><span>${n}</span><span class="m-val">${v}%</span>${bar}</div>`;
+  }).join("");
+  return `<section class="panel"><h3>知识点掌握度<small>近 30 天</small></h3><div class="mastery">${rows}</div></section>`;
+}
+
+function kit(k) {
+  return `<section class="kit" aria-label="常用组件">
+    <div class="kit-row"><span class="kit-label">按钮</span>
+      <button class="btn btn-primary" type="button">开始复习</button>
+      <button class="btn btn-secondary" type="button">查看解析</button>
+      <button class="btn btn-ghost" type="button">跳过</button>
+      <button class="btn btn-danger" type="button">删除题目</button>
+    </div>
+    <div class="kit-row"><span class="kit-label">输入框</span>
+      <label class="field">${icon("search")}<input id="search-${k}" value="生命周期" aria-label="搜索题目"></label>
+    </div>
+    <div class="kit-row"><span class="kit-label">题目状态</span>
+      <span class="chip c-ok">已启用</span><span class="chip c-warn">待审核</span><span class="chip c-err">已驳回</span><span class="chip c-off">已停用</span>
+    </div>
+    <div class="kit-row"><span class="kit-label">作答状态</span>
+      <span class="chip c-info">作答中</span><span class="chip c-warn">待复核</span><span class="chip c-ok">已出分</span>
+    </div>
+  </section>`;
+}
+
+function specimen(k) {
+  const headSide = k === "c"
+    ? `<div class="countdown" aria-label="距下次复习还有 1 天"><span class="big">1</span><span>距下次复习</span><small>还有 1 天 · 10 月 21 日</small></div>`
+    : `<div class="head-side"><button class="btn btn-secondary" type="button">我已掌握</button><button class="btn btn-primary" type="button">下一题 ${icon("chevron-right")}</button></div>`;
+  const actions = k === "c"
+    ? `<div class="q-actions"><button class="btn btn-primary" type="button">下一题 ${icon("chevron-right")}</button><button class="btn btn-secondary" type="button">我已掌握</button></div>`
+    : "";
+  return `<div class="spec sp-${k}"><div class="app">
+    ${nav()}
+    <main class="work">
+      <div class="work-head">
+        <div><h2>今日复习</h2><p>${Q.course} · 还剩 4 道</p></div>
+        ${headSide}
+      </div>
+      <div class="work-grid">
+        <article class="q">
+          ${meta(k)}
+          <p class="stem">${Q.stem}</p>
+          <ol class="opts">${options(k)}</ol>
+          ${result(k)}
+          ${actions}
+        </article>
+        <aside class="side">${queue(k)}${mastery(k)}</aside>
+      </div>
+      ${kit(k)}
+    </main>
+  </div></div>`;
+}
+
+function brief(k) {
+  const s = STYLES[k];
+  return `<div class="brief">
+    <div><h2>${s.name}</h2><p class="lede">${s.lede}</p></div>
+    <dl class="facts">
+      <dt>灵感来源</dt><dd>${s.source}</dd>
+      <dt>配色</dt><dd class="swatches">${s.swatches.map(([n, h]) => `<span><i style="background:${h}"></i>${n}<code>${h}</code></span>`).join("")}</dd>
+      <dt>字体</dt><dd>${s.type}</dd>
+      <dt>标志性设计</dt><dd>${s.signature}</dd>
+      <dt>优点</dt><dd>${s.fit}</dd>
+      <dt>风险</dt><dd>${s.risk}</dd>
+    </dl>
+  </div>`;
+}
+
+for (const k of Object.keys(STYLES)) {
+  document.getElementById(`panel-${k}`).innerHTML =
+    brief(k) + `<div class="frame">${specimen(k)}</div><p class="note">导航和按钮只是示意，点击没有效果。窄屏时侧栏会变成顶部导航。</p>`;
+}
+if (window.lucide) lucide.createIcons({ attrs: { "stroke-width": 1.75 } });
+document.querySelectorAll(".spec a, .spec button").forEach((el) => el.addEventListener("click", (e) => e.preventDefault()));
+
+const tabs = [...document.querySelectorAll(".tab")];
+function select(key, focus) {
+  tabs.forEach((t) => {
+    const on = t.dataset.key === key;
+    t.setAttribute("aria-selected", on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    if (on && focus) t.focus();
+  });
+  try { localStorage.setItem("style-option", key); } catch (e) {}
+}
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => select(t.dataset.key));
+  t.addEventListener("keydown", (e) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (d) select(tabs[(i + d + tabs.length) % tabs.length].dataset.key, true);
+  });
+});
+let start = location.hash.slice(1);
+if (!STYLES[start]) { try { start = localStorage.getItem("style-option"); } catch (e) { start = null; } }
+select(STYLES[start] ? start : "a");
+</script>
