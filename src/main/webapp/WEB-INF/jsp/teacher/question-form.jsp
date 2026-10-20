@@ -7,14 +7,18 @@
 <ui:app title="${isNew ? '新建题目' : '编辑题目'}" active="questions" script="question-form">
     <header class="page-header">
         <div>
-            <h1>${isNew ? '新建题目' : '编辑题目'}</h1>
             <c:choose>
-                <c:when test="${isNew}"><p>保存后直接启用，可以被组进练习。</p></c:when>
+                <c:when test="${isNew}">
+                    <h1>新建题目</h1>
+                    <p>保存后直接启用，可以被组进练习。</p>
+                </c:when>
                 <c:otherwise>
-                    <p>
+                    <%-- 状态属于这道题本身，跟在标题后面；说明文字单独一行 --%>
+                    <div class="title-row">
+                        <h1>编辑题目</h1>
                         <span class="chip chip-${q.status.chip}">${q.status.label}</span>
-                        ${q.source.label}。已发布的练习用的是发布时的快照，这里的修改不会影响已发布练习和历史成绩。
-                    </p>
+                    </div>
+                    <p>${q.source.label}。已发布的练习用的是发布时的快照，这里的修改不会影响已发布练习和历史成绩。</p>
                 </c:otherwise>
             </c:choose>
         </div>
@@ -51,8 +55,12 @@
                             </select>
                         </c:when>
                         <c:otherwise>
-                            <input class="input" id="courseId" value="<c:out value='${q.courseName}'/>" readonly>
-                            <span class="hint">题目建好后不能换课程。</span>
+                            <%-- 只读：锁图标代替下方提示，四个字段保持同一高度 --%>
+                            <div class="input-group" title="题目建好后不能换课程">
+                                <ui:icon name="lock"/>
+                                <input class="input" id="courseId" value="<c:out value='${q.courseName}'/>" readonly aria-describedby="courseId-hint">
+                            </div>
+                            <span class="sr-only" id="courseId-hint">题目建好后不能换课程</span>
                         </c:otherwise>
                     </c:choose>
                 </div>

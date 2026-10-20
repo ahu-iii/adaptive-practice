@@ -86,7 +86,8 @@
 
 | 组件 | class | 说明 |
 |---|---|---|
-| 页面标题 | `.page-header` + `.page-actions` | 左边标题和一句说明，右边操作按钮 |
+| 页面标题 | `.page-header` + `.page-actions` | 左边标题和一句说明，右边操作按钮；对象有状态时用 `.title-row` 把状态标签放在标题右侧，说明另起一行 |
+| 只读字段 | `.input-group` + `<ui:icon name="lock"/>` + `input.input[readonly]` | 浅灰底加锁图标，原因写在 `title` 和读屏用的 `aria-describedby` 里，不在下方加提示，免得和同行字段高度不齐 |
 | 按钮 | `.btn` + `.btn-primary` / `-secondary` / `-ghost` / `-danger`，尺寸 `.btn-sm`、`.btn-block` | 每个区域最多一个主按钮；按钮文字写动作（“发布练习”，不写“确定”） |
 | 表单 | `.form` › `.field` › `label` + `.input` / `.select` / `.textarea` + `.hint` / `.field-error` | 必须有可见的 label；出错时给输入框加 `aria-invalid="true"`，错误文字放在输入框下方 |
 | 带图标的输入框 | `.input-group` | 搜索框 |
