@@ -1,0 +1,30 @@
+<%@ tag body-content="empty" pageEncoding="UTF-8" description="知识点一行的操作按钮：上移、下移、改名、删除" %>
+<%@ attribute name="kp" required="true" type="com.blaise.practice.model.KnowledgePoint" %>
+<%@ attribute name="first" type="java.lang.Boolean" description="是同级第一个时禁用“上移”" %>
+<%@ attribute name="last" type="java.lang.Boolean" description="是同级最后一个时禁用“下移”" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<form method="post" action="${ctx}/teacher/knowledge-points/move">
+    <input type="hidden" name="id" value="${kp.id}">
+    <button class="btn btn-ghost btn-sm" type="submit" name="dir" value="up" ${first ? 'disabled' : ''}>上移</button>
+    <button class="btn btn-ghost btn-sm" type="submit" name="dir" value="down" ${last ? 'disabled' : ''}>下移</button>
+</form>
+<details class="pop">
+    <summary class="btn btn-ghost btn-sm"><ui:icon name="pencil" cls="icon-sm"/>改名</summary>
+    <div class="pop-body">
+        <form class="form" method="post" action="${ctx}/teacher/knowledge-points/rename">
+            <input type="hidden" name="id" value="${kp.id}">
+            <div class="field">
+                <label for="rename-${kp.id}">新名称</label>
+                <input class="input" id="rename-${kp.id}" name="name" maxlength="100" required value="<c:out value='${kp.name}'/>">
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">保存名称</button>
+        </form>
+    </div>
+</details>
+<form method="post" action="${ctx}/teacher/knowledge-points/delete" data-confirm="确定删除知识点“${fn:escapeXml(kp.name)}”吗？">
+    <input type="hidden" name="id" value="${kp.id}">
+    <button class="btn btn-ghost btn-sm is-danger" type="submit"><ui:icon name="trash-2" cls="icon-sm"/>删除</button>
+</form>

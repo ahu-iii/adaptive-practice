@@ -1,6 +1,7 @@
 <%@ tag body-content="scriptless" pageEncoding="UTF-8" description="登录后的页面骨架：蓝黑侧栏 + 纸面内容区" %>
 <%@ attribute name="title" required="true" %>
 <%@ attribute name="active" %>
+<%@ attribute name="script" description="页面专用脚本，static/js/{script}.js" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
@@ -13,6 +14,9 @@
     <title><c:out value="${title}"/> · 自适应练习与复习系统</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css?v=${applicationScope.assetVersion}">
     <script src="${ctx}/static/js/app.js?v=${applicationScope.assetVersion}" defer></script>
+    <c:if test="${not empty script}">
+        <script src="${ctx}/static/js/${script}.js?v=${applicationScope.assetVersion}" defer></script>
+    </c:if>
 </head>
 <body>
 <div class="shell">
@@ -23,13 +27,13 @@
                 <c:when test="${user.role == 'ADMIN'}">
                     <ui:navItem key="home" icon="house" label="首页" href="/admin/home" active="${active}"/>
                     <ui:navItem key="users" icon="users" label="用户管理" active="${active}"/>
-                    <ui:navItem key="courses" icon="book-open" label="课程管理" active="${active}"/>
+                    <ui:navItem key="courses" icon="book-open" label="课程管理" href="/admin/courses" active="${active}"/>
                     <ui:navItem key="ai" icon="activity" label="AI 调用统计" active="${active}"/>
                 </c:when>
                 <c:when test="${user.role == 'TEACHER'}">
                     <ui:navItem key="home" icon="house" label="首页" href="/teacher/home" active="${active}"/>
-                    <ui:navItem key="courses" icon="book-open" label="课程与知识点" active="${active}"/>
-                    <ui:navItem key="questions" icon="library-big" label="题库" active="${active}"/>
+                    <ui:navItem key="courses" icon="book-open" label="课程与知识点" href="/teacher/courses" active="${active}"/>
+                    <ui:navItem key="questions" icon="library-big" label="题库" href="/teacher/questions" active="${active}"/>
                     <ui:navItem key="ai" icon="bot" label="AI 出题审核" active="${active}"/>
                     <ui:navItem key="practices" icon="clipboard-list" label="练习管理" active="${active}"/>
                     <ui:navItem key="grading" icon="file-check" label="简答题复核" active="${active}"/>
@@ -60,6 +64,15 @@
     </aside>
     <main class="main">
         <div class="page">
+            <%-- 重定向前留下的一次性提示（WebUtil.flash），显示后立即移除 --%>
+            <c:if test="${not empty sessionScope.flash}">
+                <c:set var="flash" value="${sessionScope.flash}"/>
+                <div class="alert alert-${flash.type}" role="${flash.type == 'error' ? 'alert' : 'status'}">
+                    <ui:icon name="${flash.type == 'error' ? 'circle-alert' : flash.type == 'success' ? 'circle-check' : 'info'}"/>
+                    <span><c:out value="${flash.message}"/></span>
+                </div>
+                <c:remove var="flash" scope="session"/>
+            </c:if>
             <jsp:doBody/>
         </div>
     </main>

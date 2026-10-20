@@ -64,6 +64,7 @@
 <ui:icon name="search"/>                   <%-- 图标，名字见 static/icons/sprite.svg --%>
 ```
 
+- `<ui:app>` 的 `script` 属性加载页面专用脚本（`static/js/{script}.js`）；重定向前用 `WebUtil.flash(...)` 留下的提示由 `<ui:app>` 显示在内容区顶部。
 - 侧栏菜单在 `WEB-INF/tags/app.tag` 里按角色定义。新模块上线时，给对应的 `<ui:navItem>` 加上 `href`，它就会从“即将开放”变成可点击的链接；`active` 和页面传入的值一致时高亮。
 - 窄屏（≤ 900px）侧栏自动变成顶部横条，不需要额外代码。
 
@@ -80,6 +81,12 @@
 | 面板 | `.panel` + `.panel-header` | 白底区块，不嵌套面板 |
 | 表格 | `.table-wrap` › `.table`，数字列 `.num` | 窄屏时表格在自己的容器里横向滚动 |
 | 空状态 | `.empty` | 写明“这里会出现什么、怎么产生”，不只写“暂无数据” |
+| 筛选栏 | `.filter-bar` › `.field`（`.field-grow` 占满剩余宽度） | 列表页顶部；`select[data-autosubmit]` 选中即提交，`data-clear` 列出要一并清空的字段 |
+| 分页 | `<ui:pager page="${page}" path="/teacher/questions" unit="道"/>` | 保留当前查询参数，只换 `page` |
+| 行内操作 | `.row-actions`，删除用 `.btn-ghost.is-danger` | 写操作是 POST 表单；`form[data-confirm]` 提交前确认 |
+| 弹出小表单 | `details.pop` › `summary` + `.pop-body` | 改名、加子项这类一两个字段的操作；同时只开一个，Esc 关闭，小屏改为行内展开 |
+| 多项勾选 | `.check-grid` › `label.check` | 选课学生、判断题对错这类可点的选项块 |
+| 选项编辑 | `.option-editor` › `.option-edit`（`.answer-pick` + `.option-letter` + `.input`） | 题目表单里勾正确答案，用绿色（正确）而不是红色 |
 | 题目 | `.question` › `.question-meta` + `.stem` + `.options` › `.option` | 作答时选项用 `label.option` 包住 radio / checkbox |
 | 批改 | `.pen-circle`、`.pen-mark`（`#pen-cross` / `#pen-check`）、`.verdict`、`.remark`、`.score`、`.analysis` | 只在判分后出现；作答过程中页面上不能有红笔 |
 

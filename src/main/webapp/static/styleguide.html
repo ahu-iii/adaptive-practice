@@ -174,6 +174,55 @@
     </section>
 
     <section class="sg-section">
+        <h2>管理页面</h2>
+        <div class="panel">
+            <form class="filter-bar" onsubmit="return false">
+                <div class="field"><label for="sg-f-course">课程</label><select class="select" id="sg-f-course"><option>Java Web 程序设计</option></select></div>
+                <div class="field"><label for="sg-f-type">题型</label><select class="select" id="sg-f-type"><option>全部题型</option></select></div>
+                <div class="field field-grow"><label for="sg-f-kw">题干关键词</label><div class="input-group"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#search"/></svg><input class="input" id="sg-f-kw"></div></div>
+                <button class="btn btn-secondary" type="button">筛选</button>
+            </form>
+        </div>
+        <div class="panel">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>题目</th><th>题型</th><th>状态</th><th><span class="sr-only">操作</span></th></tr></thead>
+                    <tbody>
+                    <tr>
+                        <td><a class="stem-cell" href="#">Servlet 的 init() 方法默认在什么时候被调用？</a><div class="cell-sub">Servlet 基础 / Servlet 生命周期</div></td>
+                        <td>单选</td>
+                        <td><span class="chip chip-ok">已启用</span></td>
+                        <td><div class="row-actions">
+                            <a class="btn btn-ghost btn-sm" href="#"><svg class="icon icon-sm" aria-hidden="true"><use href="icons/sprite.svg#pencil"/></svg>编辑</a>
+                            <details class="pop">
+                                <summary class="btn btn-ghost btn-sm">改名</summary>
+                                <div class="pop-body"><div class="form"><div class="field"><label for="sg-rename">新名称</label><input class="input" id="sg-rename" value="Servlet 生命周期"></div><button class="btn btn-primary btn-sm" type="button">保存名称</button></div></div>
+                            </details>
+                            <button class="btn btn-ghost btn-sm is-danger" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="icons/sprite.svg#trash-2"/></svg>删除</button>
+                        </div></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="pager" aria-label="分页"><span class="num">第 1–20 道，共 57 道</span><span class="pager-links"><span class="btn btn-secondary btn-sm" aria-disabled="true">上一页</span><span class="pager-current num">1 / 3</span><a class="btn btn-secondary btn-sm" href="#">下一页</a></span></nav>
+        </div>
+        <div class="grid-2">
+            <div class="panel">
+                <div class="option-editor">
+                    <div class="option-edit"><label class="answer-pick"><input type="checkbox" checked><span class="sr-only">A 是正确答案</span></label><span class="option-letter">A.</span><input class="input" value="统一设置字符编码" aria-label="选项 A"></div>
+                    <div class="option-edit"><label class="answer-pick"><input type="checkbox"><span class="sr-only">B 是正确答案</span></label><span class="option-letter">B.</span><input class="input" value="渲染 JSP 页面" aria-label="选项 B"></div>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="check-grid">
+                    <label class="check"><input type="checkbox" checked><span>张三 <span class="muted">student1</span></span></label>
+                    <label class="check"><input type="checkbox"><span>李四 <span class="muted">student2</span></span></label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="sg-section">
         <h2>侧栏导航</h2>
         <div class="sidebar sg-nav">
             <span class="brand">自适应练习与复习系统</span>

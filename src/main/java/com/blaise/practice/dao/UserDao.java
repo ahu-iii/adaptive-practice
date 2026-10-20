@@ -10,6 +10,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UserDao {
 
@@ -25,6 +27,22 @@ public class UserDao {
                 return rs.next() ? map(rs) : null;
             }
         }
+    }
+
+    /** 某个角色下的正常账号，按 id 排序。课程表单里选任课教师、选课学生用。 */
+    public List<User> findActiveByRole(Role role) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM `user` WHERE role = ? AND status = 'ACTIVE' ORDER BY id";
+        List<User> list = new ArrayList<>();
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, role.name());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(map(rs));
+                }
+            }
+        }
+        return list;
     }
 
     private User map(ResultSet rs) throws SQLException {

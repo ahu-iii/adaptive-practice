@@ -45,12 +45,37 @@
                     </div>
                 </section>
                 <section class="panel">
-                    <div class="panel-header"><h2>题库</h2></div>
-                    <div class="empty">
-                        <ui:icon name="library-big"/>
-                        <strong>题库管理即将开放</strong>
-                        <p>开放后可以按知识点、题型、难度维护题目，也可以用 Excel 批量导入。</p>
+                    <div class="panel-header">
+                        <h2>题库</h2>
+                        <c:if test="${not empty courses}">
+                            <a class="btn btn-secondary btn-sm" href="${pageContext.request.contextPath}/teacher/questions/new"><ui:icon name="plus" cls="icon-sm"/>新建题目</a>
+                        </c:if>
                     </div>
+                    <c:choose>
+                        <c:when test="${empty courses}">
+                            <div class="empty">
+                                <ui:icon name="library-big"/>
+                                <strong>你还没有任教的课程</strong>
+                                <p>管理员把课程指定给你之后，就可以按知识点录入题目，或者用 Excel 批量导入。</p>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="table-wrap">
+                                <table class="table">
+                                    <thead><tr><th>课程</th><th class="num">知识点</th><th class="num">题目</th></tr></thead>
+                                    <tbody>
+                                    <c:forEach var="c" items="${courses}">
+                                        <tr>
+                                            <td><a href="${pageContext.request.contextPath}/teacher/questions?courseId=${c.id}"><c:out value="${c.name}"/></a></td>
+                                            <td class="num">${c.kpCount}</td>
+                                            <td class="num">${c.questionCount}</td>
+                                        </tr>
+                                    </c:forEach>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
                 </section>
             </div>
         </c:when>
@@ -61,7 +86,7 @@
                     <div class="empty">
                         <ui:icon name="users"/>
                         <strong>用户管理即将开放</strong>
-                        <p>开放后可以创建教师和学生账号、重置密码，并为课程指定任课教师。</p>
+                        <p>开放后可以创建教师和学生账号、重置密码。建课程、指定任课教师和选课学生已经可以在“课程管理”里操作。</p>
                     </div>
                 </section>
                 <section class="panel">
