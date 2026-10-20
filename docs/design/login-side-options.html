@@ -1,0 +1,160 @@
+<title>登录页左侧方案</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局：三套登录页并排上下排列，每套是完整的登录页缩样；颜色全部取自设计系统「红笔批改」，固定浅色外观 */
+:root {
+  --navy-800: #1D2B4A; --navy-700: #263759; --navy-300: #93A0BA; --navy-100: #DCE3F0;
+  --paper: #F2F4F8; --surface: #FFFFFF; --line: #DCE1EA; --line-strong: #B7C0CF;
+  --ink: #1B2232; --ink-2: #545D70; --pen: #D0202E;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font: 14px/1.6 var(--font-sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1200px; margin: 0 auto; display: grid; gap: 40px; }
+.intro { display: grid; gap: 6px; max-width: 70ch; }
+.intro h1 { margin: 0; font-size: 28px; line-height: 1.25; }
+.intro p { margin: 0; color: var(--ink-2); }
+.option { display: grid; gap: 12px; }
+.option h2 { margin: 0; font-size: 20px; line-height: 1.3; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.option h2 small { font-size: 13px; font-weight: 600; color: var(--navy-800); background: var(--navy-100); padding: 2px 10px; border-radius: 999px; }
+.option p { margin: 0; color: var(--ink-2); max-width: 75ch; }
+
+/* ---------- 登录页缩样 ---------- */
+.mock {
+  container-type: inline-size;
+  border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface);
+}
+.auth { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 720px; }
+.side {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+  padding: 48px; background: var(--navy-800); color: var(--navy-100);
+}
+.side > * { position: relative; z-index: 1; }
+.side h3 { margin: 0 0 12px; color: #FFFFFF; font-size: clamp(24px, 3.2cqi, 34px); line-height: 1.25; font-weight: 700; text-wrap: balance; }
+.side p { margin: 0; max-width: 30em; }
+.side .foot { color: var(--navy-300); font-size: 13px; }
+
+/* ② 作业本横线 + 页边线 */
+.ruled {
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(220, 227, 240, .07) 31px);
+  background-size: 100% 32px;
+  background-position: 0 47px;
+}
+.ruled::before {
+  content: ""; position: absolute; z-index: 0; top: 0; bottom: 0; left: 28px; width: 1px;
+  background: rgba(208, 32, 46, .5);
+}
+
+/* ① 遗忘曲线 */
+.curve {
+  position: absolute; z-index: 0; left: 0; right: -8%; bottom: 64px;
+  width: 108%; height: auto; pointer-events: none;
+}
+.curve .axis { stroke: rgba(220, 227, 240, .14); stroke-width: 1; }
+.curve .guide { stroke: rgba(220, 227, 240, .10); stroke-width: 1; stroke-dasharray: 2 5; }
+.curve .forget { fill: none; stroke: rgba(220, 227, 240, .20); stroke-width: 1.5; stroke-dasharray: 4 6; }
+.curve .review { fill: none; stroke: rgba(220, 227, 240, .34); stroke-width: 1.75; stroke-linejoin: round; }
+.curve .node { fill: var(--navy-800); stroke: rgba(220, 227, 240, .55); stroke-width: 1.5; }
+.curve .node.last { fill: var(--navy-100); stroke: var(--navy-100); }
+.curve text { fill: rgba(147, 160, 186, .75); font: 12px var(--font-sans); }
+.curve text.strong { fill: rgba(220, 227, 240, .8); }
+
+.main { display: grid; place-items: center; padding: 32px 24px; background: var(--paper); }
+.form { width: 100%; max-width: 340px; display: grid; gap: 22px; }
+.form h4 { margin: 0; font-size: 22px; }
+.form .muted { color: var(--ink-2); margin: 4px 0 0; }
+.field { display: grid; gap: 6px; }
+.field span { font-size: 13px; font-weight: 600; }
+.field i { display: block; height: 40px; border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--surface); }
+.btn { height: 40px; border-radius: 6px; background: var(--navy-800); color: #FFFFFF; display: grid; place-items: center; font-weight: 600; }
+
+@container (max-width: 760px) {
+  .auth { grid-template-columns: 1fr; min-height: 0; }
+  .side { padding: 28px 20px 200px; }
+  .curve { bottom: 16px; width: 130%; }
+}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <h1>登录页左侧：三种方案</h1>
+    <p>都去掉了原来的白色示例卡片。纹样全部用设计系统里的蓝灰色，透明度控制在 7%–35%，不和右侧表单抢注意力。右侧表单三套完全一样。</p>
+  </header>
+
+  <section class="option">
+    <h2>① 遗忘曲线与复习节点</h2>
+    <p>实线是按第 1、2、4、7、15 天复习时的记忆曲线：每次复习拉回到顶，之后下降得越来越慢；虚线是不复习时的遗忘曲线。最后一个节点是“已掌握”，稍微亮一些。</p>
+    <div class="mock"><div class="auth">
+      <div class="side" data-curve>
+        <div><h3>错因驱动的自适应练习与复习系统</h3><p>做错的题自动收进错题本，系统分析错因，再按 1、2、4、7、15 天的间隔安排复习，直到真正掌握。</p></div>
+        <span class="foot">Java Web 课程设计</span>
+      </div>
+      <div class="main" data-form></div>
+    </div></div>
+  </section>
+
+  <section class="option">
+    <h2>② 作业本横线与页边线</h2>
+    <p>整块铺极淡的横格线，左侧一条红色页边线，像作业本的一页。只有质感，不讲内容。红色页边线会占用“红色只用于批改”的规则，如果选这个方案，可以把页边线改成蓝灰色。</p>
+    <div class="mock"><div class="auth">
+      <div class="side ruled">
+        <div><h3>错因驱动的自适应练习与复习系统</h3><p>做错的题自动收进错题本，系统分析错因，再按 1、2、4、7、15 天的间隔安排复习，直到真正掌握。</p></div>
+        <span class="foot">Java Web 课程设计</span>
+      </div>
+      <div class="main" data-form></div>
+    </div></div>
+  </section>
+
+  <section class="option">
+    <h2>①+② 组合 <small>推荐</small></h2>
+    <p>横线做底纹，曲线讲原理。曲线就画在“作业本”上，像老师在纸上画给学生看的示意图。</p>
+    <div class="mock"><div class="auth">
+      <div class="side ruled" data-curve>
+        <div><h3>错因驱动的自适应练习与复习系统</h3><p>做错的题自动收进错题本，系统分析错因，再按 1、2、4、7、15 天的间隔安排复习，直到真正掌握。</p></div>
+        <span class="foot">Java Web 课程设计</span>
+      </div>
+      <div class="main" data-form></div>
+    </div></div>
+  </section>
+</div>
+
+<script>
+// 记忆曲线：R(t) = exp(-(t - 上次复习) / S)，每次复习后回到 100%，稳定度 S 乘以 2.3
+function curveSVG() {
+  const X0 = 24, DX = 30, YT = 34, YB = 214;
+  const x = (d) => X0 + d * DX, y = (r) => YB - r * (YB - YT);
+  const reviews = [1, 2, 4, 7, 15], end = 19;
+  let S = 0.9, last = 0, d = `M${x(0)},${y(1)}`;
+  for (const rv of [...reviews, end]) {
+    for (let t = last + 0.1; t <= rv + 1e-9; t += 0.1) d += ` L${x(t).toFixed(1)},${y(Math.exp(-(t - last) / S)).toFixed(1)}`;
+    if (rv !== end) { d += ` L${x(rv)},${y(1)}`; last = rv; S *= 2.3; }
+  }
+  let f = `M${x(0)},${y(1)}`;
+  for (let t = 0.1; t <= end + 1e-9; t += 0.1) f += ` L${x(t).toFixed(1)},${y(Math.exp(-t / 0.9) * 0.8 + 0.2 * Math.exp(-t / 30)).toFixed(1)}`;
+  const guides = reviews.map((r) => `<line class="guide" x1="${x(r)}" y1="${y(1)}" x2="${x(r)}" y2="${YB}"/>`).join("");
+  const nodes = reviews.map((r, i) => `<circle class="node${i === reviews.length - 1 ? " last" : ""}" cx="${x(r)}" cy="${y(1)}" r="${i === reviews.length - 1 ? 5 : 4}"/>`).join("");
+  const labels = reviews.map((r, i) => `<text x="${x(r)}" y="${YB + 22}" text-anchor="middle">${i === 0 ? "第 1 天" : r}</text>`).join("");
+  return `<svg class="curve" viewBox="0 0 600 250" aria-hidden="true">
+    <line class="axis" x1="${X0}" y1="${YB}" x2="600" y2="${YB}"/>
+    ${guides}
+    <path class="forget" d="${f}"/>
+    <path class="review" d="${d}"/>
+    ${nodes}${labels}
+    <text class="strong" x="${x(15)}" y="${y(1) - 14}" text-anchor="middle">已掌握</text>
+    <text x="${x(9.5)}" y="${YB - 12}">不复习</text>
+  </svg>`;
+}
+document.querySelectorAll("[data-curve]").forEach((el) => el.insertAdjacentHTML("afterbegin", curveSVG()));
+const FORM = `<div class="form"><div><h4>登录</h4><p class="muted">账号由管理员创建。忘记密码请联系管理员重置。</p></div>
+  <label class="field"><span>用户名</span><i></i></label><label class="field"><span>密码</span><i></i></label><div class="btn">登录</div></div>`;
+document.querySelectorAll("[data-form]").forEach((el) => (el.innerHTML = FORM));
+</script>

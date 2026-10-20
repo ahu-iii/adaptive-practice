@@ -5,28 +5,12 @@
 <ui:bare title="登录">
 <div class="auth">
     <section class="auth-side">
-        <div>
+        <div class="auth-intro">
             <h1>错因驱动的自适应练习与复习系统</h1>
             <p>做错的题自动收进错题本，系统分析错因，再按 1、2、4、7、15 天的间隔安排复习，直到真正掌握。</p>
         </div>
-        <figure class="auth-sample" aria-label="批改示例">
-            <p class="stem">Servlet 的 init() 方法默认在什么时候被调用？</p>
-            <ol class="options">
-                <li class="option">
-                    <span class="option-letter">A.
-                        <svg class="pen-circle" aria-hidden="true"><use href="${ctx}/static/icons/sprite.svg?v=${applicationScope.assetVersion}#pen-circle"/></svg>
-                    </span>
-                    <span class="option-text">每次请求到来时</span>
-                    <svg class="pen-mark" role="img" aria-label="答错"><use href="${ctx}/static/icons/sprite.svg?v=${applicationScope.assetVersion}#pen-cross"/></svg>
-                </li>
-                <li class="option">
-                    <span class="option-letter">B.</span>
-                    <span class="option-text">第一次被请求时</span>
-                    <svg class="pen-mark" role="img" aria-label="正确答案"><use href="${ctx}/static/icons/sprite.svg?v=${applicationScope.assetVersion}#pen-check"/></svg>
-                </li>
-            </ol>
-            <span class="remark">概念不清</span>
-        </figure>
+        <%-- 复习曲线：按第 1、2、4、7、15 天复习时的记忆变化，由 scripts/gen-review-curve.py 生成 --%>
+        <img class="auth-curve" src="${ctx}/static/img/review-curve.svg?v=${applicationScope.assetVersion}" alt="" aria-hidden="true">
         <p class="muted">Java Web 课程设计</p>
     </section>
 
