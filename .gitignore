@@ -1,0 +1,20 @@
+# 构建产物
+target/
+
+# 本地配置与密钥（绝不能提交）
+app.properties
+setenv.sh
+setenv.bat
+.env
+*.key
+
+# 运行时数据
+uploads/
+.tomcat/
+*.log
+
+# IDE / 系统
+.idea/
+*.iml
+.vscode/
+.DS_Store

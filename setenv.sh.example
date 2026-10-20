@@ -1,0 +1,14 @@
+# Tomcat 启动时读取的环境变量。复制为 setenv.sh 后填入真实值（setenv.sh 已在 .gitignore 中）。
+# scripts/run-tomcat.sh 会把它复制到本地 Tomcat 的 bin/ 目录；
+# 部署到别的 Tomcat 时，放到该 Tomcat 的 bin/setenv.sh（Windows 用 setenv.bat，语法为 set KEY=VALUE）。
+
+export DB_URL='jdbc:mysql://localhost:3306/ai_wrongbook?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai'
+export DB_USER='root'
+export DB_PASSWORD=''
+
+# AI（M5 开始使用）
+export AI_ENABLED='false'
+export AI_MOCK='true'
+export LLM_BASE_URL='https://open.bigmodel.cn/api/paas/v4'
+export LLM_MODEL='glm-4.7-flash'
+export LLM_API_KEY=''
