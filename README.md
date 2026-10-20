@@ -33,6 +33,8 @@ Java Web 课程设计：教师维护题库、组卷发布练习；学生在线�
 
 演示账号（密码都是 `123456`）：`admin`（管理员）、`teacher1` / `teacher2`（教师）、`student1` / `student2`（学生）。
 
+体验 Excel 导入：用 `teacher1` 登录，进入“题库 → Excel 导入”，课程选“Python 程序设计”（演示数据里只建了知识点、没有题），上传 `docs/samples/Python题目导入示例.xlsx`（36 道题，五种题型都有）。想看逐行报错，上传同目录下的 `Python题目导入-含错误.xlsx`。
+
 在 IDE 里运行时，也可以把 `src/main/resources/app.properties.example` 复制为 `app.properties` 来代替环境变量。
 
 ## 常用命令
@@ -47,6 +49,7 @@ mvn test              # 只跑单元测试
 ```
 pom.xml                         packaging=war，目标版本 Java 17
 sql/schema.sql, demo-data.sql   建表与演示数据
+docs/samples/                   Excel 导入示例文件
 scripts/run-tomcat.sh           本地一键启动
 src/main/java/com/blaise/practice/
   controller/   *Servlet：取参数 → 调 Service → 转发 JSP 或返回 JSON

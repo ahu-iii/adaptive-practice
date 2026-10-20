@@ -18,10 +18,11 @@ INSERT INTO `user` (id, username, password_hash, real_name, role) VALUES
 -- teacher2 有自己的课程，用来演示“教师只能看自己课程的数据”
 INSERT INTO course (id, name, description, teacher_id) VALUES
     (1, 'Java Web 程序设计', 'Servlet、JSP、JDBC 与 MVC 分层', 2),
-    (2, '数据库原理',         '关系模型、SQL 与事务',           3);
+    (2, '数据库原理',         '关系模型、SQL 与事务',           3),
+    (3, 'Python 程序设计',    'Python 基础语法、数据结构、函数、面向对象与异常处理', 2);
 
 INSERT INTO course_student (course_id, student_id) VALUES
-    (1, 4), (1, 5), (2, 4);
+    (1, 4), (1, 5), (2, 4), (3, 4), (3, 5);
 
 INSERT INTO knowledge_point (id, course_id, parent_id, name, sort) VALUES
     (1, 1, NULL, 'Servlet 基础',     1),
@@ -30,7 +31,27 @@ INSERT INTO knowledge_point (id, course_id, parent_id, name, sort) VALUES
     (4, 1, NULL, 'JDBC',             2),
     (5, 1, 4,    'PreparedStatement 与 SQL 注入', 1),
     (6, 2, NULL, '事务',             1),
-    (7, 2, 6,    '隔离级别',         1);
+    (7, 2, 6,    '隔离级别',         1),
+    -- Python 程序设计：只建知识点不建题，用 docs/samples/ 里的 Excel 演示批量导入
+    (8,  3, NULL, '基础语法',         1),
+    (9,  3, 8,    '变量与数据类型',   1),
+    (10, 3, 8,    '运算符与表达式',   2),
+    (11, 3, 8,    '字符串',           3),
+    (12, 3, NULL, '流程控制',         2),
+    (13, 3, 12,   '条件语句',         1),
+    (14, 3, 12,   '循环',             2),
+    (15, 3, NULL, '数据结构',         3),
+    (16, 3, 15,   '列表与元组',       1),
+    (17, 3, 15,   '字典与集合',       2),
+    (18, 3, NULL, '函数',             4),
+    (19, 3, 18,   '函数定义与参数',   1),
+    (20, 3, 18,   '作用域与匿名函数', 2),
+    (21, 3, NULL, '面向对象',         5),
+    (22, 3, 21,   '类与对象',         1),
+    (23, 3, 21,   '继承',             2),
+    (24, 3, NULL, '异常与文件',       6),
+    (25, 3, 24,   '异常处理',         1),
+    (26, 3, 24,   '文件操作',         2);
 
 INSERT INTO question (id, course_id, kp_id, type, stem, options_json, answer, analysis, difficulty, status, source, created_by) VALUES
     (1, 1, 2, 'SINGLE', 'Servlet 的 init() 方法默认在什么时候被调用？',
