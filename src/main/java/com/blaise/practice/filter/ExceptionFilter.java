@@ -1,8 +1,8 @@
-package com.blaise.wrongbook.filter;
+package com.blaise.practice.filter;
 
-import com.blaise.wrongbook.service.BizException;
-import com.blaise.wrongbook.util.JsonUtil;
-import com.blaise.wrongbook.util.WebUtil;
+import com.blaise.practice.service.BizException;
+import com.blaise.practice.util.JsonUtil;
+import com.blaise.practice.util.WebUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpFilter;

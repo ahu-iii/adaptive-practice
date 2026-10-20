@@ -1,4 +1,4 @@
-package com.blaise.wrongbook.model;
+package com.blaise.practice.model;
 
 /** 三种角色，以及每种角色独占的 URL 前缀。 */
 public enum Role {

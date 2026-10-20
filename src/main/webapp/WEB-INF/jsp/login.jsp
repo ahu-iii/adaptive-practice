@@ -5,13 +5,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>登录 · AI 错题本</title>
+    <title>登录 · 自适应练习与复习系统</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/app.css">
 </head>
 <body class="center-page">
 <main class="card narrow">
-    <p class="eyebrow">AI Wrong-Answer Notebook</p>
-    <h1>AI 智能错题本</h1>
+    <p class="eyebrow">Error-Driven Adaptive Practice</p>
+    <h1>自适应练习与复习系统</h1>
+    <p class="muted">错因驱动 · 间隔复习 · 知识点掌握度</p>
     <c:if test="${not empty error}">
         <p class="alert"><c:out value="${error}"/></p>
     </c:if>

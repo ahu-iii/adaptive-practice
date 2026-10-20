@@ -1,4 +1,6 @@
-# AI 智能错题本（ai-wrongbook）
+# 错因驱动的自适应练习与复习系统
+
+英文名：Error-Driven Adaptive Practice and Review System（仓库与部署名 `adaptive-practice`）
 
 Java Web 课程设计：教师维护题库、组卷发布练习；学生在线作答，系统自动判分，把错题收进错题本，并按间隔复习计划推送复习。AI 辅助出题、简答题判分和错因分析，所有 AI 产出都要人工确认后才生效，关掉 AI 后系统照常可用。
 
@@ -8,7 +10,7 @@ Java Web 课程设计：教师维护题库、组卷发布练习；学生在线�
 
 需要：JDK 17 及以上、Maven 3.9+、MySQL 8、Tomcat 10.1（macOS 可以 `brew install tomcat@10 mysql@8.4`）。
 
-1. 建库并导入演示数据（会删除并重建 `ai_wrongbook` 库）：
+1. 建库并导入演示数据（会删除并重建 `adaptive_practice` 库）：
 
    ```bash
    mysql -uroot -p < sql/schema.sql
@@ -27,7 +29,7 @@ Java Web 课程设计：教师维护题库、组卷发布练习；学生在线�
    scripts/run-tomcat.sh
    ```
 
-   打开 <http://localhost:8090/ai-wrongbook/>。端口可以用 `PORT=8081 scripts/run-tomcat.sh` 修改。
+   打开 <http://localhost:8090/adaptive-practice/>。端口可以用 `PORT=8081 scripts/run-tomcat.sh` 修改。
 
 演示账号（密码都是 `123456`）：`admin`（管理员）、`teacher1` / `teacher2`（教师）、`student1` / `student2`（学生）。
 
@@ -36,7 +38,7 @@ Java Web 课程设计：教师维护题库、组卷发布练习；学生在线�
 ## 常用命令
 
 ```bash
-mvn clean package     # 编译、跑单元测试、生成 target/ai-wrongbook.war
+mvn clean package     # 编译、跑单元测试、生成 target/adaptive-practice.war
 mvn test              # 只跑单元测试
 ```
 
@@ -46,7 +48,7 @@ mvn test              # 只跑单元测试
 pom.xml                         packaging=war，目标版本 Java 17
 sql/schema.sql, demo-data.sql   建表与演示数据
 scripts/run-tomcat.sh           本地一键启动
-src/main/java/com/blaise/wrongbook/
+src/main/java/com/blaise/practice/
   controller/   *Servlet：取参数 → 调 Service → 转发 JSP 或返回 JSON
   filter/       Encoding → Exception → Auth → Role（顺序在 web.xml 中定义）
   listener/     AppContextListener：连接池（后续加线程池和定时任务）

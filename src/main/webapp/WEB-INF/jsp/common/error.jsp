@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>出错了 · AI 错题本</title>
+    <title>出错了 · 自适应练习与复习系统</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/app.css">
 </head>
 <body class="center-page">

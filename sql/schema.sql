@@ -1,13 +1,13 @@
--- AI 智能错题本：建表脚本（MySQL 8，utf8mb4）
+-- 错因驱动的自适应练习与复习系统：建表脚本（MySQL 8，utf8mb4）
 -- 用法：mysql -uroot -p < sql/schema.sql
--- 注意：会删除并重建 ai_wrongbook 库。
+-- 注意：会删除并重建 adaptive_practice 库。
 
 -- 不依赖 mysql 客户端的默认字符集（有的机器默认 latin1，会把中文存成乱码）
 SET NAMES utf8mb4;
 
-DROP DATABASE IF EXISTS ai_wrongbook;
-CREATE DATABASE ai_wrongbook DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-USE ai_wrongbook;
+DROP DATABASE IF EXISTS adaptive_practice;
+CREATE DATABASE adaptive_practice DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE adaptive_practice;
 
 -- 用户
 CREATE TABLE `user` (

@@ -1,4 +1,4 @@
-package com.blaise.wrongbook.util;
+package com.blaise.practice.util;
 
 import java.io.IOException;
 import java.io.InputStream;

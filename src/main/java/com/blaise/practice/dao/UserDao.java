@@ -1,9 +1,9 @@
-package com.blaise.wrongbook.dao;
+package com.blaise.practice.dao;
 
-import com.blaise.wrongbook.model.Role;
-import com.blaise.wrongbook.model.User;
-import com.blaise.wrongbook.model.UserStatus;
-import com.blaise.wrongbook.util.DbUtil;
+import com.blaise.practice.model.Role;
+import com.blaise.practice.model.User;
+import com.blaise.practice.model.UserStatus;
+import com.blaise.practice.util.DbUtil;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;

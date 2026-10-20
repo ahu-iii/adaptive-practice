@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 本地开发：打包 WAR，部署到项目内独立的 Tomcat 实例（.tomcat/，不影响系统里其他 Tomcat），前台运行。
-#   scripts/run-tomcat.sh            # 默认 http://localhost:8090/ai-wrongbook/
+#   scripts/run-tomcat.sh            # 默认 http://localhost:8090/adaptive-practice/
 #   PORT=8081 scripts/run-tomcat.sh
 # 需要：Tomcat 10.1（CATALINA_HOME 指向它；Homebrew 安装的 tomcat@10 会自动识别）、项目根目录的 setenv.sh。
 set -euo pipefail
@@ -37,8 +37,8 @@ sed -E -e "s/port=\"[0-9]+\" shutdown=/port=\"$SHUTDOWN_PORT\" shutdown=/" \
 cp "$ROOT/setenv.sh" "$CATALINA_BASE/bin/setenv.sh"
 
 (cd "$ROOT" && mvn -q -DskipTests package)
-rm -rf "$CATALINA_BASE/webapps/ai-wrongbook" "$CATALINA_BASE/webapps/ai-wrongbook.war"
-cp "$ROOT/target/ai-wrongbook.war" "$CATALINA_BASE/webapps/"
+rm -rf "$CATALINA_BASE/webapps/adaptive-practice" "$CATALINA_BASE/webapps/adaptive-practice.war"
+cp "$ROOT/target/adaptive-practice.war" "$CATALINA_BASE/webapps/"
 
-echo "启动中：http://localhost:$PORT/ai-wrongbook/"
+echo "启动中：http://localhost:$PORT/adaptive-practice/"
 exec "$CATALINA_HOME/bin/catalina.sh" run

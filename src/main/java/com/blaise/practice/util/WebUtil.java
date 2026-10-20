@@ -1,6 +1,6 @@
-package com.blaise.wrongbook.util;
+package com.blaise.practice.util;
 
-import com.blaise.wrongbook.model.LoginUser;
+import com.blaise.practice.model.LoginUser;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

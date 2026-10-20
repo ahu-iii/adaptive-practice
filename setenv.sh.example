@@ -2,7 +2,7 @@
 # scripts/run-tomcat.sh 会把它复制到本地 Tomcat 的 bin/ 目录；
 # 部署到别的 Tomcat 时，放到该 Tomcat 的 bin/setenv.sh（Windows 用 setenv.bat，语法为 set KEY=VALUE）。
 
-export DB_URL='jdbc:mysql://localhost:3306/ai_wrongbook?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai'
+export DB_URL='jdbc:mysql://localhost:3306/adaptive_practice?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai'
 export DB_USER='root'
 export DB_PASSWORD=''
 

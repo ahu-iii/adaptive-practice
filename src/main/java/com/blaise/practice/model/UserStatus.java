@@ -1,4 +1,4 @@
-package com.blaise.wrongbook.model;
+package com.blaise.practice.model;
 
 public enum UserStatus {
     ACTIVE,

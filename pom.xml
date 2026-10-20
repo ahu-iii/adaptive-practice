@@ -5,10 +5,10 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.blaise</groupId>
-    <artifactId>ai-wrongbook</artifactId>
+    <artifactId>adaptive-practice</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>war</packaging>
-    <name>AI Wrong-Answer Notebook</name>
+    <name>Error-Driven Adaptive Practice and Review System</name>
 
     <properties>
         <maven.compiler.release>17</maven.compiler.release>
@@ -107,7 +107,7 @@
     </dependencies>
 
     <build>
-        <finalName>ai-wrongbook</finalName>
+        <finalName>adaptive-practice</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

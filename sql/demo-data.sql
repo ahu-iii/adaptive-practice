@@ -6,7 +6,7 @@
 -- 不依赖 mysql 客户端的默认字符集（有的机器默认 latin1，会把中文存成乱码）
 SET NAMES utf8mb4;
 
-USE ai_wrongbook;
+USE adaptive_practice;
 
 INSERT INTO `user` (id, username, password_hash, real_name, role) VALUES
     (1, 'admin',    '$2a$10$x3qEO5X4o5uh4sXTUGWOmOdJ0G8tI.mUc654UkxOBuNqnWawyI3wW', '系统管理员', 'ADMIN'),

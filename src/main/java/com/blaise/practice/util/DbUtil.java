@@ -1,4 +1,4 @@
-package com.blaise.wrongbook.util;
+package com.blaise.practice.util;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -29,7 +29,7 @@ public final class DbUtil {
         config.setUsername(Env.require("DB_USER"));
         config.setPassword(Env.get("DB_PASSWORD", ""));
         config.setMaximumPoolSize(Env.getInt("DB_POOL_SIZE", 10));
-        config.setPoolName("wrongbook-pool");
+        config.setPoolName("practice-pool");
         dataSource = new HikariDataSource(config);
     }
 

@@ -1,9 +1,9 @@
-package com.blaise.wrongbook.service;
+package com.blaise.practice.service;
 
-import com.blaise.wrongbook.dao.UserDao;
-import com.blaise.wrongbook.model.LoginUser;
-import com.blaise.wrongbook.model.User;
-import com.blaise.wrongbook.model.UserStatus;
+import com.blaise.practice.dao.UserDao;
+import com.blaise.practice.model.LoginUser;
+import com.blaise.practice.model.User;
+import com.blaise.practice.model.UserStatus;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.SQLException;

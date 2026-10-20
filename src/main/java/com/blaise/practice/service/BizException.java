@@ -1,4 +1,4 @@
-package com.blaise.wrongbook.service;
+package com.blaise.practice.service;
 
 /**
  * 业务异常：消息会原样展示给用户（例如“已交卷”“无权访问该题目”）。

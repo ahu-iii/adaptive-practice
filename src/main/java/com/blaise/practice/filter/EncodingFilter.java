@@ -1,4 +1,4 @@
-package com.blaise.wrongbook.filter;
+package com.blaise.practice.filter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

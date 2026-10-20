@@ -7,12 +7,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>首页 · AI 错题本</title>
+    <title>首页 · 自适应练习与复习系统</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
 </head>
 <body>
 <header class="topbar">
-    <strong>AI 错题本</strong>
+    <strong>自适应练习与复习系统</strong>
     <span class="muted">
         <c:out value="${user.realName}"/>（<c:out value="${user.role}"/>）
         · <a href="${ctx}/logout">退出</a>

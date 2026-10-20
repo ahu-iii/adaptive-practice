@@ -1,4 +1,4 @@
-package com.blaise.wrongbook.util;
+package com.blaise.practice.util;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

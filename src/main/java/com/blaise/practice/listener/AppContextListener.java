@@ -1,6 +1,6 @@
-package com.blaise.wrongbook.listener;
+package com.blaise.practice.listener;
 
-import com.blaise.wrongbook.util.DbUtil;
+import com.blaise.practice.util.DbUtil;
 import com.mysql.cj.jdbc.AbandonedConnectionCleanupThread;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;

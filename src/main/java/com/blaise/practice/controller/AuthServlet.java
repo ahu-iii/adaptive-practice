@@ -1,9 +1,9 @@
-package com.blaise.wrongbook.controller;
+package com.blaise.practice.controller;
 
-import com.blaise.wrongbook.model.LoginUser;
-import com.blaise.wrongbook.service.BizException;
-import com.blaise.wrongbook.service.UserService;
-import com.blaise.wrongbook.util.WebUtil;
+import com.blaise.practice.model.LoginUser;
+import com.blaise.practice.service.BizException;
+import com.blaise.practice.service.UserService;
+import com.blaise.practice.util.WebUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
