@@ -56,7 +56,10 @@
                                                 <label for="child-${top.id}">在“<c:out value="${top.name}"/>”下添加</label>
                                                 <input class="input" id="child-${top.id}" name="name" maxlength="100" required>
                                             </div>
-                                            <button class="btn btn-primary btn-sm" type="submit">添加子知识点</button>
+                                            <div class="form-actions">
+                                                <button class="btn btn-primary btn-sm" type="submit">添加子知识点</button>
+                                                <button class="btn btn-ghost btn-sm" type="button" data-pop-close>取消</button>
+                                            </div>
                                         </form>
                                     </div>
                                 </details>

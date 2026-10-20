@@ -120,7 +120,7 @@
                                         <c:param name="id" value="${q.id}"/>
                                         <c:param name="back" value="${back}"/>
                                     </c:url>
-                                    <tr>
+                                    <tr id="q-${q.id}">
                                         <td>
                                             <a class="stem-cell" href="${editUrl}"><c:out value="${q.stem}"/></a>
                                             <div class="cell-sub">

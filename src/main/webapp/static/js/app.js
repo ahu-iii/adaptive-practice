@@ -28,7 +28,32 @@ document.addEventListener('submit', (e) => {
     const form = e.target;
     if (form.dataset.confirm && !confirm(form.dataset.confirm)) {
         e.preventDefault();
+        return;
     }
+    // 防重复提交：第一次提交后忽略后续提交，被点的按钮显示转圈。
+    // 不用 disabled：提交事件之后才收集表单数据，禁用的按钮会把它的 name/value（如 next=new）丢掉
+    if (form.dataset.busy) {
+        e.preventDefault();
+        return;
+    }
+    form.dataset.busy = '1';
+    const button = e.submitter || form.querySelector('[type="submit"]');
+    if (button && button.classList.contains('btn')) {
+        button.classList.add('is-busy');
+        button.setAttribute('aria-busy', 'true');
+    }
+}, false);
+
+/** 浏览器“后退”从缓存恢复页面时，清掉上次提交留下的等待状态。 */
+window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) {
+        return;
+    }
+    document.querySelectorAll('form[data-busy]').forEach((form) => delete form.dataset.busy);
+    document.querySelectorAll('.btn.is-busy').forEach((button) => {
+        button.classList.remove('is-busy');
+        button.removeAttribute('aria-busy');
+    });
 });
 
 document.addEventListener('change', (e) => {
@@ -64,6 +89,13 @@ document.addEventListener('toggle', (e) => {
 }, true);
 
 document.addEventListener('click', (e) => {
+    const close = e.target.closest('[data-pop-close]');
+    if (close) {
+        const pop = close.closest('details.pop');
+        pop.open = false;
+        pop.querySelector('summary').focus();
+        return;
+    }
     document.querySelectorAll('details.pop[open]').forEach((pop) => {
         if (!pop.contains(e.target)) {
             pop.open = false;

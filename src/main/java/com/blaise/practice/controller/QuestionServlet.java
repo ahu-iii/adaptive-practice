@@ -123,7 +123,8 @@ public class QuestionServlet extends HttpServlet {
             return;
         }
         WebUtil.flash(req, "success", isNew ? "已添加题目" : "已保存修改");
-        WebUtil.redirect(req, resp, safeBack(req.getParameter("back"), q.getCourseId()));
+        // 带上锚点，回到列表时刚保存的那一行会闪一下
+        WebUtil.redirect(req, resp, safeBack(req.getParameter("back"), q.getCourseId()) + "#q-" + q.getId());
     }
 
     private void changeStatus(HttpServletRequest req, HttpServletResponse resp, long teacherId)
@@ -140,7 +141,7 @@ public class QuestionServlet extends HttpServlet {
         } catch (BizException e) {
             flashError(req, e);
         }
-        WebUtil.redirect(req, resp, safeBack(req.getParameter("back"), null));
+        WebUtil.redirect(req, resp, safeBack(req.getParameter("back"), null) + "#q-" + id);
     }
 
     private void delete(HttpServletRequest req, HttpServletResponse resp, long teacherId)

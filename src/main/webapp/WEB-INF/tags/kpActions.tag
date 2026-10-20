@@ -20,7 +20,10 @@
                 <label for="rename-${kp.id}">新名称</label>
                 <input class="input" id="rename-${kp.id}" name="name" maxlength="100" required value="<c:out value='${kp.name}'/>">
             </div>
-            <button class="btn btn-primary btn-sm" type="submit">保存名称</button>
+            <div class="form-actions">
+                <button class="btn btn-primary btn-sm" type="submit">保存名称</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-pop-close>取消</button>
+            </div>
         </form>
     </div>
 </details>
