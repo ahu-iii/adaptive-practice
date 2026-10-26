@@ -137,7 +137,7 @@ public class QuestionServlet extends HttpServlet {
         try {
             questionService.changeStatus(id, teacherId, target);
             WebUtil.flash(req, "success", target == QuestionStatus.DISABLED
-                    ? "已停用，组卷时不会再抽到这道题" : "已" + target.getLabel());
+                    ? "已停用，组卷时不会再抽到这道题" : "已改为“" + target.getLabel() + "”");
         } catch (BizException e) {
             flashError(req, e);
         }

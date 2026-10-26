@@ -516,6 +516,54 @@ a.stem-cell:hover { color: var(--navy-600); text-decoration: underline; }
 .disclosure > summary:hover { color: var(--navy-600); }
 .disclosure > .table-wrap { margin-top: var(--sp-3); animation: enter var(--dur) var(--ease-out); }
 
+/* ---------- 练习与组卷 ---------- */
+/* 基本信息：标题占剩余宽度；日期时间框不会缩到内容宽度以下，给固定宽度，放不下就各占一行 */
+.field-row-info { grid-template-columns: minmax(0, 1fr) 230px 230px; }
+@media (max-width: 1100px) { .field-row-info { grid-template-columns: repeat(2, minmax(0, 1fr)); } .field-row-info > .field:first-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .field-row-info { grid-template-columns: 1fr; } }
+
+/* 试卷表格：题型这类短词不折行，行内按钮排成一行 */
+.cell-nowrap { white-space: nowrap; }
+.row-actions.is-nowrap { flex-wrap: nowrap; }
+
+/* 试卷表格里的分值输入框 */
+.input-score { width: 76px; min-height: 34px; padding: var(--sp-1) var(--sp-2); text-align: right; }
+
+/* 挑题表格：勾选列；已在试卷里的行变淡 */
+.col-check { width: 44px; }
+.col-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--navy-800); cursor: pointer; vertical-align: middle; }
+.col-check input:disabled { cursor: default; }
+.table tr.is-added td { color: var(--ink-2); }
+label.stem-cell { cursor: pointer; }
+
+/* 随机抽题：左边规则（宽一些），右边可抽题量参考表 */
+.grid-random { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+@media (max-width: 1360px) { .grid-random { grid-template-columns: 1fr; } }
+.quota-list { display: grid; gap: var(--sp-3); }
+.quota {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(96px, 1fr) minmax(96px, 1fr) 72px 32px;
+    align-items: end; gap: var(--sp-3);
+    padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line);
+}
+.quota-remove { min-height: 40px; padding: 0; width: 32px; }
+@media (max-width: 640px) {
+    .quota { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .quota .field:first-of-type { grid-column: 1 / -1; }
+}
+.table-compact td, .table-compact th { padding: var(--sp-2) var(--sp-3); }
+.table tr.is-group td { font-weight: 600; background: var(--surface-sunk); }
+.table tr.is-child td:first-child { padding-left: var(--sp-6); }
+
+/* 已发布练习的试卷预览：一题一块，题与题之间一条细线 */
+.paper { list-style: none; margin: 0; padding: 0; display: grid; }
+.paper > li { padding: var(--sp-5) 0; border-top: 1px solid var(--line); scroll-margin-top: 96px; }
+.paper > li:first-child { padding-top: 0; border-top: 0; }
+.paper .options { margin-top: calc(-1 * var(--sp-2)); }
+/* 标准答案用绿色（正确），不用红色 */
+.answer-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2); }
+.answer-key-label { font-size: var(--text-sm); color: var(--ink-2); }
+.answer-key-text { font-weight: 600; color: var(--ok); white-space: pre-line; }
+
 /* ---------- 登录页 ---------- */
 .auth {
     min-height: 100vh;

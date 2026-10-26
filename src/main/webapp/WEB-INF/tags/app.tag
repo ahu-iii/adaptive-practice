@@ -35,7 +35,7 @@
                     <ui:navItem key="courses" icon="book-open" label="课程与知识点" href="/teacher/courses" active="${active}"/>
                     <ui:navItem key="questions" icon="library-big" label="题库" href="/teacher/questions" active="${active}"/>
                     <ui:navItem key="ai" icon="bot" label="AI 出题审核" active="${active}"/>
-                    <ui:navItem key="practices" icon="clipboard-list" label="练习管理" active="${active}"/>
+                    <ui:navItem key="practices" icon="clipboard-list" label="练习管理" href="/teacher/practices" active="${active}"/>
                     <ui:navItem key="grading" icon="file-check" label="简答题复核" active="${active}"/>
                     <ui:navItem key="stats" icon="chart-column" label="统计与导出" active="${active}"/>
                 </c:when>

@@ -104,6 +104,9 @@
 | 多项勾选 | `.check-grid` › `label.check` | 选课学生、判断题对错这类可点的选项块 |
 | 选项编辑 | `.option-editor` › `.option-edit`（`.answer-pick` + `.option-letter` + `.input`） | 题目表单里勾正确答案，用绿色（正确）而不是红色 |
 | 题目 | `.question` › `.question-meta` + `.stem` + `.options` › `.option` | 作答时选项用 `label.option` 包住 radio / checkbox |
+| 试卷预览 | `ol.paper` › `li.question` + `.answer-key` | 已发布练习的只读试卷；标准答案用绿色（`--ok`），不用红色 |
+| 抽题规则 | `.quota-list` › `fieldset.quota` | 随机组卷的一行规则（知识点、题型、难度、数量、删除），`static/js/practice.js` 负责增删行 |
+| 表格里的输入框 | `.input-score`、`.col-check`、`.cell-nowrap`、`.row-actions.is-nowrap` | 试卷里逐题改分值、挑题时的勾选列；短词和行内按钮不折行 |
 | 批改 | `.pen-circle`、`.pen-mark`（`#pen-cross` / `#pen-check`）、`.verdict`、`.remark`、`.score`、`.analysis` | 只在判分后出现；作答过程中页面上不能有红笔 |
 
 状态标签颜色约定：
