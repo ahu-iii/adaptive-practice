@@ -583,6 +583,62 @@ label.stem-cell { cursor: pointer; }
 .answer-key-label { font-size: var(--text-sm); color: var(--ink-2); }
 .answer-key-text { font-weight: 600; color: var(--ok); white-space: pre-line; }
 
+/* ---------- 学生作答 ---------- */
+/* 左边试题，右边答题卡（贴顶，滚动时倒计时一直看得到）；窄屏答题卡放到试题上方 */
+.answer-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--sp-6); align-items: start; scroll-margin-top: var(--sp-6); }
+.answer-side { position: sticky; top: var(--sp-6); display: grid; gap: var(--sp-4); }
+@media (max-width: 1100px) {
+    .answer-layout { grid-template-columns: minmax(0, 1fr); }
+    .answer-side { position: static; order: -1; }
+}
+
+/* 有脚本时一次只显示一题（answer.js 加 .is-paged）；.question 是 grid，hidden 要显式覆盖 */
+.answer-paper > li[hidden], .answer-nav[hidden] { display: none; }
+.is-paged .answer-paper > li { padding: 0; border-top: 0; }
+.answer-nav { display: flex; justify-content: space-between; gap: var(--sp-2); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+
+/* 选中的选项用浅蓝黑底，和“选中文字”一致；作答过程中不出现红色和绿色 */
+label.option:has(input:checked) { background: var(--navy-100); }
+label.option:has(input:disabled) { cursor: default; }
+label.option:has(input:disabled):hover { background: transparent; }
+label.option:has(input:checked:disabled) { background: var(--surface-sunk); }
+.options-judge { grid-template-columns: repeat(2, minmax(0, 160px)); }
+.blank-list { display: grid; gap: var(--sp-3); max-width: 420px; }
+.input-song { font: var(--text-lg)/1.5 var(--font-song); }
+.textarea-answer { min-height: 220px; }
+
+/* 倒计时：最后 5 分钟用“待处理”的琥珀色提醒，不用红色（红色只表示错） */
+.countdown { display: grid; gap: var(--sp-1); }
+.countdown-label { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--text-sm); color: var(--ink-2); }
+.countdown-value { font-size: var(--text-2xl); font-weight: 700; line-height: 1.2; color: var(--ink); }
+.countdown.is-urgent .countdown-value { color: var(--warn); }
+.countdown.is-over .countdown-value { color: var(--ink-2); }
+
+.save-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2);
+    padding-bottom: var(--sp-4); border-bottom: 1px solid var(--line);
+}
+.save-status { flex: 1 1 140px; font-size: var(--text-xs); color: var(--ink-2); }
+/* 保存失败属于出错提示，按规范可以用红色 */
+.save-status.is-error { color: var(--pen); }
+
+/* 答题卡：已答实心蓝黑，当前题外圈 */
+.sheet-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); }
+.sheet-head h2 { font-size: var(--text-lg); }
+.sheet-head b { color: var(--ink); }
+.answer-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: var(--sp-2); }
+.sheet-item {
+    display: grid; place-items: center; height: 36px;
+    border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+    color: var(--ink); font-weight: 600; text-decoration: none;
+    transition: background-color var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.sheet-item:hover { border-color: var(--navy-800); }
+.sheet-item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.sheet-item.is-answered { background: var(--navy-800); border-color: var(--navy-800); color: var(--surface); }
+.sheet-item.is-answered:hover { background: var(--navy-600); }
+.sheet-item.is-current { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--navy-600); }
+
 /* ---------- 登录页 ---------- */
 .auth {
     min-height: 100vh;

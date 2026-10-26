@@ -2,6 +2,7 @@ package com.blaise.practice.controller;
 
 import com.blaise.practice.model.LoginUser;
 import com.blaise.practice.model.Role;
+import com.blaise.practice.service.AnswerService;
 import com.blaise.practice.service.CourseService;
 import com.blaise.practice.util.WebUtil;
 import jakarta.servlet.ServletException;
@@ -18,6 +19,7 @@ import java.sql.SQLException;
 public class HomeServlet extends HttpServlet {
 
     private final CourseService courseService = new CourseService();
+    private final AnswerService answerService = new AnswerService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -26,12 +28,14 @@ public class HomeServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + user.getRole().homePath());
             return;
         }
-        if (user.getRole() == Role.TEACHER) {
-            try {
+        try {
+            if (user.getRole() == Role.TEACHER) {
                 req.setAttribute("courses", courseService.listByTeacher(user.getId()));
-            } catch (SQLException e) {
-                throw new ServletException(e);
+            } else if (user.getRole() == Role.STUDENT) {
+                req.setAttribute("openPractices", answerService.openPractices(user.getId()));
             }
+        } catch (SQLException e) {
+            throw new ServletException(e);
         }
         WebUtil.forward(req, resp, "home");
     }

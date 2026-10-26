@@ -29,7 +29,20 @@ public class Practice {
     private BigDecimal totalScore = BigDecimal.ZERO;
     private int startedCount;
 
+    /** 学生端列表：当前学生的作答状态，还没开始作答为 null。 */
+    private SubmissionStatus myStatus;
+
     // ---------- 派生字段 ----------
+
+    /** 现在能不能作答：已发布，且在开始和截止时间之间（spec §3.2 的“进行中”）。 */
+    public boolean openAt(LocalDateTime now) {
+        return status == PracticeStatus.PUBLISHED && startAt != null && endAt != null
+                && !now.isBefore(startAt) && now.isBefore(endAt);
+    }
+
+    public boolean isOpen() {
+        return openAt(LocalDateTime.now());
+    }
 
     /**
      * 已发布练习的时间阶段说明，显示在状态标签旁边，例如“未开始，10-26 12:00 开放”“进行中，11-02 18:00 截止”。
@@ -68,6 +81,15 @@ public class Practice {
 
     public String getEndAtText() {
         return endAt == null ? "" : endAt.format(TEXT);
+    }
+
+    /** 不带年份的短格式，学生端列表列数多，用它省出宽度。 */
+    public String getStartAtShortText() {
+        return startAt == null ? "" : startAt.format(SHORT);
+    }
+
+    public String getEndAtShortText() {
+        return endAt == null ? "" : endAt.format(SHORT);
     }
 
     public String getPublishedAtText() {
@@ -183,5 +205,13 @@ public class Practice {
 
     public void setStartedCount(int startedCount) {
         this.startedCount = startedCount;
+    }
+
+    public SubmissionStatus getMyStatus() {
+        return myStatus;
+    }
+
+    public void setMyStatus(SubmissionStatus myStatus) {
+        this.myStatus = myStatus;
     }
 }

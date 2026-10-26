@@ -25,12 +25,51 @@
                     </div>
                 </section>
                 <section class="panel">
-                    <div class="panel-header"><h2>进行中的练习</h2></div>
-                    <div class="empty">
-                        <ui:icon name="clipboard-list"/>
-                        <strong>暂时没有练习</strong>
-                        <p>老师发布练习后会出现在这里。截止前答案会自动保存，可以随时回来继续作答。</p>
+                    <div class="panel-header">
+                        <h2>进行中的练习</h2>
+                        <a class="btn btn-ghost btn-sm" href="${pageContext.request.contextPath}/student/practices">全部练习<ui:icon name="chevron-right" cls="icon-sm"/></a>
                     </div>
+                    <c:choose>
+                        <c:when test="${empty openPractices}">
+                            <div class="empty">
+                                <ui:icon name="clipboard-list"/>
+                                <strong>现在没有要做的练习</strong>
+                                <p>老师发布练习后会出现在这里。截止前答案会自动保存，可以随时回来继续作答。</p>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="table-wrap">
+                                <table class="table">
+                                    <thead><tr><th class="col-title">练习</th><th><span class="sr-only">操作</span></th></tr></thead>
+                                    <tbody>
+                                    <c:forEach var="p" items="${openPractices}">
+                                        <tr>
+                                            <td class="col-title">
+                                                <span class="stem-cell"><c:out value="${p.title}"/></span>
+                                                <div class="cell-sub"><c:out value="${p.courseName}"/> · ${p.questionCount} 题 · ${p.endAtText} 截止</div>
+                                            </td>
+                                            <td>
+                                                <div class="row-actions is-nowrap">
+                                                    <c:choose>
+                                                        <c:when test="${p.myStatus == 'IN_PROGRESS'}">
+                                                            <a class="btn btn-primary btn-sm" href="${pageContext.request.contextPath}/student/practices/answer?id=${p.id}">继续作答</a>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <form method="post" action="${pageContext.request.contextPath}/student/practices/start">
+                                                                <input type="hidden" name="id" value="${p.id}">
+                                                                <button class="btn btn-primary btn-sm" type="submit">开始作答</button>
+                                                            </form>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </c:forEach>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
                 </section>
             </div>
         </c:when>

@@ -16,6 +16,10 @@ public class Course {
     private int questionCount;
     private int studentCount;
 
+    /** 学生端“我的课程”：这门课里我能看到的练习数、现在可以作答的练习数。 */
+    private int practiceCount;
+    private int openPracticeCount;
+
     public Long getId() {
         return id;
     }
@@ -86,5 +90,21 @@ public class Course {
 
     public void setStudentCount(int studentCount) {
         this.studentCount = studentCount;
+    }
+
+    public int getPracticeCount() {
+        return practiceCount;
+    }
+
+    public void setPracticeCount(int practiceCount) {
+        this.practiceCount = practiceCount;
+    }
+
+    public int getOpenPracticeCount() {
+        return openPracticeCount;
+    }
+
+    public void setOpenPracticeCount(int openPracticeCount) {
+        this.openPracticeCount = openPracticeCount;
     }
 }

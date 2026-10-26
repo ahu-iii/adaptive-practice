@@ -1,0 +1,93 @@
+package com.blaise.practice.dao;
+
+import com.blaise.practice.model.Submission;
+import com.blaise.practice.model.SubmissionStatus;
+import com.blaise.practice.util.DbUtil;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+
+/**
+ * 作答记录（submission），唯一键 (practice_id, student_id)。所有查询都带 student_id（当前学生取自 Session），
+ * 学生只能读写自己的记录。时间和 PracticeDao 一样用 LocalDateTime 读写、由 Java 传入“现在”。
+ */
+public class SubmissionDao {
+
+    /**
+     * 开始作答：插入一条作答中的记录；已有记录（重复点“开始”、两个标签页同时点）时影响 0 行，不报错。
+     * 用 ON DUPLICATE KEY UPDATE 而不是 INSERT IGNORE：只吞掉唯一键冲突，外键等其他错误照常抛出。
+     * started_at 显式传入，不用表上的 CURRENT_TIMESTAMP 默认值（数据库时区和 JVM 可能不一致）。
+     */
+    public int insertIfAbsent(long practiceId, long studentId, LocalDateTime now) throws SQLException {
+        String sql = """
+                INSERT INTO submission (practice_id, student_id, status, started_at) VALUES (?, ?, 'IN_PROGRESS', ?)
+                ON DUPLICATE KEY UPDATE id = id
+                """;
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, practiceId);
+            ps.setLong(2, studentId);
+            ps.setObject(3, now);
+            return ps.executeUpdate();
+        }
+    }
+
+    public Submission find(long practiceId, long studentId) throws SQLException {
+        String sql = """
+                SELECT id, practice_id, student_id, status, started_at, submitted_at, auto_submitted
+                FROM submission WHERE practice_id = ? AND student_id = ?
+                """;
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, practiceId);
+            ps.setLong(2, studentId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        }
+    }
+
+    /**
+     * 保存答案前在事务里锁住自己的作答记录（FOR UPDATE OF s，只锁 submission），顺带取练习的截止时间。
+     * 交卷时的 UPDATE … WHERE status = 'IN_PROGRESS' 也要拿这一行的锁，所以保存和交卷排队执行：
+     * 交卷之后到达的保存会看到状态已经不是作答中。没有记录返回 null。
+     */
+    public Locked lockForAnswer(long practiceId, long studentId) throws SQLException {
+        String sql = """
+                SELECT s.id, s.status, p.end_at FROM submission s JOIN practice p ON p.id = s.practice_id
+                WHERE s.practice_id = ? AND s.student_id = ?
+                FOR UPDATE OF s
+                """;
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, practiceId);
+            ps.setLong(2, studentId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return new Locked(rs.getLong("id"), SubmissionStatus.valueOf(rs.getString("status")),
+                        rs.getObject("end_at", LocalDateTime.class));
+            }
+        }
+    }
+
+    /** {@link #lockForAnswer} 的结果：作答记录 id、当前状态、练习截止时间。 */
+    public record Locked(long id, SubmissionStatus status, LocalDateTime endAt) {
+    }
+
+    private Submission map(ResultSet rs) throws SQLException {
+        Submission s = new Submission();
+        s.setId(rs.getLong("id"));
+        s.setPracticeId(rs.getLong("practice_id"));
+        s.setStudentId(rs.getLong("student_id"));
+        s.setStatus(SubmissionStatus.valueOf(rs.getString("status")));
+        s.setStartedAt(rs.getObject("started_at", LocalDateTime.class));
+        s.setSubmittedAt(rs.getObject("submitted_at", LocalDateTime.class));
+        s.setAutoSubmitted(rs.getBoolean("auto_submitted"));
+        return s;
+    }
+}

@@ -35,6 +35,11 @@ public class CourseDao {
         return list(SELECT_WITH_STATS + " WHERE c.teacher_id = ? ORDER BY c.id", teacherId);
     }
 
+    /** 学生选的课程。 */
+    public List<Course> findByStudent(long studentId) throws SQLException {
+        return list(SELECT_WITH_STATS + " JOIN course_student me ON me.course_id = c.id AND me.student_id = ? ORDER BY c.id", studentId);
+    }
+
     public Course findById(long id) throws SQLException {
         List<Course> list = list(SELECT_WITH_STATS + " WHERE c.id = ?", id);
         return list.isEmpty() ? null : list.get(0);
