@@ -94,7 +94,7 @@
 | 提示条 | `.alert` + `.alert-error` / `-info` / `-success` | 错误提示写清楚哪里错了、怎么改 |
 | 状态标签 | `.chip` + `.chip-ok` / `-warn` / `-err` / `-info` / `-off` | 对应关系见下表 |
 | 面板 | `.panel` + `.panel-header` | 白底区块，不嵌套面板 |
-| 表格 | `.table-wrap` › `.table`，数字列 `.num` | 窄屏时表格在自己的容器里横向滚动 |
+| 表格 | `.table-wrap` › `.table`，数字列 `.num`，短属性列 `.col-center`，名称列 `.col-title` | 窄屏时表格在自己的容器里横向滚动；题数、状态、时间段这类短属性列表头和内容一起居中；名称列有最小宽度，不会被挤成一两个字一行；每行末尾放明确的操作按钮（“编辑”“查看”），不只靠标题链接 |
 | 空状态 | `.empty` | 写明“这里会出现什么、怎么产生”，不只写“暂无数据” |
 | 筛选栏 | `.filter-bar` › `.field`（`.field-grow` 占满剩余宽度） | 列表页顶部；`select[data-autosubmit]` 选中即提交，`data-clear` 列出要一并清空的字段 |
 | 分页 | `<ui:pager page="${page}" path="/teacher/questions" unit="道"/>` | 保留当前查询参数，只换 `page` |

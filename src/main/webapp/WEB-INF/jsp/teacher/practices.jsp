@@ -69,26 +69,41 @@
                             <table class="table">
                                 <thead>
                                 <tr>
-                                    <th>练习</th>
-                                    <th class="num">题数</th>
-                                    <th class="num">总分</th>
-                                    <th>作答时间</th>
-                                    <th>状态</th>
-                                    <th class="num">已开始作答</th>
+                                    <th class="col-title">练习</th>
+                                    <th class="col-center">题数</th>
+                                    <th class="col-center">总分</th>
+                                    <th class="col-center">作答时间</th>
+                                    <th class="col-center">状态</th>
+                                    <th class="col-center">已开始作答</th>
+                                    <th><span class="sr-only">操作</span></th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 <c:forEach var="p" items="${practices}">
+                                    <c:url var="editUrl" value="/teacher/practices/edit"><c:param name="id" value="${p.id}"/></c:url>
                                     <tr id="p-${p.id}">
-                                        <td>
-                                            <a class="stem-cell" href="${ctx}/teacher/practices/edit?id=${p.id}"><c:out value="${p.title}"/></a>
+                                        <td class="col-title">
+                                            <a class="stem-cell" href="${editUrl}"><c:out value="${p.title}"/></a>
                                             <div class="cell-sub"><c:out value="${p.courseName}"/></div>
                                         </td>
-                                        <td class="num">${p.questionCount}</td>
-                                        <td class="num">${p.totalScoreText}</td>
-                                        <td class="num">${p.startAtText}<br><span class="muted">至 ${p.endAtText}</span></td>
-                                        <td><span class="chip chip-${p.status.chip}">${p.phaseLabel}</span></td>
-                                        <td class="num">${p.status == 'DRAFT' ? '—' : p.startedCount}</td>
+                                        <td class="col-center">${p.questionCount}</td>
+                                        <td class="col-center">${p.totalScoreText}</td>
+                                        <td class="col-center cell-nowrap">${p.startAtText}<br><span class="muted">至 ${p.endAtText}</span></td>
+                                        <td class="col-center"><span class="chip chip-${p.status.chip}">${p.phaseLabel}</span></td>
+                                        <td class="col-center">${p.status == 'DRAFT' ? '—' : p.startedCount}</td>
+                                        <td>
+                                            <div class="row-actions">
+                                                <%-- 草稿可以改试卷；发布后试卷以快照为准，只能查看或撤回 --%>
+                                                <c:choose>
+                                                    <c:when test="${p.status == 'DRAFT'}">
+                                                        <a class="btn btn-ghost btn-sm" href="${editUrl}"><ui:icon name="pencil" cls="icon-sm"/>编辑</a>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <a class="btn btn-ghost btn-sm" href="${editUrl}"><ui:icon name="arrow-right" cls="icon-sm"/>查看</a>
+                                                    </c:otherwise>
+                                                </c:choose>
+                                            </div>
+                                        </td>
                                     </tr>
                                 </c:forEach>
                                 </tbody>

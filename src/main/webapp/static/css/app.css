@@ -325,7 +325,8 @@ a:hover { color: var(--navy-800); }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); align-items: start; }
 @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
 
-.table-wrap { overflow-x: auto; }
+/* position: relative：表头里 .sr-only 这类绝对定位的元素要被这里的横向滚动裁住，否则会撑宽整页 */
+.table-wrap { position: relative; overflow-x: auto; }
 .table { width: 100%; border-collapse: collapse; font-size: var(--text-md); }
 .table th {
     text-align: left; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2);
@@ -337,6 +338,10 @@ a:hover { color: var(--navy-800); }
 /* 保存、改状态后回到列表，刚操作的那一行淡入淡出提示一下（地址带 #q-id） */
 .table tbody tr:target { animation: target-flash 2.4s ease-out; scroll-margin-top: 96px; }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; }
+/* 短属性列（题数、状态、时间段）表头和内容一起居中 */
+.table .col-center { text-align: center; font-variant-numeric: tabular-nums; }
+/* 名称列：窄屏时不被其他不折行的列挤成一两个字一行，放不下就让表格横向滚动 */
+.table .col-title { min-width: 12em; }
 
 /* ---------- 空状态 ---------- */
 .empty {
