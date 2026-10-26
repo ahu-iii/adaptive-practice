@@ -12,6 +12,7 @@ public class Practice {
     /** 页面显示用的时间格式；datetime-local 输入框要求 yyyy-MM-ddTHH:mm。 */
     private static final DateTimeFormatter TEXT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private static final DateTimeFormatter INPUT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+    private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("MM-dd HH:mm");
 
     private Long id;
     private Long courseId;
@@ -31,21 +32,25 @@ public class Practice {
     // ---------- 派生字段 ----------
 
     /**
-     * 已发布的练习按当前时间细分为“未开始 / 进行中 / 已到截止时间”（最后一种是定时任务还没来得及改成已截止）；
-     * 其他状态直接显示状态名。
+     * 已发布练习的时间阶段说明，显示在状态标签旁边，例如“未开始，10-26 12:00 开放”“进行中，11-02 18:00 截止”。
+     * 状态标签本身只显示真实状态（已发布），和列表的状态筛选一致；阶段只是按当前时间推出来的提示，不单独存（spec §3.2）。
+     * “已到截止时间”是定时任务还没来得及把它改成已截止。其他状态返回空串。
      */
-    public String phaseAt(LocalDateTime now) {
+    public String phaseHintAt(LocalDateTime now) {
         if (status != PracticeStatus.PUBLISHED || startAt == null || endAt == null) {
-            return status == null ? "" : status.getLabel();
+            return "";
         }
         if (now.isBefore(startAt)) {
-            return "未开始";
+            return "未开始，" + startAt.format(SHORT) + " 开放";
         }
-        return now.isBefore(endAt) ? "进行中" : "已到截止时间";
+        if (now.isBefore(endAt)) {
+            return "进行中，" + endAt.format(SHORT) + " 截止";
+        }
+        return "已到截止时间，等待收卷";
     }
 
-    public String getPhaseLabel() {
-        return phaseAt(LocalDateTime.now());
+    public String getPhaseHint() {
+        return phaseHintAt(LocalDateTime.now());
     }
 
     public boolean isDraft() {

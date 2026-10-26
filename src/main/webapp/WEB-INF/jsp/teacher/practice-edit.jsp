@@ -9,7 +9,8 @@
         <div>
             <div class="title-row">
                 <h1><c:out value="${p.title}"/></h1>
-                <span class="chip chip-${p.status.chip}">${p.phaseLabel}</span>
+                <span class="chip chip-${p.status.chip}">${p.status.label}</span>
+                <c:if test="${not empty p.phaseHint}"><span class="muted">${p.phaseHint}</span></c:if>
             </div>
             <p>
                 <c:out value="${p.courseName}"/> · ${p.startAtText} 至 ${p.endAtText}

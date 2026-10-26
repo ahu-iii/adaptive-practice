@@ -89,7 +89,10 @@
                                         <td class="col-center">${p.questionCount}</td>
                                         <td class="col-center">${p.totalScoreText}</td>
                                         <td class="col-center cell-nowrap">${p.startAtText}<br><span class="muted">至 ${p.endAtText}</span></td>
-                                        <td class="col-center"><span class="chip chip-${p.status.chip}">${p.phaseLabel}</span></td>
+                                        <td class="col-center">
+                                            <span class="chip chip-${p.status.chip}">${p.status.label}</span>
+                                            <c:if test="${not empty p.phaseHint}"><div class="cell-sub cell-nowrap">${p.phaseHint}</div></c:if>
+                                        </td>
                                         <td class="col-center">${p.status == 'DRAFT' ? '—' : p.startedCount}</td>
                                         <td>
                                             <div class="row-actions">
