@@ -99,6 +99,7 @@
 | 筛选栏 | `.filter-bar` › `.field`（`.field-grow` 占满剩余宽度） | 列表页顶部；`select[data-autosubmit]` 选中即提交，`data-clear` 列出要一并清空的字段 |
 | 分页 | `<ui:pager page="${page}" path="/teacher/questions" unit="道"/>` | 保留当前查询参数，只换 `page` |
 | 行内操作 | `.row-actions`，删除用 `.btn-ghost.is-danger` | 写操作是 POST 表单；`form[data-confirm]` 提交前确认 |
+| 确认对话框 | `form[data-confirm="提示文字"]`（app.js 生成 `dialog.dialog`） | 不用浏览器原生 `confirm()`（有的环境会直接屏蔽，按钮像没反应）；确认按钮沿用被点按钮的文字，危险按钮（`.is-danger` / `.btn-danger`）触发时确认按钮是红色、默认聚焦“取消” |
 | 弹出小表单 | `details.pop` › `summary` + `.pop-body` | 改名、加子项这类一两个字段的操作；同时只开一个，Esc 关闭，小屏改为行内展开 |
 | 折叠区 | `details.disclosure` › `summary`（前面放 `<ui:icon name="chevron-right" cls="icon-sm"/>`） | 次要的长内容，例如导入失败的逐行明细；展开时箭头转 90° |
 | 多项勾选 | `.check-grid` › `label.check` | 选课学生、判断题对错这类可点的选项块 |

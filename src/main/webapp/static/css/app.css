@@ -521,6 +521,20 @@ a.stem-cell:hover { color: var(--navy-600); text-decoration: underline; }
 .disclosure > summary:hover { color: var(--navy-600); }
 .disclosure > .table-wrap { margin-top: var(--sp-3); animation: enter var(--dur) var(--ease-out); }
 
+/* ---------- 确认对话框（app.js 的 confirmDialog，代替原生 confirm） ---------- */
+.dialog {
+    width: min(420px, calc(100vw - 2 * var(--sp-4)));
+    padding: 0; color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--r-md);
+    box-shadow: var(--shadow-pop);
+}
+.dialog[open] { animation: pop-in var(--dur) var(--ease-out); }
+.dialog::backdrop { background: rgba(20, 30, 51, .32); }
+.dialog-body { display: grid; gap: var(--sp-5); padding: var(--sp-6); }
+.dialog-body p { font-size: var(--text-lg); line-height: 1.6; }
+.dialog-actions { justify-content: flex-end; padding-top: 0; }
+
 /* ---------- 练习与组卷 ---------- */
 /* 基本信息：标题占剩余宽度；日期时间框不会缩到内容宽度以下，给固定宽度，放不下就各占一行 */
 .field-row-info { grid-template-columns: minmax(0, 1fr) 230px 230px; }

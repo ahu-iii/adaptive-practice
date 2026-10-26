@@ -20,16 +20,75 @@ async function api(url, options = {}) {
 }
 
 /**
+ * 页面内的确认对话框，代替浏览器原生 confirm()：原生对话框在有的环境里会被直接屏蔽
+ * （例如桌面应用内置的浏览器，不显示、立即返回“取消”），按钮看起来就像没反应。
+ * 确认按钮的文字沿用被点按钮的文字（“发布练习”“删除草稿”），危险操作用红色按钮、默认聚焦“取消”。
+ */
+function confirmDialog(message, actionLabel, danger) {
+    let dialog = document.getElementById('confirm-dialog');
+    if (!dialog) {
+        dialog = document.createElement('dialog');
+        dialog.id = 'confirm-dialog';
+        dialog.className = 'dialog';
+        dialog.setAttribute('aria-labelledby', 'confirm-dialog-msg');
+        dialog.innerHTML = '<form method="dialog" class="dialog-body">'
+            + '<p id="confirm-dialog-msg"></p>'
+            + '<div class="form-actions dialog-actions">'
+            + '<button class="btn btn-secondary" value="cancel" data-cancel>取消</button>'
+            + '<button class="btn" value="ok" data-ok></button>'
+            + '</div></form>';
+        document.body.append(dialog);
+    }
+    dialog.querySelector('#confirm-dialog-msg').textContent = message;
+    const ok = dialog.querySelector('[data-ok]');
+    ok.textContent = actionLabel || '确定';
+    ok.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+    dialog.returnValue = '';
+    dialog.showModal();
+    (danger ? dialog.querySelector('[data-cancel]') : ok).focus();
+    return new Promise((resolve) => {
+        dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), {once: true});
+    });
+}
+
+/** 点对话框外面（遮罩）也算取消。 */
+document.addEventListener('click', (e) => {
+    if (e.target.id === 'confirm-dialog') {
+        e.target.close('cancel');
+    }
+});
+
+/**
  * 通用表单行为（用 data 属性声明，页面上不写内联脚本）：
- * - form[data-confirm]：提交前确认，例如删除；
+ * - form[data-confirm]：提交前在页面内确认，例如删除、发布；
  * - select[data-autosubmit]：选中后立即提交所在表单（筛选栏）；data-clear 列出提交前要清空的字段。
  */
 document.addEventListener('submit', (e) => {
     const form = e.target;
-    if (form.dataset.confirm && !confirm(form.dataset.confirm)) {
-        e.preventDefault();
+    // 对话框里的 method="dialog" 表单只是关闭对话框，不发请求，不走下面的确认和防重复提交
+    if (form.method === 'dialog') {
         return;
     }
+    if (form.dataset.confirm && !form.dataset.confirmed) {
+        e.preventDefault();
+        if (form.dataset.busy) {
+            return;
+        }
+        const submitter = e.submitter;
+        const label = submitter ? submitter.textContent.trim() : '';
+        const danger = !!submitter && (submitter.classList.contains('is-danger') || submitter.classList.contains('btn-danger'));
+        confirmDialog(form.dataset.confirm, label, danger).then((yes) => {
+            if (yes) {
+                // 再提交一次，带上原来被点的按钮（保留它的 name/value），这次跳过确认
+                form.dataset.confirmed = '1';
+                form.requestSubmit(submitter && submitter.form === form ? submitter : undefined);
+            } else if (submitter) {
+                submitter.focus();
+            }
+        });
+        return;
+    }
+    delete form.dataset.confirmed;
     // 防重复提交：第一次提交后忽略后续提交，被点的按钮显示转圈。
     // 不用 disabled：提交事件之后才收集表单数据，禁用的按钮会把它的 name/value（如 next=new）丢掉
     if (form.dataset.busy) {
