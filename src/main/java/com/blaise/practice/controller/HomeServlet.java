@@ -3,6 +3,7 @@ package com.blaise.practice.controller;
 import com.blaise.practice.model.LoginUser;
 import com.blaise.practice.model.Role;
 import com.blaise.practice.service.AnswerService;
+import com.blaise.practice.service.WrongBookService;
 import com.blaise.practice.service.CourseService;
 import com.blaise.practice.util.WebUtil;
 import jakarta.servlet.ServletException;
@@ -20,6 +21,7 @@ public class HomeServlet extends HttpServlet {
 
     private final CourseService courseService = new CourseService();
     private final AnswerService answerService = new AnswerService();
+    private final WrongBookService wrongBookService = new WrongBookService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -33,6 +35,7 @@ public class HomeServlet extends HttpServlet {
                 req.setAttribute("courses", courseService.listByTeacher(user.getId()));
             } else if (user.getRole() == Role.STUDENT) {
                 req.setAttribute("openPractices", answerService.openPractices(user.getId()));
+                req.setAttribute("reviewDue", wrongBookService.dueCount(user.getId()));
             }
         } catch (SQLException e) {
             throw new ServletException(e);

@@ -95,6 +95,38 @@ public class AnswerRecordDao {
         return records;
     }
 
+    /**
+     * 掌握度用：一名学生在一门课的练习里（已交卷的答卷、已判分的客观题），按知识点（题目直接挂的那个）统计
+     * 作答题次、答对题次、作答过的不同题目数。kpId → 统计。知识点取题库里的当前归属。
+     */
+    public Map<Long, KpStat> statsByKp(long studentId, long courseId) throws SQLException {
+        String sql = """
+                SELECT q.kp_id, COUNT(*) AS attempts, SUM(ar.is_correct) AS correct, COUNT(DISTINCT ar.question_id) AS questions
+                FROM answer_record ar
+                JOIN submission s ON s.id = ar.submission_id
+                JOIN practice p ON p.id = s.practice_id
+                JOIN question q ON q.id = ar.question_id
+                WHERE s.student_id = ? AND p.course_id = ? AND s.status <> 'IN_PROGRESS' AND ar.is_correct IS NOT NULL
+                GROUP BY q.kp_id
+                """;
+        Map<Long, KpStat> stats = new HashMap<>();
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, studentId);
+            ps.setLong(2, courseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    stats.put(rs.getLong("kp_id"), new KpStat(rs.getInt("attempts"), rs.getInt("correct"), rs.getInt("questions")));
+                }
+            }
+        }
+        return stats;
+    }
+
+    /** {@link #statsByKp} 的一行。 */
+    public record KpStat(int attempts, int correct, int questions) {
+    }
+
     /** 要写入的判分结果；简答题 correct 和 score 为 null。 */
     public record Grade(long questionId, Boolean correct, BigDecimal score) {
     }

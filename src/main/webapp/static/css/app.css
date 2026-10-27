@@ -653,6 +653,17 @@ label.option:has(input:checked:disabled) { background: var(--surface-sunk); }
 .my-answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-3); }
 .my-answer-text { font: var(--text-lg)/1.6 var(--font-song); white-space: pre-wrap; overflow-wrap: anywhere; }
 
+/* ---------- 错题本、今日复习、掌握度 ---------- */
+.review-due { display: grid; gap: var(--sp-3); justify-items: start; }
+.review-form { display: grid; gap: var(--sp-4); }
+.mastery-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-8); }
+.mastery-figure { display: grid; gap: var(--sp-1); }
+.mastery-figure strong { font-size: var(--text-3xl); line-height: 1.1; color: var(--ink); }
+/* 掌握度条：蓝黑墨水，不用红绿（红色只表示批改出的错） */
+.meter { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 140px; }
+.meter-track { flex: 1; height: 6px; border-radius: var(--r-full); background: var(--line); overflow: hidden; }
+.meter-bar { display: block; height: 100%; border-radius: var(--r-full); background: var(--navy-600); }
+
 /* ---------- 登录页 ---------- */
 .auth {
     min-height: 100vh;

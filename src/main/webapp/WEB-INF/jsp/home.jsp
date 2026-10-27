@@ -18,11 +18,21 @@
             <div class="grid-2">
                 <section class="panel">
                     <div class="panel-header"><h2>今日复习</h2></div>
-                    <div class="empty">
-                        <ui:icon name="calendar-clock"/>
-                        <strong>今天没有要复习的题</strong>
-                        <p>做完练习后，答错的题会自动进入错题本，并在第 1、2、4、7、15 天提醒你复习。</p>
-                    </div>
+                    <c:choose>
+                        <c:when test="${reviewDue > 0}">
+                            <div class="review-due">
+                                <p>今天有 <b class="num">${reviewDue}</b> 道错题要复习。答对进入下一阶段，连续答对 3 次就算掌握。</p>
+                                <a class="btn btn-primary" href="${pageContext.request.contextPath}/student/review"><ui:icon name="calendar-clock" cls="icon-sm"/>开始复习</a>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="empty">
+                                <ui:icon name="calendar-clock"/>
+                                <strong>今天没有要复习的题</strong>
+                                <p>做完练习后，答错的题会自动进入错题本，并在第 1、2、4、7、15 天提醒你复习。</p>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
                 </section>
                 <section class="panel">
                     <div class="panel-header">

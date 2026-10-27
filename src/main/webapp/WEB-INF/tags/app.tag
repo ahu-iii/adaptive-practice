@@ -43,9 +43,9 @@
                     <ui:navItem key="home" icon="house" label="首页" href="/student/home" active="${active}"/>
                     <ui:navItem key="courses" icon="book-open" label="我的课程" href="/student/courses" active="${active}"/>
                     <ui:navItem key="practices" icon="clipboard-list" label="练习" href="/student/practices" active="${active}"/>
-                    <ui:navItem key="wrongbook" icon="notebook-pen" label="错题本" active="${active}"/>
-                    <ui:navItem key="review" icon="calendar-clock" label="今日复习" active="${active}"/>
-                    <ui:navItem key="mastery" icon="gauge" label="掌握度" active="${active}"/>
+                    <ui:navItem key="wrongbook" icon="notebook-pen" label="错题本" href="/student/wrongbook" active="${active}"/>
+                    <ui:navItem key="review" icon="calendar-clock" label="今日复习" href="/student/review" active="${active}"/>
+                    <ui:navItem key="mastery" icon="gauge" label="掌握度" href="/student/mastery" active="${active}"/>
                 </c:otherwise>
             </c:choose>
         </nav>

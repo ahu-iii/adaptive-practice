@@ -1,0 +1,118 @@
+<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<%-- 错题本：locked 的题（还在没截止的练习里）答案和解析已在 WrongBookService 里清掉，这里只显示提示 --%>
+<ui:app title="错题本" active="wrongbook">
+    <header class="page-header">
+        <div>
+            <h1>错题本</h1>
+            <p>练习里做错的题会自动收进来，按第 1、2、4、7、15 天的间隔安排复习；连续答对 3 次就算掌握。</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-primary" href="${ctx}/student/review"><ui:icon name="calendar-clock"/>今日复习</a>
+        </div>
+    </header>
+
+    <section class="panel">
+        <form class="filter-bar" method="get" action="${ctx}/student/wrongbook" role="search">
+            <div class="field">
+                <label for="f-course">课程</label>
+                <select class="select" id="f-course" name="courseId" data-autosubmit data-clear="kpId">
+                    <option value="">全部课程</option>
+                    <c:forEach var="c" items="${courses}">
+                        <option value="${c.id}" ${c.id == courseId ? 'selected' : ''}><c:out value="${c.name}"/></option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div class="field">
+                <label for="f-kp">知识点</label>
+                <select class="select" id="f-kp" name="kpId" data-autosubmit ${empty courseId ? 'disabled title="先选课程"' : ''}>
+                    <option value="">${empty courseId ? '先选课程' : '全部知识点'}</option>
+                    <c:forEach var="kp" items="${kps}">
+                        <option value="${kp.id}" ${kp.id == kpId ? 'selected' : ''}>${kp.topLevel ? '' : '　'}<c:out value="${kp.name}"/></option>
+                    </c:forEach>
+                </select>
+            </div>
+            <div class="field">
+                <label for="f-status">状态</label>
+                <select class="select" id="f-status" name="status" data-autosubmit>
+                    <option value="">全部</option>
+                    <c:forEach var="st" items="${statuses}">
+                        <option value="${st}" ${st == status ? 'selected' : ''}>${st.label}</option>
+                    </c:forEach>
+                </select>
+            </div>
+            <noscript><button class="btn btn-secondary" type="submit">筛选</button></noscript>
+        </form>
+    </section>
+
+    <c:choose>
+        <c:when test="${page.total == 0}">
+            <div class="empty">
+                <ui:icon name="notebook-pen"/>
+                <c:choose>
+                    <c:when test="${empty courseId && empty status}">
+                        <strong>错题本还是空的</strong>
+                        <p>交卷后，答错、少选或没作答的客观题会自动收进这里，第二天开始出现在“今日复习”。</p>
+                    </c:when>
+                    <c:otherwise>
+                        <strong>没有符合条件的错题</strong>
+                        <p>换个课程、知识点或状态看看。</p>
+                    </c:otherwise>
+                </c:choose>
+            </div>
+        </c:when>
+        <c:otherwise>
+            <section class="panel" aria-label="错题">
+                <ol class="paper">
+                    <c:forEach var="w" items="${page.items}">
+                        <c:set var="q" value="${w.question}"/>
+                        <li class="question" id="w-${w.id}">
+                            <div class="question-meta">
+                                <span><c:out value="${w.courseName}"/> · <c:out value="${q.kpName}"/></span>
+                                <span>${q.type.label}</span>
+                                <span>错 <b>${w.wrongCount}</b> 次</span>
+                                <span class="chip chip-${w.status.chip}">${w.status.label}</span>
+                                <c:choose>
+                                    <c:when test="${w.reviewing}"><span>下次复习 <b>${w.nextReviewText}</b></span></c:when>
+                                    <c:otherwise><span>最近做错 <b>${w.lastWrongText}</b></span></c:otherwise>
+                                </c:choose>
+                            </div>
+                            <p class="stem"><c:out value="${q.stem}"/></p>
+                            <c:if test="${not empty q.options && q.type.choice}">
+                                <ul class="options">
+                                    <c:forEach var="o" items="${q.options}">
+                                        <li class="option"><span class="option-letter">${o.key}.</span><span class="option-text"><c:out value="${o.text}"/></span></li>
+                                    </c:forEach>
+                                </ul>
+                            </c:if>
+                            <c:choose>
+                                <c:when test="${w.locked}">
+                                    <p class="hint"><ui:icon name="lock" cls="icon-sm"/> 这道题所在的练习还没截止，截止后显示答案和解析。</p>
+                                </c:when>
+                                <c:otherwise>
+                                    <div class="answer-key">
+                                        <span class="answer-key-label">正确答案</span>
+                                        <span class="answer-key-text"><c:out value="${q.answerText}"/></span>
+                                    </div>
+                                    <c:if test="${not empty q.analysis}"><p class="hint">解析：<c:out value="${q.analysis}"/></p></c:if>
+                                </c:otherwise>
+                            </c:choose>
+                            <c:if test="${w.reviewing}">
+                                <form class="row-actions" method="post" action="${ctx}/student/wrongbook/master"
+                                      data-confirm="标记为已掌握后，这道题不再安排复习。以后在练习里再做错，会重新加入复习。">
+                                    <input type="hidden" name="id" value="${w.id}">
+                                    <input type="hidden" name="back" value="${fn:escapeXml(query)}">
+                                    <button class="btn btn-ghost btn-sm" type="submit"><ui:icon name="check" cls="icon-sm"/>我已掌握</button>
+                                </form>
+                            </c:if>
+                        </li>
+                    </c:forEach>
+                </ol>
+                <ui:pager page="${page}" path="/student/wrongbook" unit="道"/>
+            </section>
+        </c:otherwise>
+    </c:choose>
+</ui:app>

@@ -1,0 +1,98 @@
+<%@ page contentType="text/html;charset=UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="next" value="${queue.next}"/>
+<%-- 今日复习：一次一题。要作答的题答案已在 WrongBookService 里清掉；提交后跳到 ?result=复习记录 id，上面显示批改结果，下面接着下一题 --%>
+<ui:app title="今日复习" active="review">
+    <header class="page-header">
+        <div>
+            <h1>今日复习</h1>
+            <p><c:if test="${queue.remaining > 0}">今天还要复习 <b class="num">${queue.remaining}</b> 道题。</c:if>答对进入下一阶段，连续答对 3 次就算掌握；答错会回到第 1 阶段，明天再复习。</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-ghost" href="${ctx}/student/wrongbook"><ui:icon name="notebook-pen"/>错题本</a>
+        </div>
+    </header>
+
+    <c:if test="${not empty result}">
+        <c:set var="w" value="${result.item}"/>
+        <c:set var="q" value="${w.question}"/>
+        <section class="panel question" aria-label="上一题的批改结果">
+            <div class="question-meta">
+                <span>刚才这题</span>
+                <span><c:out value="${w.courseName}"/> · <c:out value="${q.kpName}"/></span>
+                <span>${q.type.label}</span>
+            </div>
+            <p class="stem"><c:out value="${q.stem}"/></p>
+            <c:choose>
+                <c:when test="${q.type.choice || q.type == 'JUDGE'}">
+                    <ui:markedOptions type="${q.type}" options="${q.options}" chosen="${result.chosenKeys}" keys="${result.keyKeys}" revealed="${not w.locked}"/>
+                </c:when>
+                <c:otherwise>
+                    <div class="my-answer">
+                        <span class="answer-key-label">你的答案</span>
+                        <c:choose>
+                            <c:when test="${result.gaveUp}"><span class="muted">没有作答</span></c:when>
+                            <c:otherwise><span class="my-answer-text"><c:out value="${result.myAnswerText}"/></span></c:otherwise>
+                        </c:choose>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+            <div class="analysis">
+                <div class="verdict">
+                    <c:choose>
+                        <c:when test="${result.correct}"><span class="verdict-right">回答正确</span></c:when>
+                        <c:when test="${result.gaveUp}"><span class="verdict-wrong">不会</span></c:when>
+                        <c:otherwise><span class="verdict-wrong">回答错误</span></c:otherwise>
+                    </c:choose>
+                </div>
+                <c:if test="${not w.locked}">
+                    <div class="answer-key">
+                        <span class="answer-key-label">正确答案</span>
+                        <span class="answer-key-text"><c:out value="${q.answerText}"/></span>
+                    </div>
+                    <c:if test="${not empty q.analysis}"><p>解析：<c:out value="${q.analysis}"/></p></c:if>
+                </c:if>
+                <p class="muted">${result.progressText}</p>
+            </div>
+        </section>
+    </c:if>
+
+    <c:choose>
+        <c:when test="${not empty next}">
+            <c:set var="q" value="${next.question}"/>
+            <section class="panel question" aria-label="复习题">
+                <div class="question-meta">
+                    <span>还剩 <b>${queue.remaining}</b> 题</span>
+                    <span><c:out value="${next.courseName}"/> · <c:out value="${q.kpName}"/></span>
+                    <span>${q.type.label}</span>
+                    <span>错过 <b>${next.wrongCount}</b> 次</span>
+                    <c:if test="${next.correctStreak > 0}"><span>已连续答对 <b>${next.correctStreak}</b> 次</span></c:if>
+                </div>
+                <p class="stem" id="review-stem"><c:out value="${q.stem}"/></p>
+                <form class="review-form" method="post" action="${ctx}/student/review">
+                    <input type="hidden" name="id" value="${next.id}">
+                    <ui:answerFields q="${queue.paper}" name="answer" editable="${true}" labelledby="review-stem"/>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit"><ui:icon name="send" cls="icon-sm"/>提交答案</button>
+                        <button class="btn btn-ghost" type="submit" name="giveup" value="1" formnovalidate>不会，看答案</button>
+                    </div>
+                </form>
+            </section>
+        </c:when>
+        <c:otherwise>
+            <div class="empty">
+                <ui:icon name="calendar-clock"/>
+                <strong>${empty result ? '今天没有要复习的题' : '今天的复习都做完了'}</strong>
+                <p>
+                    <c:choose>
+                        <c:when test="${not empty queue.nextReviewText}">下一次复习在 ${queue.nextReviewText}。</c:when>
+                        <c:otherwise>练习里答错的题会自动进入错题本，第二天开始出现在这里。</c:otherwise>
+                    </c:choose>
+                    <c:if test="${queue.lockedCount > 0}">另有 ${queue.lockedCount} 道题所在的练习还没截止，截止后再复习。</c:if>
+                </p>
+            </div>
+        </c:otherwise>
+    </c:choose>
+</ui:app>

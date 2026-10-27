@@ -2,6 +2,7 @@ package com.blaise.practice.service;
 
 import com.blaise.practice.model.PaperQuestion;
 import com.blaise.practice.model.QuestionOption;
+import com.blaise.practice.model.QuestionType;
 import com.blaise.practice.util.JsonUtil;
 import com.blaise.practice.util.QuestionCodec;
 
@@ -89,6 +90,20 @@ public final class AnswerRules {
                 // 简答保留学生原来的换行和缩进，只去掉首尾空行
                 yield text.strip();
             }
+        };
+    }
+
+    /** 存储格式 → 显示文字：判断题写“对 / 错”，填空每空用“；”隔开、没填的空写“（空）”，其余原样；null 返回空串。 */
+    public static String displayText(QuestionType type, String answer) {
+        if (answer == null) {
+            return "";
+        }
+        return switch (type) {
+            case JUDGE -> "T".equals(answer) ? "对" : "F".equals(answer) ? "错" : answer;
+            case BLANK -> PaperQuestion.parseBlankAnswers(answer).stream()
+                    .map(b -> b == null || b.isBlank() ? "（空）" : b)
+                    .collect(Collectors.joining("；"));
+            default -> answer;
         };
     }
 

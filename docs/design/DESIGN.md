@@ -110,6 +110,10 @@
 | 抽题规则 | `.quota-list` › `fieldset.quota` | 随机组卷的一行规则（知识点、题型、难度、数量、删除），`static/js/practice.js` 负责增删行 |
 | 表格里的输入框 | `.input-score`、`.col-check`、`.cell-nowrap`、`.row-actions.is-nowrap` | 试卷里逐题改分值、挑题时的勾选列；短词和行内按钮不折行 |
 | 成绩页 | `.result-summary`（`.result-score` › `.score`、`.result-facts`）+ `ol.paper` › `li.question`（`.option.is-chosen` + `.option-tag`“你的选择”、`.my-answer`、`.analysis`） | 学生交卷后看（`student/result.jsp`）：截止前只有得分和自己的答案，没有对错、标准答案、解析（服务端就不给）；截止后选错的选项红圈 + 叉，正确选项红勾，每题下面 `.analysis` 写对错、正确答案（绿色）、得分 |
+| 作答控件、判分后的选项 | `<ui:answerFields>`、`<ui:markedOptions>` | 作答页和今日复习共用同一套输入控件；成绩页和复习结果共用同一套批改痕迹（你的选择、红圈、叉、勾） |
+| 错题本 | `ol.paper` › `li.question`（`.question-meta` 里放课程/知识点、错几次、状态标签、下次复习） | 题目还在没截止的练习里时不显示答案，换成带锁图标的提示；“我已掌握”是行内 ghost 按钮加确认 |
+| 今日复习 | `.panel.question` + `form.review-form`（`<ui:answerFields>` + “提交答案” / “不会，看答案”） | 一次一题；提交后上方显示上一题的批改结果（`.analysis` 里写对错、正确答案、下次复习），下方接着下一题 |
+| 掌握度 | `.mastery-summary` + 表格（一级知识点 `tr.is-group`、子知识点 `tr.is-child`）+ `.meter` | 条形用蓝黑色，不用红绿；状态标签：掌握较好 ok、一般 info、薄弱 warn（薄弱用琥珀色，不用红色） |
 | 批改 | `.pen-circle`、`.pen-mark`（`#pen-cross` / `#pen-check`）、`.verdict`、`.remark`、`.score`、`.analysis` | 只在判分后出现；作答过程中页面上不能有红笔 |
 
 状态标签颜色约定：

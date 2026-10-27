@@ -8,6 +8,8 @@ DB_PASSWORD=
 
 # 错题复习间隔（天），对应复习阶段 1..N，必须递增
 REVIEW_INTERVALS_DAYS=1,2,4,7,15
+# 复习时连续答对几次算掌握
+REVIEW_MASTER_STREAK=3
 
 # AI（M5 开始使用）
 AI_ENABLED=false

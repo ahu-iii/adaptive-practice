@@ -7,7 +7,6 @@ import com.blaise.practice.dao.PracticeDao;
 import com.blaise.practice.dao.PracticeQuestionDao;
 import com.blaise.practice.dao.SubmissionDao;
 import com.blaise.practice.dao.WrongItemDao;
-import com.blaise.practice.model.PaperQuestion;
 import com.blaise.practice.model.Practice;
 import com.blaise.practice.model.PracticeQuestion;
 import com.blaise.practice.model.QuestionOption;
@@ -27,7 +26,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * 交卷与判分（spec §3.3、§4），以及学生的成绩页。
@@ -227,18 +225,9 @@ public class GradingService {
             this.analysis = revealed ? q.getAnalysis() : null;
         }
 
-        /** 学生的答案，显示用：判断题写“对 / 错”，填空每空用“；”隔开，没填的空写“（空）”。 */
+        /** 学生的答案，显示用（{@link AnswerRules#displayText}）。 */
         public String getMyAnswerText() {
-            if (myAnswer == null) {
-                return "";
-            }
-            return switch (type) {
-                case JUDGE -> "T".equals(myAnswer) ? "对" : "F".equals(myAnswer) ? "错" : myAnswer;
-                case BLANK -> PaperQuestion.parseBlankAnswers(myAnswer).stream()
-                        .map(b -> b == null || b.isBlank() ? "（空）" : b)
-                        .collect(Collectors.joining("；"));
-                default -> myAnswer;
-            };
+            return AnswerRules.displayText(type, myAnswer);
         }
 
         /** 学生选了的选项（判断题是 T / F）。 */

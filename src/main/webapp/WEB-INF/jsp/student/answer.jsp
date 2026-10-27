@@ -47,53 +47,8 @@
                         </div>
                         <p class="stem" id="stem-${q.seq}"><c:out value="${q.stem}"/></p>
 
-                        <c:choose>
-                            <c:when test="${q.type == 'SINGLE' || q.type == 'MULTIPLE'}">
-                                <div class="options" role="${q.type == 'SINGLE' ? 'radiogroup' : 'group'}" aria-labelledby="stem-${q.seq}">
-                                    <c:forEach var="o" items="${q.options}">
-                                        <label class="option">
-                                            <input type="${q.type == 'SINGLE' ? 'radio' : 'checkbox'}" name="q${q.questionId}" value="${o.key}"
-                                                ${q.chosenKeys.contains(o.key) ? ' checked' : ''}${sheet.editable ? '' : ' disabled'}>
-                                            <span class="option-letter">${o.key}.</span>
-                                            <span class="option-text"><c:out value="${o.text}"/></span>
-                                        </label>
-                                    </c:forEach>
-                                </div>
-                                <c:if test="${q.type == 'MULTIPLE'}"><p class="hint">多选题：全部选对得满分，少选得一半，选错不得分。</p></c:if>
-                            </c:when>
-                            <c:when test="${q.type == 'JUDGE'}">
-                                <div class="options options-judge" role="radiogroup" aria-labelledby="stem-${q.seq}">
-                                    <label class="option">
-                                        <input type="radio" name="q${q.questionId}" value="T" ${q.chosenKeys.contains('T') ? ' checked' : ''}${sheet.editable ? '' : ' disabled'}>
-                                        <span class="option-text">对</span>
-                                    </label>
-                                    <label class="option">
-                                        <input type="radio" name="q${q.questionId}" value="F" ${q.chosenKeys.contains('F') ? ' checked' : ''}${sheet.editable ? '' : ' disabled'}>
-                                        <span class="option-text">错</span>
-                                    </label>
-                                </div>
-                            </c:when>
-                            <c:when test="${q.type == 'BLANK'}">
-                                <div class="blank-list">
-                                    <c:forEach var="b" items="${q.blankAnswers}" varStatus="bs">
-                                        <div class="field">
-                                            <label for="q${q.questionId}-${bs.index}">第 ${bs.count} 空</label>
-                                            <input class="input input-song" id="q${q.questionId}-${bs.index}" name="q${q.questionId}"
-                                                   value="${fn:escapeXml(b)}" maxlength="200" autocomplete="off" spellcheck="false"
-                                                ${sheet.editable ? '' : 'disabled'}>
-                                        </div>
-                                    </c:forEach>
-                                </div>
-                            </c:when>
-                            <c:otherwise>
-                                <div class="field">
-                                    <label for="q${q.questionId}">你的回答</label>
-                                    <textarea class="textarea textarea-song textarea-answer" id="q${q.questionId}" name="q${q.questionId}"
-                                              maxlength="5000" aria-describedby="q${q.questionId}-count" ${sheet.editable ? '' : 'disabled'}><c:out value="${q.answer}"/></textarea>
-                                    <p class="hint num" id="q${q.questionId}-count" data-count-for="q${q.questionId}">最多 5000 字</p>
-                                </div>
-                            </c:otherwise>
-                        </c:choose>
+                        <ui:answerFields q="${q}" name="q${q.questionId}" editable="${sheet.editable}" labelledby="stem-${q.seq}"/>
+                        <c:if test="${q.type == 'MULTIPLE'}"><p class="hint">多选题：全部选对得满分，少选得一半，选错不得分。</p></c:if>
 
                         <div class="answer-nav" hidden>
                             <button class="btn btn-secondary" type="button" data-go="prev" ${st.first ? 'disabled' : ''}><ui:icon name="chevron-left"/>上一题</button>

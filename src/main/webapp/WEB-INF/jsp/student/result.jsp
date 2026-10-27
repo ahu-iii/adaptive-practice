@@ -66,35 +66,7 @@
 
                     <c:choose>
                         <c:when test="${it.type == 'SINGLE' || it.type == 'MULTIPLE' || it.type == 'JUDGE'}">
-                            <c:choose>
-                                <c:when test="${it.type == 'JUDGE'}">
-                                    <c:set var="opts" value="${['T', 'F']}"/>
-                                </c:when>
-                                <c:otherwise>
-                                    <c:set var="opts" value="${it.options}"/>
-                                </c:otherwise>
-                            </c:choose>
-                            <ul class="options">
-                                <c:forEach var="o" items="${opts}">
-                                    <c:set var="key" value="${it.type == 'JUDGE' ? o : o.key}"/>
-                                    <c:set var="chosen" value="${it.chosenKeys.contains(key)}"/>
-                                    <c:set var="right" value="${it.keyKeys.contains(key)}"/>
-                                    <li class="option${chosen ? ' is-chosen' : ''}">
-                                        <c:choose>
-                                            <c:when test="${it.type == 'JUDGE'}">
-                                                <span class="option-text">${key == 'T' ? '对' : '错'}</span>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <span class="option-letter">${key}.<c:if test="${report.revealed && chosen && !right}"><svg class="pen-circle" aria-hidden="true"><use href="${ctx}/static/icons/sprite.svg?v=${assetVersion}#pen-circle"/></svg></c:if></span>
-                                                <span class="option-text"><c:out value="${o.text}"/></span>
-                                            </c:otherwise>
-                                        </c:choose>
-                                        <c:if test="${chosen}"><span class="option-tag">你的选择</span></c:if>
-                                        <c:if test="${report.revealed && chosen && !right}"><svg class="pen-mark" role="img" aria-label="选错"><use href="${ctx}/static/icons/sprite.svg?v=${assetVersion}#pen-cross"/></svg></c:if>
-                                        <c:if test="${report.revealed && right}"><svg class="pen-mark" role="img" aria-label="正确答案"><use href="${ctx}/static/icons/sprite.svg?v=${assetVersion}#pen-check"/></svg></c:if>
-                                    </li>
-                                </c:forEach>
-                            </ul>
+                            <ui:markedOptions type="${it.type}" options="${it.options}" chosen="${it.chosenKeys}" keys="${it.keyKeys}" revealed="${report.revealed}"/>
                             <c:if test="${empty it.myAnswer}"><p class="muted">这题没有作答。</p></c:if>
                         </c:when>
                         <c:otherwise>
