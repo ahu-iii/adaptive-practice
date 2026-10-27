@@ -4,6 +4,8 @@
  * 服务器只在作答中且没过截止时间时接受；返回 409（已交卷、已截止）就锁定页面，不再重试。
  * 交卷：先把没保存的改动存完，再 POST 到 /student/practices/submit，成功后跳到成绩页。
  * 截止后没交卷的由服务器定时任务自动交卷；页面每 30 秒刷新一次，收卷后作答页会被重定向到成绩页。
+ * 刷新不丢显示：浏览器在新页面已经从服务器取回之后才触发旧页面的 pagehide，那时发出的保存一定晚于新页面的渲染，
+ * 新页面会显示保存前的答案。所以离开页面时把还没确认保存成功的答案暂存进 sessionStorage，新页面加载后恢复到表单上再保存一次。
  */
 (() => {
     const root = document.getElementById('answer');
@@ -17,6 +19,8 @@
     const practiceId = Number(root.dataset.practiceId);
     const saveUrl = root.dataset.saveUrl;
     const submitUrl = root.dataset.submitUrl;
+    /** 暂存的 key 带作答记录 id：同一个标签页里换账号登录，也不会把别人的答案恢复到自己的答卷上。 */
+    const pendingKey = 'answer-pending-' + root.dataset.submissionId;
     let editable = root.dataset.editable === 'true';
 
     const items = [...root.querySelectorAll('.answer-paper > li')];
@@ -28,6 +32,8 @@
 
     /** 改动过、还没保存成功的题目 id。 */
     const dirty = new Set();
+    /** 正在保存、还没收到结果的题目 id。 */
+    let inflight = [];
     let saving = null;
     let current = 0;
 
@@ -83,6 +89,10 @@
 
     // ---------- 读取答案 ----------
 
+    function liOf(qid) {
+        return root.querySelector(`.answer-paper > li[data-qid="${qid}"]`);
+    }
+
     function valueOf(li) {
         const name = 'q' + li.dataset.qid;
         const fields = [...li.querySelectorAll(`[name="${name}"]`)];
@@ -98,6 +108,26 @@
                 return fields.map((f) => f.value);
             default:
                 return fields[0].value;
+        }
+    }
+
+    /** valueOf 的反向：把一个答案填回表单。 */
+    function setValue(li, value) {
+        const fields = [...li.querySelectorAll(`[name="q${li.dataset.qid}"]`)];
+        switch (li.dataset.type) {
+            case 'SINGLE':
+            case 'JUDGE':
+                fields.forEach((f) => f.checked = f.value === value);
+                break;
+            case 'MULTIPLE':
+                fields.forEach((f) => f.checked = (value || []).includes(f.value));
+                break;
+            case 'BLANK':
+                fields.forEach((f, i) => f.value = (value || [])[i] ?? '');
+                break;
+            default:
+                fields[0].value = value ?? '';
+                updateCount(fields[0]);
         }
     }
 
@@ -149,6 +179,7 @@
     function lock(message) {
         editable = false;
         dirty.clear();
+        dropPending();
         root.querySelectorAll('.answer-paper input, .answer-paper textarea').forEach((f) => f.disabled = true);
         [saveNow, submitBtn].forEach((b) => b && (b.disabled = true));
         setStatus(message);
@@ -167,8 +198,9 @@
         }
         const ids = [...dirty];
         dirty.clear();
+        inflight = ids;
         const answers = {};
-        ids.forEach((id) => answers[id] = valueOf(root.querySelector(`.answer-paper > li[data-qid="${id}"]`)));
+        ids.forEach((id) => answers[id] = valueOf(liOf(id)));
         setStatus('正在保存…');
         saving = api(saveUrl, {
             method: 'POST',
@@ -187,6 +219,7 @@
             setStatus(`保存失败：${err.message}。稍后会自动重试`, true);
         }).finally(() => {
             saving = null;
+            inflight = [];
         });
         return saving;
     }
@@ -201,12 +234,72 @@
         });
     }
     setInterval(() => save(), AUTOSAVE_MS);
+
+    // ---------- 刷新、离开页面时暂存没确认保存的答案 ----------
+
+    /** 存储不可用（隐私模式、被禁用）时什么都不做，只靠离开页面时的 keepalive 保存。 */
+    function dropPending() {
+        try {
+            sessionStorage.removeItem(pendingKey);
+        } catch (e) {
+            // 忽略
+        }
+    }
+
+    /** 没保存的加上正在保存的，都按表单上的当前值暂存；没有就清掉，旧的暂存不会留到下次。 */
+    function keepPending() {
+        const ids = new Set([...dirty, ...inflight]);
+        if (!editable || ids.size === 0) {
+            dropPending();
+            return;
+        }
+        const answers = {};
+        ids.forEach((id) => answers[id] = valueOf(liOf(id)));
+        try {
+            sessionStorage.setItem(pendingKey, JSON.stringify(answers));
+        } catch (e) {
+            // 忽略
+        }
+    }
+
+    /** 页面加载时：有暂存就填回表单、标记为改动过，马上保存一次。已截止、已锁定的直接丢掉。 */
+    function restorePending() {
+        let answers = null;
+        try {
+            answers = JSON.parse(sessionStorage.getItem(pendingKey) || 'null');
+        } catch (e) {
+            answers = null;
+        }
+        dropPending();
+        if (!answers || !editable) {
+            return;
+        }
+        Object.entries(answers).forEach(([qid, value]) => {
+            const li = liOf(qid);
+            if (li) {
+                setValue(li, value);
+                dirty.add(qid);
+                refreshAnswered(li);
+            }
+        });
+        if (dirty.size > 0) {
+            setStatus('正在保存刷新前的改动…');
+            save();
+        }
+    }
+
+    function leave() {
+        keepPending();
+        save(true);
+    }
+
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
-            save(true);
+            leave();
         }
     });
-    window.addEventListener('pagehide', () => save(true));
+    window.addEventListener('pagehide', leave);
+    restorePending();
 
     // ---------- 交卷 ----------
 

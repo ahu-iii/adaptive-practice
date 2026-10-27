@@ -33,7 +33,7 @@
         </div>
     </noscript>
 
-    <div class="answer-layout" id="answer" data-practice-id="${p.id}" data-save-url="${ctx}/student/practices/save"
+    <div class="answer-layout" id="answer" data-practice-id="${p.id}" data-submission-id="${sheet.submission.id}" data-save-url="${ctx}/student/practices/save"
          data-submit-url="${ctx}/student/practices/submit"
          data-remaining="${sheet.remainingSeconds}" data-editable="${sheet.editable}">
         <section class="panel answer-main" aria-label="试题">
