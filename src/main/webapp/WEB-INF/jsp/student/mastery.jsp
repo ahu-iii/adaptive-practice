@@ -2,12 +2,12 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<%-- 知识点掌握度：公式见 KpMastery。没作答过的知识点也列出来，方便看出哪些还没练过 --%>
+<%-- 知识点掌握度：公式见 KpMastery，两个因子都按不同题目数算。没作答过的知识点也列出来，方便看出哪些还没练过 --%>
 <ui:app title="掌握度" active="mastery">
     <header class="page-header">
         <div>
             <h1>掌握度</h1>
-            <p>掌握度 = 练习里的正确率 ×（1 − 还在复习中的错题占比）。只统计练习里的客观题；把错题复习到“已掌握”，掌握度就会回到正确率。</p>
+            <p>掌握度 = 最近一次答对的题占比 ×（1 − 还在复习中的题占比）。每道题只看最近一次作答（练习或今日复习）；把错题都复习到“已掌握”，掌握度可以到 100%。</p>
         </div>
     </header>
 
@@ -35,7 +35,7 @@
             </section>
 
             <c:choose>
-                <c:when test="${total.attempts == 0}">
+                <c:when test="${total.questions == 0}">
                     <div class="empty">
                         <ui:icon name="gauge"/>
                         <strong>这门课还没有可统计的作答</strong>
@@ -49,8 +49,8 @@
                             <strong class="num">${total.percent}%</strong>
                         </div>
                         <p class="result-counts num">
-                            <span>作答 <b>${total.attempts}</b> 题次</span>
-                            <span>正确率 <b>${total.accuracyPercent}%</b></span>
+                            <span>作答过 <b>${total.questions}</b> 道题</span>
+                            <span>最近一次答对 <b>${total.accuracyPercent}%</b></span>
                             <span>复习中错题 <b>${total.reviewing}</b> 道</span>
                         </p>
                     </section>
@@ -61,8 +61,8 @@
                                 <thead>
                                 <tr>
                                     <th class="col-title">知识点</th>
-                                    <th class="num">作答题次</th>
-                                    <th class="num">正确率</th>
+                                    <th class="num">作答过的题</th>
+                                    <th class="num">最近一次答对</th>
                                     <th class="num">复习中错题</th>
                                     <th>掌握度</th>
                                     <th class="col-center">状态</th>
@@ -73,7 +73,7 @@
                                     <tr class="${m.kp.topLevel ? 'is-group' : 'is-child'}">
                                         <td class="col-title"><c:out value="${m.kp.name}"/></td>
                                         <c:choose>
-                                            <c:when test="${m.attempts == 0}">
+                                            <c:when test="${m.questions == 0}">
                                                 <td class="num muted">0</td>
                                                 <td class="num muted">—</td>
                                                 <td class="num muted">${m.reviewing}</td>
@@ -81,7 +81,7 @@
                                                 <td class="col-center"></td>
                                             </c:when>
                                             <c:otherwise>
-                                                <td class="num">${m.attempts}</td>
+                                                <td class="num">${m.questions}</td>
                                                 <td class="num">${m.accuracyPercent}%</td>
                                                 <td class="num">${m.reviewing}</td>
                                                 <td>

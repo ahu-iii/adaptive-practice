@@ -152,43 +152,42 @@ public class WrongBookService {
     // ---------- 掌握度 ----------
 
     /**
-     * 一门课每个知识点的掌握度，按知识点树的顺序；没作答过的知识点也列出来（掌握度为空）。
-     * 一级知识点这一行汇总它自己和所有子知识点；整门课合计用每个知识点直接挂的数据相加，不会重复计算。
+     * 一门课每个知识点的掌握度（公式见 {@link KpMastery}），按知识点树的顺序；没作答过的知识点也列出来（掌握度为空）。
+     * 一级知识点这一行汇总它自己和所有子知识点；整门课合计把各知识点直接挂的数相加——一道题只挂在一个知识点上，不会重复。
      */
     public MasteryView mastery(long studentId, long courseId) throws SQLException {
         requireCourse(studentId, courseId);
-        Map<Long, AnswerRecordDao.KpStat> stats = answerDao.statsByKp(studentId, courseId);
+        Map<Long, int[]> latest = KpMastery.tally(answerDao.findAttempts(studentId, courseId));
         Map<Long, Integer> reviewing = wrongItemDao.countReviewingByKp(studentId, courseId);
         List<KnowledgePoint> kps = kpDao.findByCourse(courseId);
         List<KpMastery> rows = new ArrayList<>();
-        int[] total = new int[4];
+        int[] total = new int[3];
         for (KnowledgePoint kp : kps) {
-            int[] own = direct(kp.getId(), stats, reviewing);
-            for (int i = 0; i < 4; i++) {
-                total[i] += own[i];
-            }
+            int[] own = direct(kp.getId(), latest, reviewing);
+            add(total, own);
             int[] sum = own.clone();
             if (kp.isTopLevel()) {
                 for (KnowledgePoint child : kps) {
                     if (kp.getId().equals(child.getParentId())) {
-                        int[] c = direct(child.getId(), stats, reviewing);
-                        for (int i = 0; i < 4; i++) {
-                            sum[i] += c[i];
-                        }
+                        add(sum, direct(child.getId(), latest, reviewing));
                     }
                 }
             }
-            rows.add(new KpMastery(kp, sum[0], sum[1], sum[2], sum[3]));
+            rows.add(new KpMastery(kp, sum[0], sum[1], sum[2]));
         }
-        return new MasteryView(rows, new KpMastery(null, total[0], total[1], total[2], total[3]));
+        return new MasteryView(rows, new KpMastery(null, total[0], total[1], total[2]));
     }
 
-    /** 直接挂在这个知识点上的 [作答题次, 答对题次, 题目数, 复习中错题数]。 */
-    private static int[] direct(long kpId, Map<Long, AnswerRecordDao.KpStat> stats, Map<Long, Integer> reviewing) {
-        AnswerRecordDao.KpStat s = stats.get(kpId);
-        return s == null
-                ? new int[]{0, 0, 0, reviewing.getOrDefault(kpId, 0)}
-                : new int[]{s.attempts(), s.correct(), s.questions(), reviewing.getOrDefault(kpId, 0)};
+    /** 直接挂在这个知识点上的 [作答过的题数, 最近一次答对的题数, 复习中的题数]。 */
+    private static int[] direct(long kpId, Map<Long, int[]> latest, Map<Long, Integer> reviewing) {
+        int[] l = latest.getOrDefault(kpId, new int[2]);
+        return new int[]{l[0], l[1], reviewing.getOrDefault(kpId, 0)};
+    }
+
+    private static void add(int[] into, int[] values) {
+        for (int i = 0; i < into.length; i++) {
+            into[i] += values[i];
+        }
     }
 
     private void requireCourse(long studentId, long courseId) throws SQLException {

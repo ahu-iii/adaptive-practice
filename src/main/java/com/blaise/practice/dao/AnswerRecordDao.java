@@ -1,5 +1,6 @@
 package com.blaise.practice.dao;
 
+import com.blaise.practice.model.KpMastery;
 import com.blaise.practice.util.DbUtil;
 
 import java.math.BigDecimal;
@@ -7,6 +8,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -96,35 +99,41 @@ public class AnswerRecordDao {
     }
 
     /**
-     * 掌握度用：一名学生在一门课的练习里（已交卷的答卷、已判分的客观题），按知识点（题目直接挂的那个）统计
-     * 作答题次、答对题次、作答过的不同题目数。kpId → 统计。知识点取题库里的当前归属。
+     * 掌握度用：一名学生在一门课里所有判过分的作答，供 {@link KpMastery#tally} 按题取最近一次。
+     * 两部分合在一起：已交卷答卷里的每道题（没作答的判过 0 分，也算；还没判分的简答题 is_correct 为 NULL，不算），
+     * 时间取交卷时间；今日复习的每次记录，时间取复习时间。知识点取题库里的当前归属。
      */
-    public Map<Long, KpStat> statsByKp(long studentId, long courseId) throws SQLException {
+    public List<KpMastery.Attempt> findAttempts(long studentId, long courseId) throws SQLException {
         String sql = """
-                SELECT q.kp_id, COUNT(*) AS attempts, SUM(ar.is_correct) AS correct, COUNT(DISTINCT ar.question_id) AS questions
-                FROM answer_record ar
-                JOIN submission s ON s.id = ar.submission_id
-                JOIN practice p ON p.id = s.practice_id
-                JOIN question q ON q.id = ar.question_id
-                WHERE s.student_id = ? AND p.course_id = ? AND s.status <> 'IN_PROGRESS' AND ar.is_correct IS NOT NULL
-                GROUP BY q.kp_id
+                SELECT e.question_id, q.kp_id, e.is_correct, e.at, e.review FROM (
+                    SELECT ar.question_id, ar.is_correct, s.submitted_at AS at, 0 AS review
+                    FROM answer_record ar
+                    JOIN submission s ON s.id = ar.submission_id
+                    JOIN practice p ON p.id = s.practice_id
+                    WHERE s.student_id = ? AND p.course_id = ? AND s.status <> 'IN_PROGRESS' AND ar.is_correct IS NOT NULL
+                    UNION ALL
+                    SELECT w.question_id, r.is_correct, r.created_at AS at, 1 AS review
+                    FROM review_log r
+                    JOIN wrong_item w ON w.id = r.wrong_item_id
+                    WHERE w.student_id = ? AND w.course_id = ?
+                ) e
+                JOIN question q ON q.id = e.question_id
                 """;
-        Map<Long, KpStat> stats = new HashMap<>();
+        List<KpMastery.Attempt> attempts = new ArrayList<>();
         try (Connection conn = DbUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setLong(1, studentId);
             ps.setLong(2, courseId);
+            ps.setLong(3, studentId);
+            ps.setLong(4, courseId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    stats.put(rs.getLong("kp_id"), new KpStat(rs.getInt("attempts"), rs.getInt("correct"), rs.getInt("questions")));
+                    attempts.add(new KpMastery.Attempt(rs.getLong("question_id"), rs.getLong("kp_id"),
+                            rs.getBoolean("is_correct"), rs.getObject("at", LocalDateTime.class), rs.getBoolean("review")));
                 }
             }
         }
-        return stats;
-    }
-
-    /** {@link #statsByKp} 的一行。 */
-    public record KpStat(int attempts, int correct, int questions) {
+        return attempts;
     }
 
     /** 要写入的判分结果；简答题 correct 和 score 为 null。 */
