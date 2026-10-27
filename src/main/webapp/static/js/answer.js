@@ -3,6 +3,7 @@
  * 自动保存（spec §4）：每 30 秒、切换题目时、页面被切到后台或关闭时，把改动过的题 POST 到 /student/practices/save。
  * 服务器只在作答中且没过截止时间时接受；返回 409（已交卷、已截止）就锁定页面，不再重试。
  * 交卷：先把没保存的改动存完，再 POST 到 /student/practices/submit，成功后跳到成绩页。
+ * 截止后没交卷的由服务器定时任务自动交卷；页面每 30 秒刷新一次，收卷后作答页会被重定向到成绩页。
  */
 (() => {
     const root = document.getElementById('answer');
@@ -11,6 +12,8 @@
     }
     const AUTOSAVE_MS = 30000;
     const URGENT_SECONDS = 300;
+    /** 截止后多久刷新一次：定时任务每分钟收一次卷，收完后服务器会把作答页重定向到成绩页。 */
+    const RECHECK_MS = 30000;
     const practiceId = Number(root.dataset.practiceId);
     const saveUrl = root.dataset.saveUrl;
     const submitUrl = root.dataset.submitUrl;
@@ -288,9 +291,13 @@
         if (left === 0) {
             countdown.classList.add('is-over');
             countdownValue.textContent = '已截止';
+            const message = '已到截止时间，答案已锁定。系统会在一分钟内自动交卷，交卷后本页自动打开成绩页';
             if (editable) {
-                save().then(() => lock('已到截止时间，答案已锁定，系统会自动交卷'));
+                save().then(() => lock(message));
+            } else {
+                setStatus(message);
             }
+            setTimeout(() => location.reload(), RECHECK_MS);
             return false;
         }
         return true;

@@ -12,7 +12,7 @@
                 <h1><c:out value="${p.title}"/></h1>
                 <span class="chip chip-${s.status.chip}">${s.status.label}</span>
             </div>
-            <p class="num"><c:out value="${p.courseName}"/> · ${s.submittedAtText} ${s.autoSubmitted ? '截止时自动交卷' : '交卷'} · 截止时间 ${p.endAtText}</p>
+            <p class="num"><c:out value="${p.courseName}"/> · ${s.submittedAtText}${s.autoSubmitted ? ' 截止时自动交卷' : ' 交卷'} · 截止时间 ${p.endAtText}</p>
         </div>
         <div class="page-actions">
             <a class="btn btn-ghost" href="${ctx}/student/practices"><ui:icon name="chevron-left"/>返回练习列表</a>

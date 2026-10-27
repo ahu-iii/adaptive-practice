@@ -10,6 +10,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 作答记录（submission），唯一键 (practice_id, student_id)。所有查询都带 student_id（当前学生取自 Session），
@@ -115,6 +117,35 @@ public class SubmissionDao {
                 throw new IllegalStateException("回写分数时作答记录 " + id + " 不是已交卷状态");
             }
         }
+    }
+
+    /**
+     * 定时任务：截止时间已到、还在作答中的记录，等着自动交卷。按截止时间判断而不是按练习状态，
+     * 这样不依赖“先把练习改成已截止”这一步有没有成功。只读，不加锁：真正交卷时还要过 {@link #markSubmitted} 的状态条件。
+     */
+    public List<Overdue> findOverdue(LocalDateTime now) throws SQLException {
+        String sql = """
+                SELECT s.id, s.practice_id, s.student_id, p.course_id FROM submission s
+                JOIN practice p ON p.id = s.practice_id
+                WHERE s.status = 'IN_PROGRESS' AND p.end_at <= ?
+                ORDER BY s.id
+                """;
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, now);
+            List<Overdue> list = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new Overdue(rs.getLong("id"), rs.getLong("practice_id"), rs.getLong("student_id"),
+                            rs.getLong("course_id")));
+                }
+            }
+            return list;
+        }
+    }
+
+    /** {@link #findOverdue} 的结果：要自动交卷的作答记录，以及判分需要的练习和课程。 */
+    public record Overdue(long id, long practiceId, long studentId, long courseId) {
     }
 
     /** {@link #lockForAnswer} 的结果：作答记录 id、当前状态、练习截止时间。 */

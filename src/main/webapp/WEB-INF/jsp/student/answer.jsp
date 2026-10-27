@@ -23,7 +23,7 @@
     <c:if test="${not sheet.editable}">
         <div class="alert alert-info" role="status">
             <ui:icon name="info"/>
-            <span>已到截止时间，答案不能再修改。下面是你保存过的答案，系统会在一分钟内自动交卷。</span>
+            <span>已到截止时间，答案不能再修改。下面是你保存过的答案，系统会在一分钟内自动交卷，交卷后本页自动打开成绩页。</span>
         </div>
     </c:if>
     <noscript>

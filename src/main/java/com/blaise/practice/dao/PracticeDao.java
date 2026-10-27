@@ -236,6 +236,20 @@ public class PracticeDao {
         }
     }
 
+    /**
+     * 定时任务：把到截止时间的已发布练习改为已截止（spec §3.2）。“现在”由 Java 传入，见类注释。
+     *
+     * @return 这一轮截止了几次练习
+     */
+    public int closeDue(LocalDateTime now) throws SQLException {
+        String sql = "UPDATE practice SET status = 'CLOSED' WHERE status = 'PUBLISHED' AND end_at <= ?";
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, now);
+            return ps.executeUpdate();
+        }
+    }
+
     public int deleteDraft(long id) throws SQLException {
         return update("DELETE FROM practice WHERE id = ? AND status = 'DRAFT'", id);
     }

@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
  * <p>
  * 判分事务：改状态（带状态条件，只成功一次）→ 每道客观题写得分 → 做错的题收进错题本 → 回写总分，
  * 全部在同一个 {@link TxManager#inTx} 里，任何一步失败整体回滚、答卷回到作答中。
- * 定时自动交卷复用同一个判分方法（下一块）。
+ * 定时自动交卷（{@link DeadlineJob}）复用同一个判分方法。
  */
 public class GradingService {
 
@@ -69,6 +69,22 @@ public class GradingService {
             }
             grade(s.getId(), studentId, practiceId, p.getCourseId(), now);
             return null;
+        });
+    }
+
+    /**
+     * 截止时自动交卷（定时任务调用），和学生手动交卷走同一个判分方法，auto_submitted = 1。
+     * 学生恰好在同一时刻手动交卷时，带状态条件的 UPDATE 只让一方成功，另一方返回 false / 409。
+     *
+     * @return true 表示这次交卷并判分了；false 表示已经交过
+     */
+    public boolean autoSubmit(SubmissionDao.Overdue s, LocalDateTime now) {
+        return TxManager.inTx(() -> {
+            if (submissionDao.markSubmitted(s.id(), s.studentId(), now, true) == 0) {
+                return false;
+            }
+            grade(s.id(), s.studentId(), s.practiceId(), s.courseId(), now);
+            return true;
         });
     }
 
