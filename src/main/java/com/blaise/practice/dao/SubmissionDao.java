@@ -4,6 +4,7 @@ import com.blaise.practice.model.Submission;
 import com.blaise.practice.model.SubmissionStatus;
 import com.blaise.practice.util.DbUtil;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -37,7 +38,8 @@ public class SubmissionDao {
 
     public Submission find(long practiceId, long studentId) throws SQLException {
         String sql = """
-                SELECT id, practice_id, student_id, status, started_at, submitted_at, auto_submitted
+                SELECT id, practice_id, student_id, status, started_at, submitted_at, auto_submitted,
+                       objective_score, subjective_score, total_score
                 FROM submission WHERE practice_id = ? AND student_id = ?
                 """;
         try (Connection conn = DbUtil.getConnection();
@@ -75,6 +77,46 @@ public class SubmissionDao {
         }
     }
 
+    /**
+     * 交卷（spec §3.3）：带状态条件的 UPDATE，影响 0 行说明已经交过（双击、两个标签页、和自动交卷撞车）。
+     * 这条语句会拿到作答记录的行锁，正在执行的自动保存（{@link #lockForAnswer}）先保存完，之后到达的保存看到已交卷。
+     */
+    public int markSubmitted(long id, long studentId, LocalDateTime now, boolean auto) throws SQLException {
+        String sql = """
+                UPDATE submission SET status = 'SUBMITTED', submitted_at = ?, auto_submitted = ?
+                WHERE id = ? AND student_id = ? AND status = 'IN_PROGRESS'
+                """;
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setObject(1, now);
+            ps.setBoolean(2, auto);
+            ps.setLong(3, id);
+            ps.setLong(4, studentId);
+            return ps.executeUpdate();
+        }
+    }
+
+    /**
+     * 判分完成后回写分数和状态（和 {@link #markSubmitted} 在同一个事务里）。
+     * 只有客观题时 status 为已出分、total 等于客观题得分；含简答题时为待复核、total 为 null。
+     */
+    public void writeScores(long id, SubmissionStatus status, BigDecimal objective, BigDecimal total) throws SQLException {
+        String sql = """
+                UPDATE submission SET status = ?, objective_score = ?, total_score = ?
+                WHERE id = ? AND status = 'SUBMITTED'
+                """;
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, status.name());
+            ps.setBigDecimal(2, objective);
+            ps.setBigDecimal(3, total);
+            ps.setLong(4, id);
+            if (ps.executeUpdate() != 1) {
+                throw new IllegalStateException("回写分数时作答记录 " + id + " 不是已交卷状态");
+            }
+        }
+    }
+
     /** {@link #lockForAnswer} 的结果：作答记录 id、当前状态、练习截止时间。 */
     public record Locked(long id, SubmissionStatus status, LocalDateTime endAt) {
     }
@@ -88,6 +130,9 @@ public class SubmissionDao {
         s.setStartedAt(rs.getObject("started_at", LocalDateTime.class));
         s.setSubmittedAt(rs.getObject("submitted_at", LocalDateTime.class));
         s.setAutoSubmitted(rs.getBoolean("auto_submitted"));
+        s.setObjectiveScore(rs.getBigDecimal("objective_score"));
+        s.setSubjectiveScore(rs.getBigDecimal("subjective_score"));
+        s.setTotalScore(rs.getBigDecimal("total_score"));
         return s;
     }
 }

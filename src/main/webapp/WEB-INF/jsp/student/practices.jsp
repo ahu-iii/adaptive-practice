@@ -70,7 +70,10 @@
                                         </td>
                                         <td class="col-center">
                                             <c:choose>
-                                                <c:when test="${not empty p.myStatus}"><span class="chip chip-${p.myStatus.chip}">${p.myStatus.label}</span></c:when>
+                                                <c:when test="${not empty p.myStatus}">
+                                                    <span class="chip chip-${p.myStatus.chip}">${p.myStatus.label}</span>
+                                                    <c:if test="${not empty p.myScoreHint}"><div class="cell-sub cell-nowrap num">${p.myScoreHint}</div></c:if>
+                                                </c:when>
                                                 <c:otherwise><span class="muted">未开始</span></c:otherwise>
                                             </c:choose>
                                         </td>
@@ -82,6 +85,10 @@
                                                     </c:when>
                                                     <c:when test="${p.myStatus == 'IN_PROGRESS'}">
                                                         <a class="btn btn-ghost btn-sm" href="${answerUrl}"><ui:icon name="arrow-right" cls="icon-sm"/>查看答卷</a>
+                                                    </c:when>
+                                                    <c:when test="${p.mySubmitted}">
+                                                        <c:url var="resultUrl" value="/student/practices/result"><c:param name="id" value="${p.id}"/></c:url>
+                                                        <a class="btn btn-secondary btn-sm" href="${resultUrl}"><ui:icon name="arrow-right" cls="icon-sm"/>查看成绩</a>
                                                     </c:when>
                                                     <c:when test="${empty p.myStatus && p.open}">
                                                         <form method="post" action="${ctx}/student/practices/start">

@@ -100,7 +100,7 @@ public class AnswerService {
 
     /**
      * 作答页需要的全部内容：练习、自己的作答记录、试卷（不含答案）和已保存的答案。
-     * 还没开始作答、已经交卷的不进作答页，由调用方跳回列表。
+     * 还没开始作答的不进作答页（400，调用方跳回列表）；已经交卷的抛 409，调用方跳到成绩页。
      */
     public Sheet sheet(long practiceId, long studentId) throws SQLException {
         Practice p = practiceDao.findVisibleToStudent(practiceId, studentId);
@@ -112,7 +112,7 @@ public class AnswerService {
             throw new BizException("你还没有开始这次练习，请先在练习列表里点“开始作答”");
         }
         if (!s.isInProgress()) {
-            throw new BizException("你已经交卷了，不能再修改答案");
+            throw new BizException(409, "你已经交卷了，答案不能再修改");
         }
         List<PaperQuestion> questions = paper(practiceId);
         Map<Long, String> saved = answerDao.findAnswers(s.getId());

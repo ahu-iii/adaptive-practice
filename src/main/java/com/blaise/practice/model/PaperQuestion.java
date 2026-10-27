@@ -67,7 +67,8 @@ public class PaperQuestion {
         return blanks;
     }
 
-    static List<String> parseBlankAnswers(String json) {
+    /** 学生填空答案（JSON 数组）→ 每空一项；格式不对返回空列表。 */
+    public static List<String> parseBlankAnswers(String json) {
         if (json == null || json.isBlank()) {
             return List.of();
         }

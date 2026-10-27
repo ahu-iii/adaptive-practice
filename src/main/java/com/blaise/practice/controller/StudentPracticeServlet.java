@@ -2,6 +2,7 @@ package com.blaise.practice.controller;
 
 import com.blaise.practice.service.AnswerService;
 import com.blaise.practice.service.BizException;
+import com.blaise.practice.service.GradingService;
 import com.blaise.practice.util.JsonUtil;
 import com.blaise.practice.util.WebUtil;
 import com.google.gson.JsonElement;
@@ -24,19 +25,24 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 学生：练习列表、开始作答、作答页、自动保存（AJAX）。交卷与判分在下一块实现。
+ * 学生：练习列表、开始作答、作答页、自动保存（AJAX）、交卷（AJAX）、成绩页。
  */
 @WebServlet(urlPatterns = {"/student/practices", "/student/practices/start", "/student/practices/answer",
-        "/student/practices/save"})
+        "/student/practices/save", "/student/practices/submit", "/student/practices/result"})
 public class StudentPracticeServlet extends HttpServlet {
 
     static final String LIST_PATH = "/student/practices";
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private final AnswerService answerService = new AnswerService();
+    private final GradingService gradingService = new GradingService();
 
     static String answerPath(long practiceId) {
         return "/student/practices/answer?id=" + practiceId;
+    }
+
+    static String resultPath(long practiceId) {
+        return "/student/practices/result?id=" + practiceId;
     }
 
     @Override
@@ -52,6 +58,7 @@ public class StudentPracticeServlet extends HttpServlet {
                     WebUtil.forward(req, resp, "student/practices");
                 }
                 case "/student/practices/answer" -> answer(req, resp, studentId);
+                case "/student/practices/result" -> result(req, resp, studentId);
                 default -> throw new BizException(405, "请求方式不对");
             }
         } catch (SQLException e) {
@@ -73,6 +80,7 @@ public class StudentPracticeServlet extends HttpServlet {
                     }
                 }
                 case "/student/practices/save" -> save(req, resp, studentId);
+                case "/student/practices/submit" -> submit(req, resp, studentId);
                 default -> doGet(req, resp);
             }
         } catch (SQLException e) {
@@ -80,7 +88,7 @@ public class StudentPracticeServlet extends HttpServlet {
         }
     }
 
-    /** 还没开始、已经交卷这类情况不显示错误页，回到列表给一句提示。 */
+    /** 还没开始不显示错误页，回到列表给一句提示；已经交卷的去成绩页。 */
     private void answer(HttpServletRequest req, HttpServletResponse resp, long studentId)
             throws SQLException, ServletException, IOException {
         long id = WebUtil.requireLong(req, "id");
@@ -88,6 +96,10 @@ public class StudentPracticeServlet extends HttpServlet {
         try {
             sheet = answerService.sheet(id, studentId);
         } catch (BizException e) {
+            if (e.getHttpStatus() == 409) {
+                WebUtil.redirect(req, resp, resultPath(id));
+                return;
+            }
             if (e.getHttpStatus() != 400) {
                 throw e;
             }
@@ -98,6 +110,41 @@ public class StudentPracticeServlet extends HttpServlet {
         req.setAttribute("sheet", sheet);
         req.setAttribute("p", sheet.getPractice());
         WebUtil.forward(req, resp, "student/answer");
+    }
+
+    /** 成绩页。还没交卷的回作答页，还没开始的回列表。 */
+    private void result(HttpServletRequest req, HttpServletResponse resp, long studentId)
+            throws SQLException, ServletException, IOException {
+        long id = WebUtil.requireLong(req, "id");
+        GradingService.Report report;
+        try {
+            report = gradingService.report(id, studentId);
+        } catch (BizException e) {
+            if (e.getHttpStatus() != 400) {
+                throw e;
+            }
+            WebUtil.flash(req, "info", e.getMessage());
+            WebUtil.redirect(req, resp, LIST_PATH);
+            return;
+        }
+        req.setAttribute("report", report);
+        req.setAttribute("p", report.getPractice());
+        WebUtil.forward(req, resp, "student/result");
+    }
+
+    /**
+     * 交卷（AJAX）。请求体是 JSON：{"id": 练习 id}。成功返回成绩页地址；
+     * 已经交过、已到截止时间返回 409，作答页锁定后跳到成绩页。
+     */
+    private void submit(HttpServletRequest req, HttpServletResponse resp, long studentId) throws SQLException, IOException {
+        long practiceId;
+        try {
+            practiceId = JsonParser.parseReader(req.getReader()).getAsJsonObject().get("id").getAsLong();
+        } catch (RuntimeException e) {
+            throw new BizException("请求格式不对，请刷新页面后重试");
+        }
+        gradingService.submit(practiceId, studentId);
+        JsonUtil.ok(resp, Map.of("redirect", req.getContextPath() + resultPath(practiceId)));
     }
 
     /**

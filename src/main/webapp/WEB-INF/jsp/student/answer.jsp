@@ -34,6 +34,7 @@
     </noscript>
 
     <div class="answer-layout" id="answer" data-practice-id="${p.id}" data-save-url="${ctx}/student/practices/save"
+         data-submit-url="${ctx}/student/practices/submit"
          data-remaining="${sheet.remainingSeconds}" data-editable="${sheet.editable}">
         <section class="panel answer-main" aria-label="试题">
             <ol class="paper answer-paper">
@@ -127,6 +128,9 @@
                 </c:forEach>
             </nav>
             <p class="hint">深色格子是已作答的题。到截止时间还没交卷的，系统会自动交卷。</p>
+            <c:if test="${sheet.editable}">
+                <button class="btn btn-primary btn-block" type="button" id="submit-paper"><ui:icon name="send" cls="icon-sm"/>交卷</button>
+            </c:if>
         </aside>
     </div>
 </ui:app>

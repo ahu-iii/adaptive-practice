@@ -109,6 +109,7 @@
 | 试卷预览 | `ol.paper` › `li.question` + `.answer-key` | 已发布练习的只读试卷；标准答案用绿色（`--ok`），不用红色 |
 | 抽题规则 | `.quota-list` › `fieldset.quota` | 随机组卷的一行规则（知识点、题型、难度、数量、删除），`static/js/practice.js` 负责增删行 |
 | 表格里的输入框 | `.input-score`、`.col-check`、`.cell-nowrap`、`.row-actions.is-nowrap` | 试卷里逐题改分值、挑题时的勾选列；短词和行内按钮不折行 |
+| 成绩页 | `.result-summary`（`.result-score` › `.score`、`.result-facts`）+ `ol.paper` › `li.question`（`.option.is-chosen` + `.option-tag`“你的选择”、`.my-answer`、`.analysis`） | 学生交卷后看（`student/result.jsp`）：截止前只有得分和自己的答案，没有对错、标准答案、解析（服务端就不给）；截止后选错的选项红圈 + 叉，正确选项红勾，每题下面 `.analysis` 写对错、正确答案（绿色）、得分 |
 | 批改 | `.pen-circle`、`.pen-mark`（`#pen-cross` / `#pen-check`）、`.verdict`、`.remark`、`.score`、`.analysis` | 只在判分后出现；作答过程中页面上不能有红笔 |
 
 状态标签颜色约定：

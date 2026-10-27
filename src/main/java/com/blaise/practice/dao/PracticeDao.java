@@ -102,7 +102,7 @@ public class PracticeDao {
                    (SELECT COUNT(*) FROM practice_question pq WHERE pq.practice_id = p.id) AS question_count,
                    (SELECT COALESCE(SUM(pq.score), 0) FROM practice_question pq WHERE pq.practice_id = p.id) AS total_score,
                    0 AS started_count,
-                   s.status AS my_status
+                   s.status AS my_status, s.objective_score AS my_objective_score, s.total_score AS my_total_score
             FROM practice p
             JOIN course c ON c.id = p.course_id
             JOIN course_student cs ON cs.course_id = p.course_id AND cs.student_id = ?
@@ -269,6 +269,8 @@ public class PracticeDao {
         Practice p = map(rs);
         String myStatus = rs.getString("my_status");
         p.setMyStatus(myStatus == null ? null : SubmissionStatus.valueOf(myStatus));
+        p.setMyObjectiveScore(rs.getBigDecimal("my_objective_score"));
+        p.setMyTotalScore(rs.getBigDecimal("my_total_score"));
         return p;
     }
 }

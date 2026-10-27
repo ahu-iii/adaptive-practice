@@ -1,7 +1,8 @@
 /**
- * 作答页：一次显示一题、答题卡、倒计时、自动保存。
+ * 作答页：一次显示一题、答题卡、倒计时、自动保存、交卷。
  * 自动保存（spec §4）：每 30 秒、切换题目时、页面被切到后台或关闭时，把改动过的题 POST 到 /student/practices/save。
  * 服务器只在作答中且没过截止时间时接受；返回 409（已交卷、已截止）就锁定页面，不再重试。
+ * 交卷：先把没保存的改动存完，再 POST 到 /student/practices/submit，成功后跳到成绩页。
  */
 (() => {
     const root = document.getElementById('answer');
@@ -12,12 +13,14 @@
     const URGENT_SECONDS = 300;
     const practiceId = Number(root.dataset.practiceId);
     const saveUrl = root.dataset.saveUrl;
+    const submitUrl = root.dataset.submitUrl;
     let editable = root.dataset.editable === 'true';
 
     const items = [...root.querySelectorAll('.answer-paper > li')];
     const sheetLinks = [...root.querySelectorAll('.sheet-item')];
     const statusEl = document.getElementById('save-status');
     const saveNow = document.getElementById('save-now');
+    const submitBtn = document.getElementById('submit-paper');
     const answeredEl = document.getElementById('answered-count');
 
     /** 改动过、还没保存成功的题目 id。 */
@@ -144,9 +147,7 @@
         editable = false;
         dirty.clear();
         root.querySelectorAll('.answer-paper input, .answer-paper textarea').forEach((f) => f.disabled = true);
-        if (saveNow) {
-            saveNow.disabled = true;
-        }
+        [saveNow, submitBtn].forEach((b) => b && (b.disabled = true));
         setStatus(message);
     }
 
@@ -203,6 +204,66 @@
         }
     });
     window.addEventListener('pagehide', () => save(true));
+
+    // ---------- 交卷 ----------
+
+    function setSubmitting(on) {
+        submitBtn.classList.toggle('is-busy', on);
+        submitBtn.toggleAttribute('aria-busy', on);
+        submitBtn.disabled = on || !editable;
+    }
+
+    /**
+     * 交卷前先 await save()：最后几秒的改动还在 dirty 里，不先存完就会丢。
+     * 保存失败（dirty 还有内容）就不交卷，让学生检查网络后再点；保存时收到 409 说明已经交过或已截止，页面已锁定。
+     */
+    async function submitPaper() {
+        if (!editable || submitBtn.disabled) {
+            return;
+        }
+        const left = sheetLinks.length - sheetLinks.filter((a) => a.classList.contains('is-answered')).length;
+        const message = left > 0
+            ? `还有 ${left} 题没有作答，没作答的题按 0 分计。交卷后不能再修改答案，确定交卷吗？`
+            : '交卷后不能再修改答案，确定交卷吗？';
+        if (!await confirmDialog(message, '交卷')) {
+            submitBtn.focus();
+            return;
+        }
+        setSubmitting(true);
+        await save();
+        if (!editable) {
+            setSubmitting(false);
+            return;
+        }
+        if (dirty.size > 0) {
+            setSubmitting(false);
+            setStatus('答案还没保存成功，暂时不能交卷。请检查网络后再点“交卷”', true);
+            return;
+        }
+        setStatus('正在交卷…');
+        try {
+            const data = await api(submitUrl, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({id: practiceId}),
+            });
+            lock('已交卷，正在打开成绩页…');
+            location.href = data.redirect;
+        } catch (err) {
+            if (err.code === 409) {
+                // 已经交过（另一个标签页、自动交卷）或已截止：锁定页面，重新打开作答页，由服务器决定去成绩页还是显示截止提示
+                lock(err.message);
+                setTimeout(() => location.replace(location.pathname + location.search), 1500);
+                return;
+            }
+            setSubmitting(false);
+            setStatus(`交卷失败：${err.message}。请稍后再试`, true);
+        }
+    }
+
+    if (submitBtn) {
+        submitBtn.addEventListener('click', submitPaper);
+    }
 
     // ---------- 倒计时 ----------
 

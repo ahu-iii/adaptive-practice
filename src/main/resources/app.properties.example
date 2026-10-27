@@ -6,6 +6,9 @@ DB_URL=jdbc:mysql://localhost:3306/adaptive_practice?useUnicode=true&characterEn
 DB_USER=root
 DB_PASSWORD=
 
+# 错题复习间隔（天），对应复习阶段 1..N，必须递增
+REVIEW_INTERVALS_DAYS=1,2,4,7,15
+
 # AI（M5 开始使用）
 AI_ENABLED=false
 AI_MOCK=true

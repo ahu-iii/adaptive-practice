@@ -31,6 +31,8 @@ public class Practice {
 
     /** 学生端列表：当前学生的作答状态，还没开始作答为 null。 */
     private SubmissionStatus myStatus;
+    private BigDecimal myObjectiveScore;
+    private BigDecimal myTotalScore;
 
     // ---------- 派生字段 ----------
 
@@ -107,6 +109,22 @@ public class Practice {
     /** 总分去掉多余的 0：20.0 → 20，7.5 → 7.5。 */
     public String getTotalScoreText() {
         return Scores.format(totalScore);
+    }
+
+    /** 学生端列表“我的作答”下面的分数：已出分写总分，待复核写客观题得分。 */
+    public String getMyScoreHint() {
+        if (myStatus == SubmissionStatus.GRADED && myTotalScore != null) {
+            return Scores.format(myTotalScore) + " / " + getTotalScoreText() + " 分";
+        }
+        if (myStatus == SubmissionStatus.PENDING_REVIEW && myObjectiveScore != null) {
+            return "客观题 " + Scores.format(myObjectiveScore) + " 分";
+        }
+        return "";
+    }
+
+    /** 交过卷就能看成绩页。 */
+    public boolean isMySubmitted() {
+        return myStatus != null && myStatus != SubmissionStatus.IN_PROGRESS;
     }
 
     // ---------- getter / setter ----------
@@ -213,5 +231,21 @@ public class Practice {
 
     public void setMyStatus(SubmissionStatus myStatus) {
         this.myStatus = myStatus;
+    }
+
+    public BigDecimal getMyObjectiveScore() {
+        return myObjectiveScore;
+    }
+
+    public void setMyObjectiveScore(BigDecimal myObjectiveScore) {
+        this.myObjectiveScore = myObjectiveScore;
+    }
+
+    public BigDecimal getMyTotalScore() {
+        return myTotalScore;
+    }
+
+    public void setMyTotalScore(BigDecimal myTotalScore) {
+        this.myTotalScore = myTotalScore;
     }
 }

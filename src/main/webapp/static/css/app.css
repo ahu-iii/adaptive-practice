@@ -639,6 +639,20 @@ label.option:has(input:checked:disabled) { background: var(--surface-sunk); }
 .sheet-item.is-answered:hover { background: var(--navy-600); }
 .sheet-item.is-current { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--navy-600); }
 
+/* ---------- 成绩页：判分之后才有红笔 ---------- */
+.result-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-8); }
+.result-score { display: grid; gap: var(--sp-1); }
+.result-score-label { font-size: var(--text-sm); color: var(--ink-2); }
+.result-facts { display: grid; gap: var(--sp-1); flex: 1 1 240px; }
+.result-counts { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
+.result-counts b { font-variant-numeric: tabular-nums; }
+.result-item-score { margin-left: auto; }
+/* 学生选过的选项：和作答页“选中”一样的浅蓝黑底，旁边写明“你的选择” */
+.option.is-chosen { background: var(--navy-100); }
+.option-tag { flex: none; font: var(--text-xs)/1.4 var(--font-sans); color: var(--ink-2); }
+.my-answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-3); }
+.my-answer-text { font: var(--text-lg)/1.6 var(--font-song); white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* ---------- 登录页 ---------- */
 .auth {
     min-height: 100vh;
