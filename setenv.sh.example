@@ -17,7 +17,7 @@ export AI_ENABLED='false'
 export AI_MOCK='true'
 # OpenAI 兼容接口，换这三项就能切换模型。DeepSeek：https://api.deepseek.com；智谱：https://open.bigmodel.cn/api/paas/v4（glm-4.7-flash）
 export LLM_BASE_URL='https://api.deepseek.com'
-export LLM_MODEL='deepseek-chat'
+export LLM_MODEL='deepseek-flash'
 export LLM_API_KEY=''
 # 模型支持 response_format=json_object 时为 true
 export LLM_JSON_MODE='true'

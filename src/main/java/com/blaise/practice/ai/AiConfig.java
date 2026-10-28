@@ -29,7 +29,7 @@ public final class AiConfig {
     }
 
     public static String model() {
-        return mock() ? "mock" : Env.get("LLM_MODEL", "deepseek-chat");
+        return mock() ? "mock" : Env.get("LLM_MODEL", "deepseek-flash");
     }
 
     public static String apiKey() {
