@@ -29,7 +29,16 @@ spec 写完后项目改过名，**spec 和仓库不一致时以仓库为准**：
 
 ## 进度
 
-M1–M4 已完成：骨架与权限、题库、练习（组卷与试卷快照、作答与自动保存、交卷判分 `GradingService`、`DeadlineJob` 自动交卷、学生成绩页）、错题本（`WrongBookService`：错题本、今日复习、掌握度，复习规则在 `ReviewSchedule`，掌握度公式在 `KpMastery`）。题目还在没截止的已发布练习里时，错题本不显示答案、今日复习先跳过（`WrongItem.locked`）。下一步是 **M5 AI**；简答题复核也放在 M5：AI 给建议分，教师采纳或手动改分（作答记录 待复核 → 已出分、练习 已截止 → 已出分），之后简答题才进错题本。里程碑清单在 `README.md`，完成一个就在那里勾掉。先做完不带 AI 的完整系统（M1–M4），再做 M5 AI。
+M1–M5 已完成：骨架与权限、题库、练习（组卷与试卷快照、作答与自动保存、交卷判分 `GradingService`、`DeadlineJob` 自动交卷、学生成绩页）、错题本（`WrongBookService`：错题本、今日复习、掌握度，复习规则在 `ReviewSchedule`，掌握度公式在 `KpMastery`）、AI（`ai/` 包 + `AiService` 统一调用和记日志，`AiTaskQueue` 异步线程池；简答题 AI 建议分与教师复核 `ShortAnswerService`、错因分析 `WrongAnalysisService`、AI 出题审核 `AiQuestionService`、管理员 AI 调用统计）。题目还在没截止的已发布练习里时，错题本不显示答案和 AI 错因分析、今日复习先跳过（`WrongItem.locked`）。
+
+M5 的几条约定（代码里不一定一眼看得出）：
+- AI 待办记在数据库（`answer_record` / `wrong_item` 的 `ai_status='PENDING'`），事务提交后和定时任务每分钟都调 `AiTaskQueue.kick()` 扫一遍入队，重启不丢；同一条用 key 去重。
+- 没作答的简答题交卷时直接判 0 分、不用复核；作答了的等教师复核，只有满分才算答对，没满分的在整份答卷出分时进错题本。
+- 今日复习里的简答题由学生对照参考答案自评（“我答对了 / 没答对”）。
+- AI 出题任务进度只在内存里（`AiQuestionService.Job`），页面靠 `<ui:app refresh="2">` 自动刷新。
+- 系统自动触发的调用 `ai_call_log.user_id` 为空，不计入个人额度；学生点“分析错因”、教师出题计入。
+
+下一步是 **M6 收尾**（统计导出、扩展功能、演示数据、报告）。里程碑清单在 `README.md`，完成一个就在那里勾掉。
 
 ## 常用命令
 

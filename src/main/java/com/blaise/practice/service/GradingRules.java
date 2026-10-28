@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
  * </ul>
  * 部分得分（少选、填空没全对）按 0.5 分向下取整，和分值的精度 DECIMAL(5,1)、最小分值 0.5 一致。
  * 只有拿到满分才算“答对”，其余（包括部分得分、没作答）都算答错，进错题本。
- * 简答题不自动判分，由教师复核（M5 加 AI 建议分）。
+ * 简答题不自动判分，由教师复核（AI 先给建议分，见 ShortAnswerService）；没作答的简答题直接判 0 分、算答错。
  * <p>
  * 学生答案和标准答案的存储格式相同（见 {@link AnswerRules}），这里直接比较。
  */
@@ -39,7 +39,7 @@ public final class GradingRules {
      * @param standard 快照里的标准答案
      * @param answer   学生答案，没作答为 null
      * @param full     这道题的分值
-     * @return 判分结果；简答题返回 null（不自动判）
+     * @return 判分结果；作答了的简答题返回 null（不自动判）
      */
     public static Mark grade(QuestionType type, String standard, String answer, BigDecimal full) {
         BigDecimal fullScore = full.setScale(1, RoundingMode.UNNECESSARY);
@@ -57,7 +57,8 @@ public final class GradingRules {
                 yield mine.equals(std) ? right(fullScore) : new Mark(false, floorToHalf(fullScore.divide(TWO)));
             }
             case BLANK -> gradeBlanks(standard, answer, fullScore);
-            case SHORT -> null;
+            // 简答题没作答直接 0 分，作答了的等教师复核（AI 先给建议分）
+            case SHORT -> answer == null || answer.isBlank() ? wrong() : null;
         };
     }
 

@@ -168,7 +168,7 @@ public class QuestionServlet extends HttpServlet {
         req.setAttribute("types", QuestionType.values());
         req.setAttribute("optionRows", optionRows(q));
         String back = req.getParameter("back");
-        req.setAttribute("back", back != null && back.startsWith(LIST_PATH) ? back : null);
+        req.setAttribute("back", back != null && (back.startsWith(LIST_PATH) || isAiReview(back)) ? back : null);
         WebUtil.forward(req, resp, "teacher/question-form");
     }
 
@@ -215,13 +215,18 @@ public class QuestionServlet extends HttpServlet {
         return q;
     }
 
-    /** 只允许回到题库列表，防止 back 参数被改成站外地址（开放重定向）。 */
+    /** 只允许回到题库列表或 AI 出题审核页，防止 back 参数被改成站外地址（开放重定向）。 */
     private static String safeBack(String back, Long courseId) {
-        if (back != null && (back.equals(LIST_PATH) || back.startsWith(LIST_PATH + "?"))) {
+        if (back != null && (back.equals(LIST_PATH) || back.startsWith(LIST_PATH + "?") || isAiReview(back))) {
             return back;
         }
         return courseId == null ? LIST_PATH
                 : LIST_PATH + "?courseId=" + URLEncoder.encode(courseId.toString(), StandardCharsets.UTF_8);
+    }
+
+    /** 从 AI 出题审核页点“修改”进来的，保存后回到那里继续审核。 */
+    private static boolean isAiReview(String back) {
+        return back.equals(AiQuestionServlet.PAGE_PATH) || back.startsWith(AiQuestionServlet.PAGE_PATH + "?");
     }
 
     private static void flashError(HttpServletRequest req, BizException e) {

@@ -1,5 +1,7 @@
 package com.blaise.practice.dao;
 
+import com.blaise.practice.model.AiStatus;
+import com.blaise.practice.model.ErrorType;
 import com.blaise.practice.model.Page;
 import com.blaise.practice.model.Question;
 import com.blaise.practice.model.QuestionType;
@@ -29,21 +31,24 @@ public class WrongItemDao {
     /**
      * 做错的题收进错题本（spec §3.4）：第一次做错插入，复习中、第 1 阶段；
      * 已经在错题本里（复习中或已掌握）的，错误次数 +1，阶段重置为 1、连续答对清零，重新按第 1 阶段安排复习。
-     * 错因分析（ai_*）是按题缓存的，再次做错不清掉。
+     * 错因分析（ai_*）是按题缓存的，再次做错不清掉、不重新分析（spec §5“同一题不重复调用”）；
+     * 还没分析过或上次分析失败的，analyze 为 true 时标为排队中，事务提交后由 AiTaskQueue 处理。
      *
      * @param nextReviewAt 第 1 阶段的复习时间（{@code ReviewSchedule#nextReviewAt}）
+     * @param analyze      要不要自动做错因分析（AI_ENABLED 且 AI_AUTO_ANALYZE）
      */
     public void recordWrong(long studentId, long courseId, Collection<Long> questionIds,
-                            LocalDateTime nextReviewAt, LocalDateTime now) throws SQLException {
+                            LocalDateTime nextReviewAt, LocalDateTime now, boolean analyze) throws SQLException {
         if (questionIds.isEmpty()) {
             return;
         }
         String sql = """
                 INSERT INTO wrong_item (student_id, question_id, course_id, wrong_count, status, review_stage,
-                                        correct_streak, next_review_at, last_wrong_at)
-                VALUES (?, ?, ?, 1, 'REVIEWING', 1, 0, ?, ?)
+                                        correct_streak, next_review_at, last_wrong_at, ai_status)
+                VALUES (?, ?, ?, 1, 'REVIEWING', 1, 0, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE wrong_count = wrong_count + 1, status = 'REVIEWING', review_stage = 1,
-                                        correct_streak = 0, next_review_at = ?, last_wrong_at = ?
+                                        correct_streak = 0, next_review_at = ?, last_wrong_at = ?,
+                                        ai_status = CASE WHEN ? AND ai_status IN ('NONE', 'FAILED') THEN 'PENDING' ELSE ai_status END
                 """;
         try (Connection conn = DbUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -53,8 +58,10 @@ public class WrongItemDao {
                 ps.setLong(3, courseId);
                 ps.setObject(4, nextReviewAt);
                 ps.setObject(5, now);
-                ps.setObject(6, nextReviewAt);
-                ps.setObject(7, now);
+                ps.setString(6, analyze ? "PENDING" : "NONE");
+                ps.setObject(7, nextReviewAt);
+                ps.setObject(8, now);
+                ps.setBoolean(9, analyze);
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -68,6 +75,7 @@ public class WrongItemDao {
     private static final String SELECT = """
             SELECT w.id, w.student_id, w.question_id, w.course_id, c.name AS course_name, w.wrong_count, w.status,
                    w.review_stage, w.correct_streak, w.next_review_at, w.last_wrong_at,
+                   w.ai_status, w.ai_error_type, w.ai_analysis,
                    q.type, q.stem, q.options_json, q.answer, q.analysis, q.kp_id, q.difficulty,
                    CASE WHEN pk.id IS NULL THEN kp.name ELSE CONCAT(pk.name, ' / ', kp.name) END AS kp_name,
                    EXISTS (SELECT 1 FROM practice_question pq JOIN practice p ON p.id = pq.practice_id
@@ -79,9 +87,12 @@ public class WrongItemDao {
             LEFT JOIN knowledge_point pk ON pk.id = kp.parent_id
             """;
 
-    /** 错题本列表：复习中的在前，最近做错的在前。选一级知识点时连同它的子知识点（和题库筛选一致）。 */
+    /**
+     * 错题本列表：复习中的在前，最近做错的在前。选一级知识点时连同它的子知识点（和题库筛选一致）；
+     * errorType 按 AI 分析出的错因筛选（spec §9）。
+     */
     public Page<WrongItem> findByStudent(long studentId, Long courseId, Long kpId, WrongItemStatus status,
-                                         int page, int size, LocalDateTime now) throws SQLException {
+                                         ErrorType errorType, int page, int size, LocalDateTime now) throws SQLException {
         StringBuilder where = new StringBuilder(" WHERE w.student_id = ?");
         List<Object> params = new ArrayList<>(List.of(studentId));
         if (courseId != null) {
@@ -96,6 +107,10 @@ public class WrongItemDao {
         if (status != null) {
             where.append(" AND w.status = ?");
             params.add(status.name());
+        }
+        if (errorType != null) {
+            where.append(" AND w.ai_status = 'DONE' AND w.ai_error_type = ?");
+            params.add(errorType.name());
         }
         long total;
         String countSql = """
@@ -233,6 +248,94 @@ public class WrongItemDao {
         return counts;
     }
 
+    // ---------- 错因分析（M5） ----------
+
+    /** 排队中的错因分析，先收录的先分析。 */
+    public List<Long> findAiPending(int limit) throws SQLException {
+        String sql = "SELECT id FROM wrong_item WHERE ai_status = 'PENDING' ORDER BY id LIMIT ?";
+        List<Long> ids = new ArrayList<>();
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getLong(1));
+                }
+            }
+        }
+        return ids;
+    }
+
+    /** AI 任务线程池用：按 id 取错题和题目内容，不限学生（任务本身来自数据库里的排队记录）。不存在返回 null。 */
+    public WrongItem findForAnalysis(long id, LocalDateTime now) throws SQLException {
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(SELECT + " WHERE w.id = ?")) {
+            ps.setObject(1, now);
+            ps.setLong(2, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        }
+    }
+
+    /**
+     * 写回错因分析结果（失败时 errorType、analysis 为 null、状态 FAILED）。
+     * 带 ai_status = 'PENDING' 条件，同一条被处理两次也只写一次。
+     */
+    public int writeAnalysis(long id, AiStatus status, ErrorType errorType, String analysisJson) throws SQLException {
+        String sql = "UPDATE wrong_item SET ai_status = ?, ai_error_type = ?, ai_analysis = ? WHERE id = ? AND ai_status = 'PENDING'";
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, status.name());
+            ps.setString(2, errorType == null ? null : errorType.name());
+            ps.setString(3, analysisJson);
+            ps.setLong(4, id);
+            return ps.executeUpdate();
+        }
+    }
+
+    /** 学生点“分析错因”：只对自己的、还没分析过或上次失败的错题有效，影响 0 行说明已经在分析或分析过了。 */
+    public int requestAnalysis(long id, long studentId) throws SQLException {
+        String sql = """
+                UPDATE wrong_item SET ai_status = 'PENDING'
+                WHERE id = ? AND student_id = ? AND ai_status IN ('NONE', 'FAILED')
+                """;
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            ps.setLong(2, studentId);
+            return ps.executeUpdate();
+        }
+    }
+
+    /**
+     * 错因分析用：这名学生这道题最近一次答错时写的答案，取练习交卷和今日复习里更晚的那次；
+     * 没作答（或点了“不会”）为 null。一次也找不到时也返回 null。
+     */
+    public String findLatestWrongAnswer(long studentId, long questionId) throws SQLException {
+        String sql = """
+                SELECT answer FROM (
+                    SELECT ar.answer, s.submitted_at AS at FROM answer_record ar
+                    JOIN submission s ON s.id = ar.submission_id
+                    WHERE s.student_id = ? AND ar.question_id = ? AND ar.is_correct = 0
+                    UNION ALL
+                    SELECT r.answer, r.created_at AS at FROM review_log r
+                    JOIN wrong_item w ON w.id = r.wrong_item_id
+                    WHERE w.student_id = ? AND w.question_id = ? AND r.is_correct = 0
+                ) e ORDER BY at DESC LIMIT 1
+                """;
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, studentId);
+            ps.setLong(2, questionId);
+            ps.setLong(3, studentId);
+            ps.setLong(4, questionId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
+    }
+
     private WrongItem findOne(String sql, long id, long studentId, LocalDateTime now) throws SQLException {
         try (Connection conn = DbUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -279,6 +382,9 @@ public class WrongItemDao {
         w.setNextReviewAt(rs.getObject("next_review_at", LocalDateTime.class));
         w.setLastWrongAt(rs.getObject("last_wrong_at", LocalDateTime.class));
         w.setLocked(rs.getBoolean("locked"));
+        w.setAiStatus(AiStatus.valueOf(rs.getString("ai_status")));
+        w.setAiErrorType(rs.getString("ai_error_type") == null ? null : ErrorType.valueOf(rs.getString("ai_error_type")));
+        w.setAiAnalysisJson(rs.getString("ai_analysis"));
         w.setQuestion(q);
         return w;
     }

@@ -250,6 +250,28 @@ public class PracticeDao {
         }
     }
 
+    /**
+     * 已截止 → 已出分（spec §3.2）：练习已截止，而且所有作答记录都已出分（简答题都复核完了）。
+     * 只有客观题的练习在自动交卷后就满足条件；没人作答的练习也直接出分。
+     * 定时任务每分钟对全部练习做一次（practiceId 为 null），教师复核完最后一份答卷时对这一次练习立即做一次。
+     *
+     * @return 改为已出分的练习数
+     */
+    public int markScoredIfDone(Long practiceId) throws SQLException {
+        String sql = """
+                UPDATE practice p SET p.status = 'SCORED'
+                WHERE p.status = 'CLOSED'%s
+                  AND NOT EXISTS (SELECT 1 FROM submission s WHERE s.practice_id = p.id AND s.status <> 'GRADED')
+                """.formatted(practiceId == null ? "" : " AND p.id = ?");
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            if (practiceId != null) {
+                ps.setLong(1, practiceId);
+            }
+            return ps.executeUpdate();
+        }
+    }
+
     public int deleteDraft(long id) throws SQLException {
         return update("DELETE FROM practice WHERE id = ? AND status = 'DRAFT'", id);
     }

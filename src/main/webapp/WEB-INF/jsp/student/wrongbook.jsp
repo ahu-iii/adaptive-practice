@@ -44,6 +44,17 @@
                     </c:forEach>
                 </select>
             </div>
+            <c:if test="${applicationScope.aiEnabled || not empty errorType}">
+                <div class="field">
+                    <label for="f-error">错因</label>
+                    <select class="select" id="f-error" name="errorType" data-autosubmit>
+                        <option value="">全部</option>
+                        <c:forEach var="et" items="${errorTypes}">
+                            <option value="${et}" ${et == errorType ? 'selected' : ''}>${et.label}</option>
+                        </c:forEach>
+                    </select>
+                </div>
+            </c:if>
             <noscript><button class="btn btn-secondary" type="submit">筛选</button></noscript>
         </form>
     </section>
@@ -98,6 +109,34 @@
                                         <span class="answer-key-text"><c:out value="${q.answerText}"/></span>
                                     </div>
                                     <c:if test="${not empty q.analysis}"><p class="hint">解析：<c:out value="${q.analysis}"/></p></c:if>
+                                    <%-- AI 错因分析：分析结果会讲到正确答案，和答案一样只在练习截止后显示（WrongItem.redact 已在服务端清掉）；AI 关掉时整块不显示 --%>
+                                    <c:choose>
+                                        <c:when test="${applicationScope.aiEnabled && w.aiDone}">
+                                            <div class="ai-note ai-analysis">
+                                                <div class="ai-note-head"><ui:icon name="bot"/><span>AI 错因分析</span></div>
+                                                <span class="remark">${w.aiErrorType.label}</span>
+                                                <p><c:out value="${w.aiExplanation}"/></p>
+                                                <c:if test="${not empty w.aiTip}"><p><span class="muted">复习建议：</span><c:out value="${w.aiTip}"/></p></c:if>
+                                            </div>
+                                        </c:when>
+                                        <c:when test="${applicationScope.aiEnabled && w.aiStatus == 'PENDING'}">
+                                            <div class="ai-note is-waiting">
+                                                <div class="ai-note-head"><ui:icon name="bot"/><span>AI 正在分析错因…</span></div>
+                                                <span>过几秒<a href="${ctx}/student/wrongbook?${fn:escapeXml(query)}#w-${w.id}">刷新页面</a>查看。</span>
+                                            </div>
+                                        </c:when>
+                                        <c:when test="${applicationScope.aiEnabled}">
+                                            <form class="ai-note${w.aiStatus == 'FAILED' ? ' is-failed' : ' is-waiting'}" method="post" action="${ctx}/student/wrongbook/analyze">
+                                                <div class="ai-note-head">
+                                                    <ui:icon name="bot"/>
+                                                    <span>${w.aiStatus == 'FAILED' ? '上次错因分析没有成功' : '想知道这道题错在哪？'}</span>
+                                                </div>
+                                                <input type="hidden" name="id" value="${w.id}">
+                                                <input type="hidden" name="back" value="${fn:escapeXml(query)}">
+                                                <div><button class="btn btn-secondary btn-sm" type="submit"><ui:icon name="bot" cls="icon-sm"/>${w.aiStatus == 'FAILED' ? '重新分析' : '让 AI 分析错因'}</button></div>
+                                            </form>
+                                        </c:when>
+                                    </c:choose>
                                 </c:otherwise>
                             </c:choose>
                             <c:if test="${w.reviewing}">

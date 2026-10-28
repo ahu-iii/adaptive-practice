@@ -1,8 +1,10 @@
 package com.blaise.practice.controller;
 
 import com.blaise.practice.model.Course;
+import com.blaise.practice.model.ErrorType;
 import com.blaise.practice.model.WrongItemStatus;
 import com.blaise.practice.service.BizException;
+import com.blaise.practice.service.WrongAnalysisService;
 import com.blaise.practice.service.WrongBookService;
 import com.blaise.practice.util.WebUtil;
 import jakarta.servlet.ServletException;
@@ -18,9 +20,10 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * 学生：错题本、“我已掌握”、今日复习（作答 + 结果）、知识点掌握度（M4）。
+ * 学生：错题本、“我已掌握”、AI 错因分析（M5）、今日复习（作答 + 结果）、知识点掌握度（M4）。
  */
-@WebServlet(urlPatterns = {"/student/wrongbook", "/student/wrongbook/master", "/student/review", "/student/mastery"})
+@WebServlet(urlPatterns = {"/student/wrongbook", "/student/wrongbook/master", "/student/wrongbook/analyze",
+        "/student/review", "/student/mastery"})
 public class WrongBookServlet extends HttpServlet {
 
     static final String LIST_PATH = "/student/wrongbook";
@@ -30,6 +33,7 @@ public class WrongBookServlet extends HttpServlet {
     private static final Pattern SAFE_QUERY = Pattern.compile("[A-Za-z0-9_=&%.-]*");
 
     private final WrongBookService service = new WrongBookService();
+    private final WrongAnalysisService analysisService = new WrongAnalysisService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -52,6 +56,7 @@ public class WrongBookServlet extends HttpServlet {
         try {
             switch (req.getServletPath()) {
                 case "/student/wrongbook/master" -> master(req, resp, studentId);
+                case "/student/wrongbook/analyze" -> analyze(req, resp);
                 case REVIEW_PATH -> answer(req, resp, studentId);
                 default -> doGet(req, resp);
             }
@@ -72,9 +77,28 @@ public class WrongBookServlet extends HttpServlet {
             }
             WebUtil.flash(req, "error", e.getMessage());
         }
+        WebUtil.redirect(req, resp, LIST_PATH + backQuery(req) + "#w-" + id);
+    }
+
+    /** 点“分析错因”：排队后回到原来的位置；额度用完（429）这类提示留在页面上。 */
+    private void analyze(HttpServletRequest req, HttpServletResponse resp) throws SQLException, IOException {
+        long id = WebUtil.requireLong(req, "id");
+        try {
+            analysisService.request(id, WebUtil.currentUser(req));
+            WebUtil.flash(req, "success", "AI 正在分析这道题的错因，过几秒刷新页面查看");
+        } catch (BizException e) {
+            if (e.getHttpStatus() != 400 && e.getHttpStatus() != 429) {
+                throw e;
+            }
+            WebUtil.flash(req, "error", e.getMessage());
+        }
+        WebUtil.redirect(req, resp, LIST_PATH + backQuery(req) + "#w-" + id);
+    }
+
+    /** 回到原来的筛选和页码；只接受普通查询参数，不让它变成任意跳转。 */
+    private static String backQuery(HttpServletRequest req) {
         String back = WebUtil.param(req, "back");
-        String query = back != null && SAFE_QUERY.matcher(back).matches() ? "?" + back : "";
-        WebUtil.redirect(req, resp, LIST_PATH + query + "#w-" + id);
+        return back != null && SAFE_QUERY.matcher(back).matches() ? "?" + back : "";
     }
 
     private void list(HttpServletRequest req, HttpServletResponse resp, long studentId)
@@ -82,14 +106,17 @@ public class WrongBookServlet extends HttpServlet {
         Long courseId = WebUtil.paramLong(req, "courseId");
         Long kpId = courseId == null ? null : WebUtil.paramLong(req, "kpId");
         WrongItemStatus status = WebUtil.paramEnum(req, "status", WrongItemStatus.class);
+        ErrorType errorType = WebUtil.paramEnum(req, "errorType", ErrorType.class);
         Integer page = WebUtil.paramInt(req, "page");
         req.setAttribute("courses", service.courses(studentId));
         req.setAttribute("kps", service.knowledgePoints(studentId, courseId));
-        req.setAttribute("page", service.list(studentId, courseId, kpId, status, page == null ? 1 : page));
+        req.setAttribute("page", service.list(studentId, courseId, kpId, status, errorType, page == null ? 1 : page));
         req.setAttribute("courseId", courseId);
         req.setAttribute("kpId", kpId);
         req.setAttribute("status", status);
         req.setAttribute("statuses", WrongItemStatus.values());
+        req.setAttribute("errorType", errorType);
+        req.setAttribute("errorTypes", ErrorType.values());
         req.setAttribute("query", req.getQueryString() == null ? "" : req.getQueryString());
         WebUtil.forward(req, resp, "student/wrongbook");
     }
@@ -114,8 +141,10 @@ public class WrongBookServlet extends HttpServlet {
         String[] raw = req.getParameterValues("answer");
         List<String> values = raw == null ? List.of() : Arrays.asList(raw);
         boolean giveUp = req.getParameter("giveup") != null;
+        String check = req.getParameter("selfcheck");
+        Boolean selfCheck = "right".equals(check) ? Boolean.TRUE : "wrong".equals(check) ? Boolean.FALSE : null;
         try {
-            long logId = service.review(id, studentId, values, giveUp);
+            long logId = service.review(id, studentId, values, giveUp, selfCheck);
             WebUtil.redirect(req, resp, REVIEW_PATH + "?result=" + logId);
         } catch (BizException e) {
             if (e.getHttpStatus() != 400 && e.getHttpStatus() != 409) {

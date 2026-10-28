@@ -6,6 +6,7 @@ import com.blaise.practice.dao.KnowledgePointDao;
 import com.blaise.practice.dao.ReviewLogDao;
 import com.blaise.practice.dao.WrongItemDao;
 import com.blaise.practice.model.Course;
+import com.blaise.practice.model.ErrorType;
 import com.blaise.practice.model.KnowledgePoint;
 import com.blaise.practice.model.KpMastery;
 import com.blaise.practice.model.Page;
@@ -61,8 +62,9 @@ public class WrongBookService {
     }
 
     /** 错题本列表。 */
-    public Page<WrongItem> list(long studentId, Long courseId, Long kpId, WrongItemStatus status, int page) throws SQLException {
-        Page<WrongItem> result = wrongItemDao.findByStudent(studentId, courseId, kpId, status,
+    public Page<WrongItem> list(long studentId, Long courseId, Long kpId, WrongItemStatus status, ErrorType errorType,
+                                int page) throws SQLException {
+        Page<WrongItem> result = wrongItemDao.findByStudent(studentId, courseId, kpId, status, errorType,
                 Math.max(page, 1), PAGE_SIZE, LocalDateTime.now());
         result.getItems().stream().filter(WrongItem::isLocked).forEach(WrongItem::redact);
         return result;
@@ -87,11 +89,16 @@ public class WrongBookService {
         List<WrongItem> ready = due.stream().filter(w -> !w.isLocked()).toList();
         WrongItem next = ready.isEmpty() ? null : ready.get(0);
         PaperQuestion paper = null;
+        String reference = null;
         if (next != null) {
             paper = paperOf(next.getQuestion());
+            // 简答题没法自动判对错，作答后对照参考答案自评；能走到这里说明题目不在没截止的练习里，参考答案可以给
+            if (next.getQuestion().getType() == QuestionType.SHORT) {
+                reference = next.getQuestion().getAnswer();
+            }
             next.redact();
         }
-        return new ReviewQueue(next, paper, ready.size(), due.size() - ready.size(),
+        return new ReviewQueue(next, paper, reference, ready.size(), due.size() - ready.size(),
                 wrongItemDao.findNextReviewAt(studentId, now));
     }
 
@@ -104,11 +111,14 @@ public class WrongBookService {
      * 提交一次复习（spec §3.4）。答对进入下一阶段，连续答对达标变为已掌握；答错或“不会”阶段重置为 1、错误次数 +1。
      * 在事务里先锁住这条错题再检查是否到期，双击、两个标签页同时提交只算一次。
      *
-     * @param values 页面提交的原始答案（同作答页）
-     * @param giveUp 学生点了“不会，看答案”
+     * 简答题对照参考答案自评：selfCheck 为 true 表示学生认为自己答对了。
+     *
+     * @param values    页面提交的原始答案（同作答页）
+     * @param giveUp    学生点了“不会，看答案”
+     * @param selfCheck 简答题的自评结果，其他题型为 null
      * @return 复习记录 id，结果页用
      */
-    public long review(long id, long studentId, List<String> values, boolean giveUp) {
+    public long review(long id, long studentId, List<String> values, boolean giveUp, Boolean selfCheck) {
         return TxManager.inTx(() -> {
             LocalDateTime now = LocalDateTime.now();
             WrongItem w = wrongItemDao.lockOwned(id, studentId, now);
@@ -126,9 +136,16 @@ public class WrongBookService {
             if (!giveUp && answer == null) {
                 throw new BizException("请先作答；不会的话点“不会，看答案”");
             }
-            // 简答题现在不会进错题本（要等 M5 教师复核后才知道对错），这里只判客观题
-            Mark mark = answer == null ? null : GradingRules.grade(q.getType(), q.getAnswer(), answer, BigDecimal.ONE);
-            boolean correct = mark != null && mark.correct();
+            boolean correct;
+            if (q.getType() == QuestionType.SHORT) {
+                if (!giveUp && selfCheck == null) {
+                    throw new BizException("写完答案后对照参考答案，选“我答对了”或“没答对”");
+                }
+                correct = !giveUp && selfCheck;
+            } else {
+                Mark mark = answer == null ? null : GradingRules.grade(q.getType(), q.getAnswer(), answer, BigDecimal.ONE);
+                correct = mark != null && mark.correct();
+            }
             ReviewSchedule.Progress p = ReviewSchedule.configured()
                     .afterReview(w.getReviewStage(), w.getCorrectStreak(), correct, now);
             wrongItemDao.updateProgress(w.getId(), p, !correct, now);
@@ -210,13 +227,16 @@ public class WrongBookService {
     public static class ReviewQueue {
         private final WrongItem next;
         private final PaperQuestion paper;
+        private final String reference;
         private final int remaining;
         private final int lockedCount;
         private final LocalDateTime nextReviewAt;
 
-        ReviewQueue(WrongItem next, PaperQuestion paper, int remaining, int lockedCount, LocalDateTime nextReviewAt) {
+        ReviewQueue(WrongItem next, PaperQuestion paper, String reference, int remaining, int lockedCount,
+                    LocalDateTime nextReviewAt) {
             this.next = next;
             this.paper = paper;
+            this.reference = reference;
             this.remaining = remaining;
             this.lockedCount = lockedCount;
             this.nextReviewAt = nextReviewAt;
@@ -230,6 +250,11 @@ public class WrongBookService {
         /** 下一道题的作答控件用。 */
         public PaperQuestion getPaper() {
             return paper;
+        }
+
+        /** 下一道是简答题时的参考答案（作答后展开对照自评）；其他题型为 null。 */
+        public String getReference() {
+            return reference;
         }
 
         /** 今天还剩几道（含下一道）。 */

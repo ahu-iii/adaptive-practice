@@ -37,6 +37,24 @@ Java Web 课程设计：教师维护题库、组卷发布练习；学生在线�
 
 在 IDE 里运行时，也可以把 `src/main/resources/app.properties.example` 复制为 `app.properties` 来代替环境变量。
 
+### AI 功能
+
+AI 是可关闭的增强层，所有 AI 产出都先进“建议”或“待审核”，人确认后才生效：
+
+| 功能 | 在哪里 | 说明 |
+|---|---|---|
+| 简答题判分建议 | 教师“简答题复核” | 交卷后异步给建议分、得分点和缺失点；教师一键采纳或改分，全部复核完自动出分 |
+| 错因分析 | 学生“错题本” | 错题收录后自动分析（`AI_AUTO_ANALYZE`），也可以手动点；结果缓存，同一道错题只分析一次 |
+| AI 出题 | 教师“AI 出题审核” | 选知识点、题型、难度、数量（最多 10 道），生成的题逐题校验后进入待审核，通过后才能组卷 |
+| 调用统计 | 管理员“AI 调用统计” | 每次调用都记日志（功能、模型、提示词版本、Token、耗时、成败），每日额度从日志计数 |
+
+在 `setenv.sh` 里配置：
+
+- `AI_ENABLED=false`：AI 入口全部隐藏，其余流程照常（简答题照样复核，只是没有建议分）。
+- `AI_MOCK=true`：用模拟模型，不联网、不花钱，生成的内容带“【模拟】”字样，开发和答辩兜底用。
+- 接真实模型：`AI_MOCK=false`，再填 `LLM_BASE_URL`、`LLM_MODEL`、`LLM_API_KEY`（OpenAI 兼容接口，DeepSeek 是 `https://api.deepseek.com`）。密钥只放在 `setenv.sh`，不要提交。
+- 其他可选项（超时、线程数、每日额度）见 `setenv.sh.example`。
+
 ## 常用命令
 
 ```bash
@@ -54,11 +72,13 @@ scripts/run-tomcat.sh           本地一键启动
 src/main/java/com/blaise/practice/
   controller/   *Servlet：取参数 → 调 Service → 转发 JSP 或返回 JSON
   filter/       Encoding → Exception → Auth → Role（顺序在 web.xml 中定义）
-  listener/     AppContextListener：连接池（后续加线程池和定时任务）
+  listener/     AppContextListener：连接池、AI 任务线程池、每分钟一次的定时任务
   service/      业务规则、状态校验、事务边界；BizException
   dao/          JDBC + PreparedStatement，一张表一个 DAO
   model/        实体与枚举
+  ai/           AiClient（OpenAiCompatibleClient / MockAiClient）、PromptLoader、AiOutputValidator
   util/         Env（配置）、DbUtil（连接池）、TxManager（事务）、JsonUtil、WebUtil
+src/main/resources/prompts/     提示词模板，文件名带版本号（grade_short_v1.txt 等）
 src/main/webapp/WEB-INF/jsp/    页面，浏览器不能直接访问
 src/main/webapp/static/         css / js
 ```
@@ -80,5 +100,5 @@ src/main/webapp/static/         css / js
 - [x] M2 题库：课程、知识点、题目增删改查，分页筛选，Excel 导入
 - [x] M3 练习：组卷、发布、试卷快照、自动保存、交卷并发控制、判分事务、自动交卷
 - [x] M4 错题本：自动收录、间隔复习、今日复习、掌握度
-- [ ] M5 AI：Mock → 真实模型；AI 出题审核、简答题判分建议、错因分析、调用日志与额度
+- [x] M5 AI：Mock → 真实模型；AI 出题审核、简答题判分建议、错因分析、调用日志与额度
 - [ ] M6 收尾：统计导出、扩展功能、单元测试、演示数据、报告

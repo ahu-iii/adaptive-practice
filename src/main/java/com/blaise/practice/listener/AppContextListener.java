@@ -1,5 +1,7 @@
 package com.blaise.practice.listener;
 
+import com.blaise.practice.ai.AiConfig;
+import com.blaise.practice.service.AiTaskQueue;
 import com.blaise.practice.service.DeadlineJob;
 import com.blaise.practice.util.DbUtil;
 import com.mysql.cj.jdbc.AbandonedConnectionCleanupThread;
@@ -18,8 +20,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * 应用生命周期：启动时初始化连接池和每分钟一次的定时任务（{@link DeadlineJob}：截止练习、自动交卷），关闭时按相反顺序释放。
- * M5 在这里加 AI 任务线程池。
+ * 应用生命周期：启动时初始化连接池、AI 任务线程池（{@link AiTaskQueue}，只在 AI_ENABLED=true 时）
+ * 和每分钟一次的定时任务（{@link DeadlineJob}：截止练习、自动交卷、出分、AI 任务重新入队），关闭时按相反顺序释放。
  */
 @WebListener
 public class AppContextListener implements ServletContextListener {
@@ -38,6 +40,11 @@ public class AppContextListener implements ServletContextListener {
         LOG.info("连接池已初始化");
         // 静态资源版本号，拼在 css/js/图标的 URL 上；每次部署都会变，浏览器不会用到旧文件
         sce.getServletContext().setAttribute("assetVersion", Long.toString(System.currentTimeMillis(), 36));
+        // 页面用它决定显示不显示 AI 入口；改 AI_ENABLED 要重启应用
+        sce.getServletContext().setAttribute("aiEnabled", AiConfig.enabled());
+        if (AiConfig.enabled()) {
+            AiTaskQueue.start();
+        }
 
         // 单线程：两轮不会重叠执行；scheduleWithFixedDelay 在上一轮结束后才开始计时，一轮跑得久也不会堆积
         scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -46,7 +53,7 @@ public class AppContextListener implements ServletContextListener {
             return t;
         });
         scheduler.scheduleWithFixedDelay(new DeadlineJob(), FIRST_RUN_DELAY_SECONDS, PERIOD_SECONDS, TimeUnit.SECONDS);
-        LOG.info("定时任务已启动：每 " + PERIOD_SECONDS + " 秒截止到点的练习、自动交卷");
+        LOG.info("定时任务已启动：每 " + PERIOD_SECONDS + " 秒截止到点的练习、自动交卷、出分、AI 任务重新入队");
     }
 
     @Override
@@ -63,6 +70,8 @@ public class AppContextListener implements ServletContextListener {
             }
             LOG.info("定时任务已停止");
         }
+        // AI 任务也要用连接池，先停
+        AiTaskQueue.stop();
         DbUtil.close();
         deregisterJdbcDrivers();
         AbandonedConnectionCleanupThread.checkedShutdown();

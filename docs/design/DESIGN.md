@@ -114,6 +114,9 @@
 | 错题本 | `ol.paper` › `li.question`（`.question-meta` 里放课程/知识点、错几次、状态标签、下次复习） | 题目还在没截止的练习里时不显示答案，换成带锁图标的提示；“我已掌握”是行内 ghost 按钮加确认 |
 | 今日复习 | `.panel.question` + `form.review-form`（`<ui:answerFields>` + “提交答案” / “不会，看答案”） | 一次一题；提交后上方显示上一题的批改结果（`.analysis` 里写对错、正确答案、下次复习），下方接着下一题 |
 | 掌握度 | `.mastery-summary` + 表格（一级知识点 `tr.is-group`、子知识点 `tr.is-child`）+ `.meter` | 条形用蓝黑色，不用红绿；状态标签：掌握较好 ok、一般 info、薄弱 warn（薄弱用琥珀色，不用红色） |
+| AI 建议 | `.ai-note`（`.ai-note-head` 带 `bot` 图标；`.is-waiting` 生成中、`.is-failed` 失败） | 浅蓝底（`--info-bg`），和教师给的正式分数、红笔批改区分开；AI 关掉（`applicationScope.aiEnabled` 为 false）时整块不渲染 |
+| 简答题复核 | `.panel.question` › `ol.grade-list` › `li.grade-item`（`.grade-who`、`.my-answer`、`.ai-note`、`form.grade-form`） | 每道简答题一块面板，下面逐份答案；打分框 `.input-score` + “给分”，有 AI 建议时旁边是“采纳 AI 建议（x 分）” |
+| AI 错因分析 | 错题本里 `.ai-note.ai-analysis` + `.remark`（错因类型） | 错因类型用手写批注；和答案一样，题目所在练习没截止时不显示 |
 | 批改 | `.pen-circle`、`.pen-mark`（`#pen-cross` / `#pen-check`）、`.verdict`、`.remark`、`.score`、`.analysis` | 只在判分后出现；作答过程中页面上不能有红笔 |
 
 状态标签颜色约定：

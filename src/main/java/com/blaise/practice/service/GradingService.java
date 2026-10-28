@@ -1,5 +1,6 @@
 package com.blaise.practice.service;
 
+import com.blaise.practice.ai.AiConfig;
 import com.blaise.practice.dao.AnswerRecordDao;
 import com.blaise.practice.dao.AnswerRecordDao.Grade;
 import com.blaise.practice.dao.AnswerRecordDao.Graded;
@@ -68,10 +69,13 @@ public class GradingService {
             grade(s.getId(), studentId, practiceId, p.getCourseId(), now);
             return null;
         });
+        // 事务提交后才把 AI 任务（简答题建议分、错因分析）交给线程池，AI 调用不进事务（spec §4）
+        AiTaskQueue.kick();
     }
 
     /**
      * 截止时自动交卷（定时任务调用），和学生手动交卷走同一个判分方法，auto_submitted = 1。
+     * 产生的 AI 任务由定时任务这一轮结束时统一入队。
      * 学生恰好在同一时刻手动交卷时，带状态条件的 UPDATE 只让一方成功，另一方返回 false / 409。
      *
      * @return true 表示这次交卷并判分了；false 表示已经交过
@@ -88,7 +92,8 @@ public class GradingService {
 
     /**
      * 判分，调用方已在同一个事务里把作答记录改成已交卷。题目、答案和分值都取自试卷快照。
-     * 学生没作答的题算答错、0 分，也收进错题本；简答题不自动判，整份答卷进入待复核。
+     * 学生没作答的题算答错、0 分，也收进错题本；作答了的简答题不自动判，整份答卷进入待复核，
+     * AI 开着时把这些简答题标为“AI 建议分排队中”。
      */
     void grade(long submissionId, long studentId, long practiceId, long courseId, LocalDateTime now) throws SQLException {
         List<PracticeQuestion> paper = pqDao.findByPractice(practiceId);
@@ -96,12 +101,12 @@ public class GradingService {
         List<Grade> grades = new ArrayList<>();
         List<Long> wrong = new ArrayList<>();
         BigDecimal objective = BigDecimal.ZERO.setScale(1);
-        boolean needsReview = false;
+        List<Long> toReview = new ArrayList<>();
         for (PracticeQuestion pq : paper) {
             QuestionSnapshot q = pq.getContent();
             Mark mark = GradingRules.grade(q.getType(), q.getAnswer(), answers.get(pq.getQuestionId()), pq.getScore());
             if (mark == null) {
-                needsReview = true;
+                toReview.add(pq.getQuestionId());
                 grades.add(new Grade(pq.getQuestionId(), null, null));
                 continue;
             }
@@ -112,7 +117,12 @@ public class GradingService {
             }
         }
         answerDao.writeGrades(submissionId, grades);
-        wrongItemDao.recordWrong(studentId, courseId, wrong, ReviewSchedule.configured().nextReviewAt(1, now), now);
+        if (AiConfig.enabled()) {
+            answerDao.markAiPending(submissionId, toReview);
+        }
+        wrongItemDao.recordWrong(studentId, courseId, wrong, ReviewSchedule.configured().nextReviewAt(1, now), now,
+                AiConfig.enabled() && AiConfig.autoAnalyze());
+        boolean needsReview = !toReview.isEmpty();
         submissionDao.writeScores(submissionId,
                 needsReview ? SubmissionStatus.PENDING_REVIEW : SubmissionStatus.GRADED,
                 objective, needsReview ? null : objective);

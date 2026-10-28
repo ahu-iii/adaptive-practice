@@ -42,14 +42,14 @@
             <div class="analysis">
                 <div class="verdict">
                     <c:choose>
-                        <c:when test="${result.correct}"><span class="verdict-right">回答正确</span></c:when>
+                        <c:when test="${result.correct}"><span class="verdict-right">${q.type == 'SHORT' ? '自评答对' : '回答正确'}</span></c:when>
                         <c:when test="${result.gaveUp}"><span class="verdict-wrong">不会</span></c:when>
-                        <c:otherwise><span class="verdict-wrong">回答错误</span></c:otherwise>
+                        <c:otherwise><span class="verdict-wrong">${q.type == 'SHORT' ? '自评没答对' : '回答错误'}</span></c:otherwise>
                     </c:choose>
                 </div>
                 <c:if test="${not w.locked}">
                     <div class="answer-key">
-                        <span class="answer-key-label">正确答案</span>
+                        <span class="answer-key-label">${q.type == 'SHORT' ? '参考答案' : '正确答案'}</span>
                         <span class="answer-key-text"><c:out value="${q.answerText}"/></span>
                     </div>
                     <c:if test="${not empty q.analysis}"><p>解析：<c:out value="${q.analysis}"/></p></c:if>
@@ -74,10 +74,34 @@
                 <form class="review-form" method="post" action="${ctx}/student/review">
                     <input type="hidden" name="id" value="${next.id}">
                     <ui:answerFields q="${queue.paper}" name="answer" editable="${true}" labelledby="review-stem"/>
-                    <div class="form-actions">
-                        <button class="btn btn-primary" type="submit"><ui:icon name="send" cls="icon-sm"/>提交答案</button>
-                        <button class="btn btn-ghost" type="submit" name="giveup" value="1" formnovalidate>不会，看答案</button>
-                    </div>
+                    <c:choose>
+                        <%-- 简答题没法自动判对错：写完后展开参考答案，自己判断答对没有 --%>
+                        <c:when test="${q.type == 'SHORT'}">
+                            <details class="disclosure">
+                                <summary><ui:icon name="chevron-right" cls="icon-sm"/>写好了，对照参考答案</summary>
+                                <div class="analysis">
+                                    <div class="answer-key">
+                                        <span class="answer-key-label">参考答案</span>
+                                        <span class="answer-key-text"><c:out value="${queue.reference}"/></span>
+                                    </div>
+                                    <p class="muted">要点都答到了就算答对。</p>
+                                    <div class="form-actions">
+                                        <button class="btn btn-primary" type="submit" name="selfcheck" value="right"><ui:icon name="check" cls="icon-sm"/>我答对了</button>
+                                        <button class="btn btn-secondary" type="submit" name="selfcheck" value="wrong"><ui:icon name="x" cls="icon-sm"/>没答对</button>
+                                    </div>
+                                </div>
+                            </details>
+                            <div class="form-actions">
+                                <button class="btn btn-ghost" type="submit" name="giveup" value="1" formnovalidate>不会，看答案</button>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="form-actions">
+                                <button class="btn btn-primary" type="submit"><ui:icon name="send" cls="icon-sm"/>提交答案</button>
+                                <button class="btn btn-ghost" type="submit" name="giveup" value="1" formnovalidate>不会，看答案</button>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
                 </form>
             </section>
         </c:when>

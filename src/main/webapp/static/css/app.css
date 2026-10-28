@@ -722,3 +722,32 @@ label.option:has(input:checked:disabled) { background: var(--surface-sunk); }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- AI 建议（M5）：浅蓝底，和教师给的正式分数、红笔批改区分开 ---------- */
+.ai-note {
+    display: grid; gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--info-bg); border-radius: var(--r-md);
+    font-size: var(--text-sm); color: var(--ink);
+}
+.ai-note-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); color: var(--info); font-weight: 600; }
+.ai-note-head .icon { width: 16px; height: 16px; }
+.ai-note ul { margin: 0; padding-left: 1.2em; }
+.ai-note .ai-points { display: grid; gap: var(--sp-1); }
+.ai-note .ai-score { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.ai-note.is-waiting, .ai-note.is-failed { color: var(--ink-2); }
+.ai-note.is-failed { background: var(--surface-sunk); }
+
+/* 简答题复核：每份答案一块，下面是 AI 建议和打分 */
+.grade-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.grade-item { display: grid; gap: var(--sp-3); padding: var(--sp-4) 0; border-top: 1px solid var(--line); scroll-margin-top: var(--sp-6); }
+.grade-item:first-child { border-top: 0; }
+.grade-who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); font-size: var(--text-sm); color: var(--ink-2); }
+.grade-who strong { color: var(--ink); }
+.grade-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.grade-form .input-score { width: 88px; }
+.grade-full { font-size: var(--text-sm); color: var(--ink-2); }
+
+/* 错题本里的 AI 错因分析 */
+.ai-analysis { display: grid; gap: var(--sp-2); }
+.ai-analysis .remark { font-size: 22px; }

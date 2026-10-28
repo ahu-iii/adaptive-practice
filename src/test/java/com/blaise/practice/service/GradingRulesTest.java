@@ -78,6 +78,12 @@ class GradingRulesTest {
     }
 
     @Test
+    void unansweredShortAnswerIsZeroWithoutReview() {
+        assertMark(false, "0.0", grade(QuestionType.SHORT, "参考答案", null, "10"));
+        assertMark(false, "0.0", grade(QuestionType.SHORT, "参考答案", "   ", "10"));
+    }
+
+    @Test
     void floorToHalf() {
         assertEquals(new BigDecimal("1.0"), GradingRules.floorToHalf(new BigDecimal("1.25")));
         assertEquals(new BigDecimal("2.5"), GradingRules.floorToHalf(new BigDecimal("2.5")));

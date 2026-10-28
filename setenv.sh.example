@@ -11,9 +11,21 @@ export REVIEW_INTERVALS_DAYS='1,2,4,7,15'
 # 复习时连续答对几次算掌握
 export REVIEW_MASTER_STREAK='3'
 
-# AI（M5 开始使用）
+# AI（M5）：可关闭的增强层。AI_ENABLED=false 时 AI 入口全部隐藏，其余流程照常
 export AI_ENABLED='false'
+# true：用模拟模型（不联网、不花钱，演示兜底）；false：调用下面配置的真实模型
 export AI_MOCK='true'
-export LLM_BASE_URL='https://open.bigmodel.cn/api/paas/v4'
-export LLM_MODEL='glm-4.7-flash'
+# OpenAI 兼容接口，换这三项就能切换模型。DeepSeek：https://api.deepseek.com；智谱：https://open.bigmodel.cn/api/paas/v4（glm-4.7-flash）
+export LLM_BASE_URL='https://api.deepseek.com'
+export LLM_MODEL='deepseek-chat'
 export LLM_API_KEY=''
+# 模型支持 response_format=json_object 时为 true
+export LLM_JSON_MODE='true'
+export LLM_TIMEOUT_SECONDS='60'
+# AI 任务线程池大小（同时最多几个调用）
+export AI_THREADS='2'
+# 错题收录后自动做错因分析；false 时只有学生点“分析错因”才调用
+export AI_AUTO_ANALYZE='true'
+# 每人每天的 AI 调用次数
+export AI_QUOTA_STUDENT='30'
+export AI_QUOTA_TEACHER='100'

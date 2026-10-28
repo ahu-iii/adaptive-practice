@@ -2,6 +2,7 @@
 <%@ attribute name="title" required="true" %>
 <%@ attribute name="active" %>
 <%@ attribute name="script" description="页面专用脚本，static/js/{script}.js" %>
+<%@ attribute name="refresh" description="每隔几秒自动刷新（等后台任务时用），不传不刷新" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
@@ -11,6 +12,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <c:if test="${not empty refresh}"><meta http-equiv="refresh" content="${refresh}"></c:if>
     <title><c:out value="${title}"/> · 自适应练习与复习系统</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css?v=${applicationScope.assetVersion}">
     <script src="${ctx}/static/js/app.js?v=${applicationScope.assetVersion}" defer></script>
@@ -28,15 +30,17 @@
                     <ui:navItem key="home" icon="house" label="首页" href="/admin/home" active="${active}"/>
                     <ui:navItem key="users" icon="users" label="用户管理" active="${active}"/>
                     <ui:navItem key="courses" icon="book-open" label="课程管理" href="/admin/courses" active="${active}"/>
-                    <ui:navItem key="ai" icon="activity" label="AI 调用统计" active="${active}"/>
+                    <ui:navItem key="ai" icon="activity" label="AI 调用统计" href="/admin/ai" active="${active}"/>
                 </c:when>
                 <c:when test="${user.role == 'TEACHER'}">
                     <ui:navItem key="home" icon="house" label="首页" href="/teacher/home" active="${active}"/>
                     <ui:navItem key="courses" icon="book-open" label="课程与知识点" href="/teacher/courses" active="${active}"/>
                     <ui:navItem key="questions" icon="library-big" label="题库" href="/teacher/questions" active="${active}"/>
-                    <ui:navItem key="ai" icon="bot" label="AI 出题审核" active="${active}"/>
+                    <c:if test="${applicationScope.aiEnabled}">
+                        <ui:navItem key="ai" icon="bot" label="AI 出题审核" href="/teacher/ai" active="${active}"/>
+                    </c:if>
                     <ui:navItem key="practices" icon="clipboard-list" label="练习管理" href="/teacher/practices" active="${active}"/>
-                    <ui:navItem key="grading" icon="file-check" label="简答题复核" active="${active}"/>
+                    <ui:navItem key="grading" icon="file-check" label="简答题复核" href="/teacher/grading" active="${active}"/>
                     <ui:navItem key="stats" icon="chart-column" label="统计与导出" active="${active}"/>
                 </c:when>
                 <c:otherwise>

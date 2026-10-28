@@ -1,5 +1,8 @@
 package com.blaise.practice.model;
 
+import com.blaise.practice.util.JsonUtil;
+import com.google.gson.JsonParseException;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -27,11 +30,61 @@ public class WrongItem {
     private LocalDateTime lastWrongAt;
     private boolean locked;
     private Question question;
+    private AiStatus aiStatus = AiStatus.NONE;
+    private ErrorType aiErrorType;
+    private String aiAnalysisJson;
+    private Analysis analysis;
 
-    /** 清掉答案和解析（练习还没截止时）。 */
+    /** 清掉答案和解析（练习还没截止时）。AI 错因分析里会讲正确答案，一并清掉。 */
     public void redact() {
         question.setAnswer(null);
         question.setAnalysis(null);
+        aiErrorType = null;
+        aiAnalysisJson = null;
+        analysis = null;
+    }
+
+    /** 有可以显示的 AI 错因分析。 */
+    public boolean isAiDone() {
+        return aiStatus == AiStatus.DONE && aiErrorType != null && !getAiExplanation().isEmpty();
+    }
+
+    /** AI 错因分析的说明。ai_analysis 存的是 JSON：{"explanation": "...", "tip": "..."}。 */
+    public String getAiExplanation() {
+        return parsedAnalysis().explanation == null ? "" : parsedAnalysis().explanation;
+    }
+
+    public String getAiTip() {
+        return parsedAnalysis().tip == null ? "" : parsedAnalysis().tip;
+    }
+
+    private Analysis parsedAnalysis() {
+        if (analysis == null) {
+            Analysis a = null;
+            if (aiAnalysisJson != null) {
+                try {
+                    a = JsonUtil.fromJson(aiAnalysisJson, Analysis.class);
+                } catch (JsonParseException e) {
+                    a = null;
+                }
+            }
+            analysis = a == null ? new Analysis() : a;
+        }
+        return analysis;
+    }
+
+    /** ai_analysis 的存储格式。 */
+    public static class Analysis {
+        String explanation;
+        String tip;
+
+        public Analysis() {
+        }
+
+        public Analysis(String explanation, String tip) {
+            this.explanation = explanation;
+            this.tip = tip;
+        }
     }
 
     public boolean isReviewing() {
@@ -151,6 +204,27 @@ public class WrongItem {
 
     public void setLocked(boolean locked) {
         this.locked = locked;
+    }
+
+    public AiStatus getAiStatus() {
+        return aiStatus;
+    }
+
+    public void setAiStatus(AiStatus aiStatus) {
+        this.aiStatus = aiStatus;
+    }
+
+    public ErrorType getAiErrorType() {
+        return aiErrorType;
+    }
+
+    public void setAiErrorType(ErrorType aiErrorType) {
+        this.aiErrorType = aiErrorType;
+    }
+
+    public void setAiAnalysisJson(String aiAnalysisJson) {
+        this.aiAnalysisJson = aiAnalysisJson;
+        this.analysis = null;
     }
 
     public Question getQuestion() {

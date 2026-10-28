@@ -16,8 +16,10 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -206,6 +208,26 @@ public class QuestionDao {
                 return rs.getBoolean(1);
             }
         }
+    }
+
+    /** AI 出题采纳率：一名教师任教课程里 AI 生成的题，各状态有几道（已停用的也是审核通过过的）。 */
+    public Map<QuestionStatus, Integer> countAiByStatus(long teacherId) throws SQLException {
+        String sql = """
+                SELECT q.status, COUNT(*) FROM question q JOIN course c ON c.id = q.course_id
+                WHERE c.teacher_id = ? AND q.source = 'AI'
+                GROUP BY q.status
+                """;
+        Map<QuestionStatus, Integer> counts = new EnumMap<>(QuestionStatus.class);
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, teacherId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    counts.put(QuestionStatus.valueOf(rs.getString(1)), rs.getInt(2));
+                }
+            }
+        }
+        return counts;
     }
 
     /** 课程里已有题目的“题型 + 题干”，Excel 导入判重用，见 {@link #dedupKey}。 */
