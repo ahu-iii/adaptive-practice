@@ -120,9 +120,9 @@
                                             </div>
                                         </c:when>
                                         <c:when test="${applicationScope.aiEnabled && w.aiStatus == 'PENDING'}">
-                                            <div class="ai-note is-waiting">
+                                            <div class="ai-note is-waiting" data-ai-pending>
                                                 <div class="ai-note-head"><ui:icon name="bot"/><span>AI 正在分析错因…</span></div>
-                                                <span>过几秒<a href="${ctx}/student/wrongbook?${fn:escapeXml(query)}#w-${w.id}">刷新页面</a>查看。</span>
+                                                <span>分析好后页面会自动更新，也可以<a href="${ctx}/student/wrongbook?${fn:escapeXml(query)}#w-${w.id}" data-reload>刷新页面</a>。</span>
                                             </div>
                                         </c:when>
                                         <c:when test="${applicationScope.aiEnabled}">

@@ -183,3 +183,46 @@ document.addEventListener('keydown', (e) => {
         pop.querySelector('summary').focus();
     }
 });
+
+/**
+ * 等后台 AI 任务（错因分析、简答题建议分）：
+ * - a[data-reload]：重新加载当前页面并保留滚动位置。链接地址和当前页只差 #锚点 时，浏览器只会跳锚点、不会重新请求，所以要用脚本刷新；
+ * - [data-ai-pending]：页面上有还在生成的 AI 结果时，每 3 秒在后台取一次当前页，排队中的变少了就刷新页面。
+ *   正在填写的表单（例如复核时输入了分数）不打断，等填完再说；最多等 2 分钟，之后只能手动刷新。
+ */
+document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[data-reload]');
+    if (link && !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+        e.preventDefault();
+        location.reload();
+    }
+});
+
+(() => {
+    const pending = () => document.querySelectorAll('[data-ai-pending]').length;
+    if (pending() === 0) {
+        return;
+    }
+    const editing = () => [...document.querySelectorAll('input, textarea')].some((el) =>
+        el.type !== 'hidden' && (el === document.activeElement || el.value !== el.defaultValue));
+    let tries = 0;
+    const poll = async () => {
+        if (++tries > 40) {
+            return;
+        }
+        try {
+            const resp = await fetch(location.href, {cache: 'no-store', credentials: 'same-origin'});
+            if (resp.ok && resp.url === location.href.split('#')[0]) {
+                const doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
+                if (doc.querySelectorAll('[data-ai-pending]').length < pending() && !editing()) {
+                    location.reload();
+                    return;
+                }
+            }
+        } catch (err) {
+            // 网络抖动：下一轮再试
+        }
+        setTimeout(poll, 3000);
+    };
+    setTimeout(poll, 3000);
+})();

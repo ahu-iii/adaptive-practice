@@ -18,7 +18,7 @@
                     <c:when test="${view.unreviewedCount > 0}">还有 <b class="num">${view.unreviewedCount}</b> 份简答题答案没复核</c:when>
                     <c:otherwise>简答题都复核完了</c:otherwise>
                 </c:choose>
-                <c:if test="${ai && view.aiPendingCount > 0}">，其中 ${view.aiPendingCount} 份 AI 建议还在生成（<a href="${ctx}/teacher/grading/practice?id=${p.id}">刷新</a>查看）</c:if>
+                <c:if test="${ai && view.aiPendingCount > 0}">，其中 ${view.aiPendingCount} 份 AI 建议还在生成，生成好后页面会自动更新（也可以<a href="${ctx}/teacher/grading/practice?id=${p.id}" data-reload>刷新</a>）</c:if>
             </p>
         </div>
         <div class="page-actions">
@@ -103,7 +103,7 @@
                                             </div>
                                         </c:when>
                                         <c:when test="${a.aiStatus == 'PENDING' && not a.reviewed}">
-                                            <div class="ai-note is-waiting"><div class="ai-note-head"><ui:icon name="bot"/><span>AI 建议分生成中…</span></div></div>
+                                            <div class="ai-note is-waiting" data-ai-pending><div class="ai-note-head"><ui:icon name="bot"/><span>AI 建议分生成中…</span></div></div>
                                         </c:when>
                                         <c:when test="${not a.reviewed && a.editable}">
                                             <%-- FAILED：生成失败；NONE：AI 开启前交的卷，还没有建议 --%>
