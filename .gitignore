@@ -11,6 +11,7 @@ setenv.bat
 # 运行时数据
 uploads/
 .tomcat/
+backups/
 *.log
 
 # IDE / 系统
