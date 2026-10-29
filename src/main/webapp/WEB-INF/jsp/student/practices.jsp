@@ -8,6 +8,20 @@
             <h1>练习</h1>
             <p>截止前答案会自动保存，可以随时回来继续作答；到截止时间还没交卷的，系统会自动交卷。</p>
         </div>
+        <c:if test="${not empty courses}">
+            <div class="page-actions">
+                <form class="page-filter" method="get" action="${ctx}/student/practices">
+                    <label for="f-course">课程</label>
+                    <select class="select" id="f-course" name="courseId" data-autosubmit>
+                        <option value="">全部课程</option>
+                        <c:forEach var="c" items="${courses}">
+                            <option value="${c.id}" ${c.id == courseId ? 'selected' : ''}><c:out value="${c.name}"/></option>
+                        </c:forEach>
+                    </select>
+                    <noscript><button class="btn btn-secondary" type="submit">查看</button></noscript>
+                </form>
+            </div>
+        </c:if>
     </header>
 
     <c:choose>
@@ -19,21 +33,6 @@
             </div>
         </c:when>
         <c:otherwise>
-            <section class="panel">
-                <form class="filter-bar" method="get" action="${ctx}/student/practices" role="search">
-                    <div class="field">
-                        <label for="f-course">课程</label>
-                        <select class="select" id="f-course" name="courseId" data-autosubmit>
-                            <option value="">全部课程</option>
-                            <c:forEach var="c" items="${courses}">
-                                <option value="${c.id}" ${c.id == courseId ? 'selected' : ''}><c:out value="${c.name}"/></option>
-                            </c:forEach>
-                        </select>
-                    </div>
-                    <noscript><button class="btn btn-secondary" type="submit">筛选</button></noscript>
-                </form>
-            </section>
-
             <c:choose>
                 <c:when test="${empty practices}">
                     <div class="empty">

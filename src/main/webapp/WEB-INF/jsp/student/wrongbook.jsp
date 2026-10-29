@@ -15,8 +15,8 @@
         </div>
     </header>
 
-    <section class="panel">
-        <form class="filter-bar" method="get" action="${ctx}/student/wrongbook" role="search">
+    <section class="panel" aria-label="错题">
+        <form class="filter-bar panel-toolbar" method="get" action="${ctx}/student/wrongbook" role="search">
             <div class="field">
                 <label for="f-course">课程</label>
                 <select class="select" id="f-course" name="courseId" data-autosubmit data-clear="kpId">
@@ -57,26 +57,24 @@
             </c:if>
             <noscript><button class="btn btn-secondary" type="submit">筛选</button></noscript>
         </form>
-    </section>
 
-    <c:choose>
-        <c:when test="${page.total == 0}">
-            <div class="empty">
-                <ui:icon name="notebook-pen"/>
-                <c:choose>
-                    <c:when test="${empty courseId && empty status}">
-                        <strong>错题本还是空的</strong>
-                        <p>交卷后，答错、少选或没作答的客观题会自动收进这里，第二天开始出现在“今日复习”。</p>
-                    </c:when>
-                    <c:otherwise>
-                        <strong>没有符合条件的错题</strong>
-                        <p>换个课程、知识点或状态看看。</p>
-                    </c:otherwise>
-                </c:choose>
-            </div>
-        </c:when>
-        <c:otherwise>
-            <section class="panel" aria-label="错题">
+        <c:choose>
+            <c:when test="${page.total == 0}">
+                <div class="empty">
+                    <ui:icon name="notebook-pen"/>
+                    <c:choose>
+                        <c:when test="${empty courseId && empty status}">
+                            <strong>错题本还是空的</strong>
+                            <p>交卷后，答错、少选或没作答的客观题会自动收进这里，第二天开始出现在“今日复习”。</p>
+                        </c:when>
+                        <c:otherwise>
+                            <strong>没有符合条件的错题</strong>
+                            <p>换个课程、知识点或状态看看。</p>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </c:when>
+            <c:otherwise>
                 <ol class="paper">
                     <c:forEach var="w" items="${page.items}">
                         <c:set var="q" value="${w.question}"/>
@@ -151,7 +149,7 @@
                     </c:forEach>
                 </ol>
                 <ui:pager page="${page}" path="/student/wrongbook" unit="道"/>
-            </section>
-        </c:otherwise>
-    </c:choose>
+            </c:otherwise>
+        </c:choose>
+    </section>
 </ui:app>

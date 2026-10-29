@@ -8,8 +8,10 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <form method="post" action="${ctx}/teacher/knowledge-points/move">
     <input type="hidden" name="id" value="${kp.id}">
-    <button class="btn btn-ghost btn-sm" type="submit" name="dir" value="up" ${first ? 'disabled' : ''}>上移</button>
-    <button class="btn btn-ghost btn-sm" type="submit" name="dir" value="down" ${last ? 'disabled' : ''}>下移</button>
+    <button class="btn btn-ghost btn-sm btn-icon" type="submit" name="dir" value="up" ${first ? 'disabled' : ''}
+            aria-label="上移“${fn:escapeXml(kp.name)}”" title="上移"><ui:icon name="arrow-up" cls="icon-sm"/></button>
+    <button class="btn btn-ghost btn-sm btn-icon" type="submit" name="dir" value="down" ${last ? 'disabled' : ''}
+            aria-label="下移“${fn:escapeXml(kp.name)}”" title="下移"><ui:icon name="arrow-down" cls="icon-sm"/></button>
 </form>
 <details class="pop">
     <summary class="btn btn-ghost btn-sm"><ui:icon name="pencil" cls="icon-sm"/>改名</summary>

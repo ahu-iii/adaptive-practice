@@ -176,14 +176,12 @@
     <section class="sg-section">
         <h2>管理页面</h2>
         <div class="panel">
-            <form class="filter-bar" onsubmit="return false">
+            <form class="filter-bar panel-toolbar" onsubmit="return false">
                 <div class="field"><label for="sg-f-course">课程</label><select class="select" id="sg-f-course"><option>Java Web 程序设计</option></select></div>
                 <div class="field"><label for="sg-f-type">题型</label><select class="select" id="sg-f-type"><option>全部题型</option></select></div>
                 <div class="field field-grow"><label for="sg-f-kw">题干关键词</label><div class="input-group"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#search"/></svg><input class="input" id="sg-f-kw"></div></div>
                 <button class="btn btn-secondary" type="button">筛选</button>
             </form>
-        </div>
-        <div class="panel">
             <div class="table-wrap">
                 <table class="table">
                     <thead><tr><th>题目</th><th>题型</th><th>状态</th><th><span class="sr-only">操作</span></th></tr></thead>
@@ -193,6 +191,8 @@
                         <td>单选</td>
                         <td><span class="chip chip-ok">已启用</span></td>
                         <td><div class="row-actions">
+                            <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="上移" title="上移"><svg class="icon icon-sm" aria-hidden="true"><use href="icons/sprite.svg#arrow-up"/></svg></button>
+                            <button class="btn btn-ghost btn-sm btn-icon" type="button" aria-label="下移" title="下移"><svg class="icon icon-sm" aria-hidden="true"><use href="icons/sprite.svg#arrow-down"/></svg></button>
                             <a class="btn btn-ghost btn-sm" href="#"><svg class="icon icon-sm" aria-hidden="true"><use href="icons/sprite.svg#pencil"/></svg>编辑</a>
                             <details class="pop">
                                 <summary class="btn btn-ghost btn-sm">改名</summary>

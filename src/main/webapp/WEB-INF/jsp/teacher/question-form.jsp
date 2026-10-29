@@ -43,7 +43,7 @@
             <c:if test="${not isNew}"><input type="hidden" name="id" value="${q.id}"></c:if>
             <c:if test="${not empty back}"><input type="hidden" name="back" value="<c:out value='${back}'/>"></c:if>
 
-            <div class="field-row">
+            <div class="field-row field-row-question">
                 <div class="field">
                     <label for="courseId">课程</label>
                     <c:choose>

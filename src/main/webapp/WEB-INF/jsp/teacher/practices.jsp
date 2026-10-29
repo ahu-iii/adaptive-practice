@@ -25,7 +25,7 @@
         </c:when>
         <c:otherwise>
             <section class="panel">
-                <form class="filter-bar" method="get" action="${ctx}/teacher/practices" role="search">
+                <form class="filter-bar panel-toolbar" method="get" action="${ctx}/teacher/practices" role="search">
                     <div class="field">
                         <label for="f-course">课程</label>
                         <select class="select" id="f-course" name="courseId" data-autosubmit>
@@ -46,25 +46,23 @@
                     </div>
                     <noscript><button class="btn btn-secondary" type="submit">筛选</button></noscript>
                 </form>
-            </section>
 
-            <c:choose>
-                <c:when test="${empty practices && (not empty courseId || not empty status)}">
-                    <div class="empty">
-                        <ui:icon name="search"/>
-                        <strong>没有符合条件的练习</strong>
-                        <p>换个课程或状态看看。</p>
-                    </div>
-                </c:when>
-                <c:when test="${empty practices}">
-                    <div class="empty">
-                        <ui:icon name="clipboard-list"/>
-                        <strong>还没有练习</strong>
-                        <p>新建一个草稿，从题库挑题或按知识点随机抽题组成试卷，设好截止时间后发布。</p>
-                    </div>
-                </c:when>
-                <c:otherwise>
-                    <section class="panel">
+                <c:choose>
+                    <c:when test="${empty practices && (not empty courseId || not empty status)}">
+                        <div class="empty">
+                            <ui:icon name="search"/>
+                            <strong>没有符合条件的练习</strong>
+                            <p>换个课程或状态看看。</p>
+                        </div>
+                    </c:when>
+                    <c:when test="${empty practices}">
+                        <div class="empty">
+                            <ui:icon name="clipboard-list"/>
+                            <strong>还没有练习</strong>
+                            <p>新建一个草稿，从题库挑题或按知识点随机抽题组成试卷，设好截止时间后发布。</p>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
                         <div class="table-wrap">
                             <table class="table">
                                 <thead>
@@ -112,9 +110,9 @@
                                 </tbody>
                             </table>
                         </div>
-                    </section>
-                </c:otherwise>
-            </c:choose>
+                    </c:otherwise>
+                </c:choose>
+            </section>
         </c:otherwise>
     </c:choose>
 </ui:app>

@@ -9,6 +9,19 @@
             <h1>掌握度</h1>
             <p>掌握度 = 最近一次答对的题占比 ×（1 − 还在复习中的题占比）。每道题只看最近一次作答（练习、今日复习或专项练习）；把错题都复习到“已掌握”，掌握度可以到 100%。</p>
         </div>
+        <c:if test="${not empty courses}">
+            <div class="page-actions">
+                <form class="page-filter" method="get" action="${ctx}/student/mastery">
+                    <label for="f-course">课程</label>
+                    <select class="select" id="f-course" name="courseId" data-autosubmit>
+                        <c:forEach var="c" items="${courses}">
+                            <option value="${c.id}" ${c.id == courseId ? 'selected' : ''}><c:out value="${c.name}"/></option>
+                        </c:forEach>
+                    </select>
+                    <noscript><button class="btn btn-secondary" type="submit">查看</button></noscript>
+                </form>
+            </div>
+        </c:if>
     </header>
 
     <c:choose>
@@ -20,20 +33,6 @@
             </div>
         </c:when>
         <c:otherwise>
-            <section class="panel">
-                <form class="filter-bar" method="get" action="${ctx}/student/mastery">
-                    <div class="field">
-                        <label for="f-course">课程</label>
-                        <select class="select" id="f-course" name="courseId" data-autosubmit>
-                            <c:forEach var="c" items="${courses}">
-                                <option value="${c.id}" ${c.id == courseId ? 'selected' : ''}><c:out value="${c.name}"/></option>
-                            </c:forEach>
-                        </select>
-                    </div>
-                    <noscript><button class="btn btn-secondary" type="submit">查看</button></noscript>
-                </form>
-            </section>
-
             <c:choose>
                 <c:when test="${empty rows}">
                     <div class="empty">

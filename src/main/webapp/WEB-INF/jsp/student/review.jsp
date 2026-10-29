@@ -92,7 +92,7 @@
                                 </div>
                             </details>
                             <div class="form-actions">
-                                <button class="btn btn-ghost" type="submit" name="giveup" value="1" formnovalidate>不会，看答案</button>
+                                <button class="btn btn-ghost btn-flush" type="submit" name="giveup" value="1" formnovalidate>不会，看答案</button>
                             </div>
                         </c:when>
                         <c:otherwise>

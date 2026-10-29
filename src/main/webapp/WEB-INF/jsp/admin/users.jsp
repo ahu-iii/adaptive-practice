@@ -15,7 +15,7 @@
     </header>
 
     <section class="panel">
-        <form class="filter-bar" method="get" action="${ctx}/admin/users" role="search">
+        <form class="filter-bar panel-toolbar" method="get" action="${ctx}/admin/users" role="search">
             <div class="field">
                 <label for="f-role">角色</label>
                 <select class="select" id="f-role" name="role" data-autosubmit>
@@ -34,18 +34,16 @@
             </div>
             <button class="btn btn-secondary" type="submit">搜索</button>
         </form>
-    </section>
 
-    <c:choose>
-        <c:when test="${page.total == 0}">
-            <div class="empty">
-                <ui:icon name="users"/>
-                <strong>没有符合条件的用户</strong>
-                <p>换个角色或关键词看看，或者新建一个账号。</p>
-            </div>
-        </c:when>
-        <c:otherwise>
-            <section class="panel">
+        <c:choose>
+            <c:when test="${page.total == 0}">
+                <div class="empty">
+                    <ui:icon name="users"/>
+                    <strong>没有符合条件的用户</strong>
+                    <p>换个角色或关键词看看，或者新建一个账号。</p>
+                </div>
+            </c:when>
+            <c:otherwise>
                 <div class="table-wrap">
                     <table class="table">
                         <thead>
@@ -128,7 +126,7 @@
                     </table>
                 </div>
                 <ui:pager page="${page}" path="/admin/users" unit="个"/>
-            </section>
-        </c:otherwise>
-    </c:choose>
+            </c:otherwise>
+        </c:choose>
+    </section>
 </ui:app>

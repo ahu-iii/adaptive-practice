@@ -15,7 +15,7 @@
     </header>
 
     <section class="panel">
-        <form class="filter-bar" method="get" action="${ctx}/teacher/practices/pick" role="search">
+        <form class="filter-bar panel-toolbar" method="get" action="${ctx}/teacher/practices/pick" role="search">
             <input type="hidden" name="id" value="${p.id}">
             <div class="field">
                 <label for="f-kp">知识点</label>
@@ -53,18 +53,16 @@
             </div>
             <button class="btn btn-secondary" type="submit">筛选</button>
         </form>
-    </section>
 
-    <c:choose>
-        <c:when test="${page.total == 0}">
-            <div class="empty">
-                <ui:icon name="search"/>
-                <strong>没有符合条件的已启用题目</strong>
-                <p>换个条件看看；停用和待审核的题不能组卷，可以先去题库启用。</p>
-            </div>
-        </c:when>
-        <c:otherwise>
-            <section class="panel">
+        <c:choose>
+            <c:when test="${page.total == 0}">
+                <div class="empty">
+                    <ui:icon name="search"/>
+                    <strong>没有符合条件的已启用题目</strong>
+                    <p>换个条件看看；停用和待审核的题不能组卷，可以先去题库启用。</p>
+                </div>
+            </c:when>
+            <c:otherwise>
                 <form method="post" action="${ctx}/teacher/practices/add" data-pick-form>
                     <input type="hidden" name="id" value="${p.id}">
                     <input type="hidden" name="back" value="<c:out value='${back}'/>">
@@ -108,7 +106,7 @@
                     </div>
                 </form>
                 <ui:pager page="${page}" path="/teacher/practices/pick" unit="道"/>
-            </section>
-        </c:otherwise>
-    </c:choose>
+            </c:otherwise>
+        </c:choose>
+    </section>
 </ui:app>

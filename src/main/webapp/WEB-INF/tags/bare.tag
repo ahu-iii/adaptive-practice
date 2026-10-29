@@ -7,6 +7,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${title}"/> · 自适应练习与复习系统</title>
+    <link rel="icon" href="${pageContext.request.contextPath}/static/img/favicon.svg?v=${applicationScope.assetVersion}" type="image/svg+xml">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/app.css?v=${applicationScope.assetVersion}">
 </head>
 <body>

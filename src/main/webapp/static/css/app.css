@@ -185,14 +185,21 @@ a:hover { color: var(--navy-800); }
     display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
     gap: var(--sp-3) var(--sp-6);
 }
-.page-header p { margin-top: var(--sp-1); color: var(--ink-2); }
+/* 说明文字限制行长，宽屏上不拉成一整行 */
+.page-header p { max-width: 52em; margin-top: var(--sp-1); color: var(--ink-2); text-wrap: pretty; }
 /* 标题后面跟状态标签：垂直居中，留出和正文词距相当的间隔 */
 .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
-.page-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+
+/* 页面只有一个“课程”切换时放在标题右侧，不单独占一块面板；下拉框按内容宽度，课程名不被截断 */
+.page-filter { display: flex; align-items: center; gap: var(--sp-2); }
+.page-filter label { font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.page-filter .select { width: auto; min-width: 160px; max-width: 280px; }
 
 /* 窄屏：侧栏变成顶部蓝黑横条，导航横向滚动 */
 @media (max-width: 900px) {
-    .shell { grid-template-columns: 1fr; }
+    /* 行高要写明：内容很短时，多出的高度给内容区，不能把顶部横条拉高 */
+    .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
     .sidebar {
         position: static; height: auto;
         flex-direction: row; align-items: center; gap: var(--sp-2);
@@ -229,6 +236,11 @@ a:hover { color: var(--navy-800); }
 .btn-danger { background: var(--pen); color: #FFFFFF; }
 .btn-danger:hover { background: var(--pen-strong); color: #FFFFFF; }
 .btn-sm { min-height: 30px; padding: 0 var(--sp-3); font-size: var(--text-sm); }
+/* 只有图标的按钮（上移、下移）：正方形，aria-label 写清动作 */
+.btn-icon { width: 38px; padding: 0; }
+.btn-sm.btn-icon { width: 30px; }
+/* 和上方正文左对齐的 ghost 按钮：文字和正文对齐，悬停底色向左伸出 */
+.btn-flush { margin-left: calc(-1 * var(--sp-4)); }
 .btn-block { width: 100%; }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 /* 提交后等待服务器响应：图标换成转圈，按钮不再响应点击（app.js 加 .is-busy） */
@@ -321,6 +333,9 @@ a:hover { color: var(--navy-800); }
     gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-4);
 }
 .panel-header p { font-size: var(--text-sm); color: var(--ink-2); }
+/* 列表面板顶部的筛选栏：和下面的表格是一个整体，用细线隔开，不再单独占一块面板 */
+.panel-toolbar { margin-bottom: var(--sp-5); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--line); }
+.panel-toolbar ~ .empty { padding: var(--sp-4) 0; }
 
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); align-items: start; }
 @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -342,6 +357,14 @@ a:hover { color: var(--navy-800); }
 .table .col-center { text-align: center; font-variant-numeric: tabular-nums; }
 /* 名称列：窄屏时不被其他不折行的列挤成一两个字一行，放不下就让表格横向滚动 */
 .table .col-title { min-width: 12em; }
+/* 键值表（配置项）：左列是字段名，不用表头那条粗线 */
+.table tbody th {
+    width: 1%; padding: var(--sp-3) var(--sp-8) var(--sp-3) var(--sp-3);
+    font-size: var(--text-md); font-weight: 400; color: var(--ink-2);
+    border-bottom: 1px solid var(--line);
+}
+/* 表格下面的补充说明，和表格拉开一点 */
+.table-wrap + .hint { margin-top: var(--sp-4); }
 
 /* ---------- 空状态 ---------- */
 .empty {
@@ -406,9 +429,15 @@ label.option:hover { background: var(--surface-sunk); }
 
 /* ---------- 管理页面：筛选、分页、行内操作 ---------- */
 .filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); }
-.filter-bar .field { flex: 0 1 160px; }
-.filter-bar .field-grow { flex: 1 1 240px; }
+/* 下拉框按最长的选项定宽，课程名、知识点名不被截断；关键词框占剩余宽度 */
+.filter-bar .field { flex: 0 0 auto; min-width: 120px; max-width: 280px; }
+.filter-bar .field-grow { flex: 1 1 200px; max-width: none; }
 .filter-bar .btn { min-height: 40px; }
+/* 手机上筛选框两两一行、占满宽度，不按内容宽度参差排列；面板内边距收窄 */
+@media (max-width: 640px) {
+    .filter-bar .field { flex: 1 1 140px; max-width: none; }
+    .panel { padding: var(--sp-4); }
+}
 
 .pager {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -428,9 +457,9 @@ a.stem-cell:hover { color: var(--navy-600); text-decoration: underline; }
 
 .row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-1); }
 .row-actions > form { display: contents; }
-/* 删除是危险操作，按设计规范可以用红色；平时是安静的文字按钮 */
-.btn-ghost.is-danger { color: var(--pen); }
+/* 删除、停用：平时和其他行内按钮一样安静，悬停时才变红，免得列表每行都有一块红字 */
 .btn-ghost.is-danger:hover { background: var(--pen-bg); color: var(--pen-strong); }
+.btn-ghost.is-danger:focus-visible { color: var(--pen-strong); }
 
 /* 弹出的小表单（改名、加子项）：details 展开，不需要脚本 */
 .pop { position: relative; }
@@ -473,6 +502,9 @@ a.stem-cell:hover { color: var(--navy-600); text-decoration: underline; }
 .fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 /* align-items: start：某一栏多出提示或错误文字时，其他栏的控件不被拉高 */
 .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: start; gap: var(--sp-4); }
+/* 题目表单第一行：课程、知识点的名字长，给宽一些；题型、难度只有一两个字 */
+.field-row-question { grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr); }
+@media (max-width: 640px) { .field-row-question { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding-top: var(--sp-2); }
 .textarea-song { font: var(--text-lg)/1.7 var(--font-song); }
 .input[type="file"] { padding: 7px var(--sp-3); }
@@ -666,6 +698,33 @@ label.option:has(input:checked:disabled) { background: var(--surface-sunk); }
 .meter-track { flex: 1; height: 6px; border-radius: var(--r-full); background: var(--line); overflow: hidden; }
 .meter-bar { display: block; height: 100%; border-radius: var(--r-full); background: var(--navy-600); }
 
+/* ---------- 首页 ---------- */
+/* 几个并排的数字：标签在上，数字在下 */
+.stat-row { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-8); }
+.stat { display: grid; gap: 2px; }
+.stat-label { font-size: var(--text-sm); color: var(--ink-2); }
+.stat-value { font-size: var(--text-2xl); font-weight: 700; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat-value small { margin-left: 2px; font-size: var(--text-sm); font-weight: 400; color: var(--ink-2); }
+.stat-note { margin-top: var(--sp-4); }
+.panel-foot { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+
+/* 待办列表：整行可点，右边是数量和箭头 */
+.link-list { list-style: none; margin: 0; padding: 0; }
+.link-list li + li { border-top: 1px solid var(--line); }
+.link-item {
+    display: flex; align-items: center; gap: var(--sp-3);
+    padding: var(--sp-3) var(--sp-2); margin: 0 calc(-1 * var(--sp-2));
+    border-radius: var(--r-md); color: var(--ink); text-decoration: none;
+    transition: background-color var(--dur-fast) ease-out;
+}
+.link-item:hover { background: var(--surface-sunk); color: var(--ink); }
+.link-item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.link-item > .icon { color: var(--ink-3); }
+.link-item-text { flex: 1; min-width: 0; display: grid; }
+.link-item-text .cell-sub { margin-top: 0; }
+.link-item-count { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.link-item-count small { margin-left: 2px; font-size: var(--text-sm); font-weight: 400; color: var(--ink-2); }
+
 /* ---------- 登录页 ---------- */
 .auth {
     min-height: 100vh;
@@ -674,18 +733,19 @@ label.option:has(input:checked:disabled) { background: var(--surface-sunk); }
 .auth-side {
     position: relative; overflow: hidden; isolation: isolate;
     display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-8);
-    padding: var(--sp-12) var(--sp-12) var(--sp-12) 38px;
+    padding: var(--sp-12);
     background: var(--navy-800); color: var(--navy-100);
 }
 .auth-side > * { position: relative; z-index: 1; }
-.auth-intro { display: grid; gap: var(--sp-3); }
+.auth-intro { display: grid; gap: var(--sp-4); }
 .auth-side h1 { color: #FFFFFF; font-size: clamp(26px, 3vw, 34px); }
-.auth-side p { max-width: 30em; }
+.auth-side p { max-width: 30em; font-size: var(--text-lg); line-height: 1.7; }
+.auth-side p.muted { font-size: var(--text-sm); }
 .auth-side .muted { color: var(--navy-300); }
 /* 复习曲线：铺在左侧下半部，向右出血，不参与布局 */
 .auth-side > .auth-curve {
     /* left 让曲线起点和标题左边对齐；bottom 给页脚文字留出位置 */
-    position: absolute; z-index: 0; left: 10px; bottom: 92px;
+    position: absolute; z-index: 0; left: 20px; bottom: 92px;
     width: 108%; max-width: none; height: auto;
     pointer-events: none; user-select: none;
 }
@@ -708,7 +768,9 @@ label.option:has(input:checked:disabled) { background: var(--surface-sunk); }
 
 /* ---------- 错误页 ---------- */
 .error-page { min-height: 100vh; display: grid; place-items: center; padding: var(--sp-8) var(--sp-4); }
-.error-card { width: 100%; max-width: 440px; display: grid; gap: var(--sp-4); justify-items: start; }
+.error-card { width: 100%; max-width: 520px; display: grid; gap: var(--sp-4); justify-items: start; }
+/* 错误信息可能是一整句（“练习不存在，或者不属于你任教的课程”），比页面标题小一号，免得折成两行 */
+.error-card h1 { font-size: var(--text-2xl); line-height: 1.4; }
 .error-code { position: relative; font: 700 56px/1 var(--font-sans); color: var(--ink); font-variant-numeric: tabular-nums; padding: var(--sp-2) var(--sp-4); }
 .error-code svg {
     position: absolute; inset: -6px -14px; width: calc(100% + 28px); height: calc(100% + 12px);

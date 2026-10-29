@@ -14,6 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <c:if test="${not empty refresh}"><meta http-equiv="refresh" content="${refresh}"></c:if>
     <title><c:out value="${title}"/> · 自适应练习与复习系统</title>
+    <link rel="icon" href="${ctx}/static/img/favicon.svg?v=${applicationScope.assetVersion}" type="image/svg+xml">
     <link rel="stylesheet" href="${ctx}/static/css/app.css?v=${applicationScope.assetVersion}">
     <script src="${ctx}/static/js/app.js?v=${applicationScope.assetVersion}" defer></script>
     <c:if test="${not empty script}">

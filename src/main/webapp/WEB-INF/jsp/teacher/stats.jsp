@@ -9,9 +9,20 @@
             <h1>统计与导出</h1>
             <p>按课程看练习正确率、全班知识点掌握度和高频错题。正确率只算已交卷、已判出对错的答案，还没复核的简答题不计入。</p>
         </div>
-        <c:if test="${not empty stats}">
+        <c:if test="${not empty courses}">
             <div class="page-actions">
-                <a class="btn btn-primary" href="${ctx}/teacher/stats/export?courseId=${courseId}"><ui:icon name="download"/>导出 Excel</a>
+                <form class="page-filter" method="get" action="${ctx}/teacher/stats">
+                    <label for="f-course">课程</label>
+                    <select class="select" id="f-course" name="courseId" data-autosubmit>
+                        <c:forEach var="c" items="${courses}">
+                            <option value="${c.id}" ${c.id == courseId ? 'selected' : ''}><c:out value="${c.name}"/></option>
+                        </c:forEach>
+                    </select>
+                    <noscript><button class="btn btn-secondary" type="submit">查看</button></noscript>
+                </form>
+                <c:if test="${not empty stats}">
+                    <a class="btn btn-primary" href="${ctx}/teacher/stats/export?courseId=${courseId}"><ui:icon name="download"/>导出 Excel</a>
+                </c:if>
             </div>
         </c:if>
     </header>
@@ -25,20 +36,6 @@
             </div>
         </c:when>
         <c:otherwise>
-            <section class="panel">
-                <form class="filter-bar" method="get" action="${ctx}/teacher/stats">
-                    <div class="field">
-                        <label for="f-course">课程</label>
-                        <select class="select" id="f-course" name="courseId" data-autosubmit>
-                            <c:forEach var="c" items="${courses}">
-                                <option value="${c.id}" ${c.id == courseId ? 'selected' : ''}><c:out value="${c.name}"/></option>
-                            </c:forEach>
-                        </select>
-                    </div>
-                    <noscript><button class="btn btn-secondary" type="submit">查看</button></noscript>
-                </form>
-            </section>
-
             <section class="panel" aria-labelledby="practice-title">
                 <div class="panel-header">
                     <h2 id="practice-title">练习正确率</h2>

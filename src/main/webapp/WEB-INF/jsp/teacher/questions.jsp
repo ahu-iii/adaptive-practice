@@ -26,7 +26,7 @@
         </c:when>
         <c:otherwise>
             <section class="panel">
-                <form class="filter-bar" method="get" action="${ctx}/teacher/questions" role="search">
+                <form class="filter-bar panel-toolbar" method="get" action="${ctx}/teacher/questions" role="search">
                     <div class="field">
                         <label for="f-course">课程</label>
                         <select class="select" id="f-course" name="courseId" data-autosubmit data-clear="kpId">
@@ -84,33 +84,31 @@
                         <a class="btn btn-ghost" href="${ctx}/teacher/questions${empty query.courseId ? '' : '?courseId='.concat(query.courseId)}">清空条件</a>
                     </c:if>
                 </form>
-            </section>
 
-            <c:choose>
-                <c:when test="${page.total == 0 && query.filtered}">
-                    <div class="empty">
-                        <ui:icon name="search"/>
-                        <strong>没有符合条件的题目</strong>
-                        <p>换个关键词，或者清空筛选条件再看看。</p>
-                    </div>
-                </c:when>
-                <c:when test="${page.total == 0}">
-                    <div class="empty">
-                        <ui:icon name="library-big"/>
-                        <strong>${empty query.courseId ? '题库还是空的' : '这门课还没有题目'}</strong>
-                        <p>可以逐题录入，也可以下载 Excel 模板批量填写后导入。录入前先在“课程与知识点”里建好知识点。</p>
-                    </div>
-                </c:when>
-                <c:otherwise>
-                    <section class="panel">
+                <c:choose>
+                    <c:when test="${page.total == 0 && query.filtered}">
+                        <div class="empty">
+                            <ui:icon name="search"/>
+                            <strong>没有符合条件的题目</strong>
+                            <p>换个关键词，或者清空筛选条件再看看。</p>
+                        </div>
+                    </c:when>
+                    <c:when test="${page.total == 0}">
+                        <div class="empty">
+                            <ui:icon name="library-big"/>
+                            <strong>${empty query.courseId ? '题库还是空的' : '这门课还没有题目'}</strong>
+                            <p>可以逐题录入，也可以下载 Excel 模板批量填写后导入。录入前先在“课程与知识点”里建好知识点。</p>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
                         <div class="table-wrap">
                             <table class="table">
                                 <thead>
                                 <tr>
-                                    <th>题目</th>
-                                    <th>题型</th>
-                                    <th>难度</th>
-                                    <th>状态</th>
+                                    <th class="col-title">题目</th>
+                                    <th class="col-center">题型</th>
+                                    <th class="col-center">难度</th>
+                                    <th class="col-center">状态</th>
                                     <th><span class="sr-only">操作</span></th>
                                 </tr>
                                 </thead>
@@ -121,17 +119,17 @@
                                         <c:param name="back" value="${back}"/>
                                     </c:url>
                                     <tr id="q-${q.id}">
-                                        <td>
+                                        <td class="col-title">
                                             <a class="stem-cell" href="${editUrl}"><c:out value="${q.stem}"/></a>
                                             <div class="cell-sub">
                                                 <c:if test="${empty query.courseId}"><c:out value="${q.courseName}"/> · </c:if><c:out value="${q.kpName}"/>
                                             </div>
                                         </td>
-                                        <td>${q.type.label}</td>
-                                        <td>${q.difficultyLabel}</td>
-                                        <td><span class="chip chip-${q.status.chip}">${q.status.label}</span></td>
+                                        <td class="col-center cell-nowrap">${q.type.label}</td>
+                                        <td class="col-center cell-nowrap">${q.difficultyLabel}</td>
+                                        <td class="col-center"><span class="chip chip-${q.status.chip}">${q.status.label}</span></td>
                                         <td>
-                                            <div class="row-actions">
+                                            <div class="row-actions is-nowrap">
                                                 <a class="btn btn-ghost btn-sm" href="${editUrl}"><ui:icon name="pencil" cls="icon-sm"/>编辑</a>
                                                 <c:if test="${q.status == 'ENABLED' || q.status == 'DISABLED'}">
                                                     <form method="post" action="${ctx}/teacher/questions/status">
@@ -154,9 +152,9 @@
                             </table>
                         </div>
                         <ui:pager page="${page}" path="/teacher/questions" unit="道"/>
-                    </section>
-                </c:otherwise>
-            </c:choose>
+                    </c:otherwise>
+                </c:choose>
+            </section>
         </c:otherwise>
     </c:choose>
 </ui:app>

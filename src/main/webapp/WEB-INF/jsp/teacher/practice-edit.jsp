@@ -133,8 +133,8 @@
                                                 <form method="post" action="${ctx}/teacher/practices/move">
                                                     <input type="hidden" name="id" value="${p.id}">
                                                     <input type="hidden" name="seq" value="${r.seq}">
-                                                    <button class="btn btn-ghost btn-sm" type="submit" name="dir" value="up" ${st.first ? 'disabled' : ''} aria-label="第 ${r.seq} 题上移" title="上移"><ui:icon name="arrow-up" cls="icon-sm"/></button>
-                                                    <button class="btn btn-ghost btn-sm" type="submit" name="dir" value="down" ${st.last ? 'disabled' : ''} aria-label="第 ${r.seq} 题下移" title="下移"><ui:icon name="arrow-down" cls="icon-sm"/></button>
+                                                    <button class="btn btn-ghost btn-sm btn-icon" type="submit" name="dir" value="up" ${st.first ? 'disabled' : ''} aria-label="第 ${r.seq} 题上移" title="上移"><ui:icon name="arrow-up" cls="icon-sm"/></button>
+                                                    <button class="btn btn-ghost btn-sm btn-icon" type="submit" name="dir" value="down" ${st.last ? 'disabled' : ''} aria-label="第 ${r.seq} 题下移" title="下移"><ui:icon name="arrow-down" cls="icon-sm"/></button>
                                                 </form>
                                                 <form method="post" action="${ctx}/teacher/practices/remove">
                                                     <input type="hidden" name="id" value="${p.id}">
