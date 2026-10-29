@@ -13,9 +13,9 @@ import java.util.Map;
  * 掌握度 = (最近一次答对的题数 / 作答过的题数) × (1 − 复习中的题数 / 作答过的题数)
  * </pre>
  * <ul>
- *     <li>作答过的题：在已交卷练习里出现过（没作答也算，判 0 分），或者在今日复习里复习过的不同题目；
+ *     <li>作答过的题：在已交卷练习里出现过（没作答也算，判 0 分），或者在今日复习、专项练习里做过的不同题目；
  *     还没判分的简答题不算。</li>
- *     <li>最近一次：练习作答（交卷时间）和复习记录（复习时间）里最晚的那一次，见 {@link #tally}。</li>
+ *     <li>最近一次：练习作答（交卷时间）、复习记录（复习时间）、专项练习（作答时间）里最晚的那一次，见 {@link #tally}。</li>
  *     <li>复习中的题：错题本里状态为“复习中”的题。</li>
  * </ul>
  * 例：作答过 8 道题，其中 5 道最近一次答对，2 道还在复习中 → 5/8 × (1 − 2/8) = 46.875%，显示 47%。
@@ -69,12 +69,8 @@ public class KpMastery {
      * 时间相同时算复习那次（复习总在练习之后）。
      */
     public static Map<Long, int[]> tally(Collection<Attempt> attempts) {
-        Map<Long, Attempt> latest = new HashMap<>();
-        for (Attempt a : attempts) {
-            latest.merge(a.questionId(), a, (old, cur) -> isLater(cur, old) ? cur : old);
-        }
         Map<Long, int[]> byKp = new HashMap<>();
-        for (Attempt a : latest.values()) {
+        for (Attempt a : latest(attempts).values()) {
             int[] counts = byKp.computeIfAbsent(a.kpId(), k -> new int[2]);
             counts[0]++;
             if (a.correct()) {
@@ -82,6 +78,15 @@ public class KpMastery {
             }
         }
         return byKp;
+    }
+
+    /** 每道题最近一次作答：questionId → 那一次。专项练习按它判断“做过没有、最近一次答对没有”。 */
+    public static Map<Long, Attempt> latest(Collection<Attempt> attempts) {
+        Map<Long, Attempt> latest = new HashMap<>();
+        for (Attempt a : attempts) {
+            latest.merge(a.questionId(), a, (old, cur) -> isLater(cur, old) ? cur : old);
+        }
+        return latest;
     }
 
     private static boolean isLater(Attempt a, Attempt b) {

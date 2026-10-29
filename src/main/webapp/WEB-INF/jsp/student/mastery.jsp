@@ -7,7 +7,7 @@
     <header class="page-header">
         <div>
             <h1>掌握度</h1>
-            <p>掌握度 = 最近一次答对的题占比 ×（1 − 还在复习中的题占比）。每道题只看最近一次作答（练习或今日复习）；把错题都复习到“已掌握”，掌握度可以到 100%。</p>
+            <p>掌握度 = 最近一次答对的题占比 ×（1 − 还在复习中的题占比）。每道题只看最近一次作答（练习、今日复习或专项练习）；把错题都复习到“已掌握”，掌握度可以到 100%。</p>
         </div>
     </header>
 
@@ -35,25 +35,35 @@
             </section>
 
             <c:choose>
-                <c:when test="${total.questions == 0}">
+                <c:when test="${empty rows}">
                     <div class="empty">
                         <ui:icon name="gauge"/>
-                        <strong>这门课还没有可统计的作答</strong>
-                        <p>交卷判分后，按知识点统计的正确率和掌握度会出现在这里。</p>
+                        <strong>这门课还没有知识点</strong>
+                        <p>任课教师建好知识点、学生作答之后，按知识点统计的正确率和掌握度会出现在这里。</p>
                     </div>
                 </c:when>
                 <c:otherwise>
-                    <section class="panel mastery-summary" aria-label="整门课">
-                        <div class="mastery-figure">
-                            <span class="result-score-label">整门课掌握度</span>
-                            <strong class="num">${total.percent}%</strong>
-                        </div>
-                        <p class="result-counts num">
-                            <span>作答过 <b>${total.questions}</b> 道题</span>
-                            <span>最近一次答对 <b>${total.accuracyPercent}%</b></span>
-                            <span>复习中错题 <b>${total.reviewing}</b> 道</span>
-                        </p>
-                    </section>
+                    <c:choose>
+                        <c:when test="${total.questions == 0}">
+                            <div class="alert alert-info" role="status">
+                                <ui:icon name="info"/>
+                                <span>这门课还没有可统计的作答。交卷判分后这里会显示掌握度；也可以先挑一个知识点做专项练习。</span>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <section class="panel mastery-summary" aria-label="整门课">
+                                <div class="mastery-figure">
+                                    <span class="result-score-label">整门课掌握度</span>
+                                    <strong class="num">${total.percent}%</strong>
+                                </div>
+                                <p class="result-counts num">
+                                    <span>作答过 <b>${total.questions}</b> 道题</span>
+                                    <span>最近一次答对 <b>${total.accuracyPercent}%</b></span>
+                                    <span>复习中错题 <b>${total.reviewing}</b> 道</span>
+                                </p>
+                            </section>
+                        </c:otherwise>
+                    </c:choose>
 
                     <section class="panel">
                         <div class="table-wrap">
@@ -66,6 +76,7 @@
                                     <th class="num">复习中错题</th>
                                     <th>掌握度</th>
                                     <th class="col-center">状态</th>
+                                    <th><span class="sr-only">专项练习</span></th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -93,12 +104,22 @@
                                                 <td class="col-center"><span class="chip chip-${m.levelChip}">${m.levelLabel}</span></td>
                                             </c:otherwise>
                                         </c:choose>
+                                        <td>
+                                            <%-- 薄弱的知识点按钮更醒目；没有能练的题（都在没截止的练习里，或者只有简答题）就不显示 --%>
+                                            <c:if test="${drillable[m.kp.id] > 0}">
+                                                <div class="row-actions">
+                                                    <a class="btn ${m.weak ? 'btn-secondary' : 'btn-ghost'} btn-sm cell-nowrap"
+                                                       href="${ctx}/student/drill/new?courseId=${courseId}&amp;kpId=${m.kp.id}"
+                                                       title="这个知识点有 ${drillable[m.kp.id]} 道题能练"><ui:icon name="shuffle" cls="icon-sm"/>专项练习</a>
+                                                </div>
+                                            </c:if>
+                                        </td>
                                     </tr>
                                 </c:forEach>
                                 </tbody>
                             </table>
                         </div>
-                        <p class="hint">一级知识点这一行汇总了它下面所有子知识点。</p>
+                        <p class="hint">一级知识点这一行汇总了它下面所有子知识点，专项练习也会从子知识点里出题。专项练习每轮 ${drillSize} 道，没做过的题和以前错过的题优先。</p>
                     </section>
                 </c:otherwise>
             </c:choose>

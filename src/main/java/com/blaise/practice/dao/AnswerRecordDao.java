@@ -107,8 +107,9 @@ public class AnswerRecordDao {
 
     /**
      * 掌握度用：一名学生在一门课里所有判过分的作答，供 {@link KpMastery#tally} 按题取最近一次。
-     * 两部分合在一起：已交卷答卷里的每道题（没作答的判过 0 分，也算；还没判分的简答题 is_correct 为 NULL，不算），
-     * 时间取交卷时间；今日复习的每次记录，时间取复习时间。知识点取题库里的当前归属。
+     * 三部分合在一起：已交卷答卷里的每道题（没作答的判过 0 分，也算；还没判分的简答题 is_correct 为 NULL，不算），
+     * 时间取交卷时间；今日复习的每次记录，时间取复习时间；专项练习（M6）的每次记录，时间取作答时间。
+     * 复习和专项练习都标成 review（时间相同时算它们更晚）。知识点取题库里的当前归属。
      */
     public List<KpMastery.Attempt> findAttempts(long studentId, long courseId) throws SQLException {
         String sql = """
@@ -123,6 +124,10 @@ public class AnswerRecordDao {
                     FROM review_log r
                     JOIN wrong_item w ON w.id = r.wrong_item_id
                     WHERE w.student_id = ? AND w.course_id = ?
+                    UNION ALL
+                    SELECT d.question_id, d.is_correct, d.created_at AS at, 1 AS review
+                    FROM drill_record d
+                    WHERE d.student_id = ? AND d.course_id = ?
                 ) e
                 JOIN question q ON q.id = e.question_id
                 """;
@@ -133,6 +138,8 @@ public class AnswerRecordDao {
             ps.setLong(2, courseId);
             ps.setLong(3, studentId);
             ps.setLong(4, courseId);
+            ps.setLong(5, studentId);
+            ps.setLong(6, courseId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     attempts.add(new KpMastery.Attempt(rs.getLong("question_id"), rs.getLong("kp_id"),

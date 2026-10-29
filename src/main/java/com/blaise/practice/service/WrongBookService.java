@@ -221,7 +221,7 @@ public class WrongBookService {
     }
 
     /** 复习时作答用的题：和作答页同一套输入控件和答案整理规则（空数由标准答案决定，所以要在清掉答案之前算）。 */
-    private static PaperQuestion paperOf(Question q) {
+    static PaperQuestion paperOf(Question q) {
         PracticeQuestion pq = new PracticeQuestion();
         pq.setSeq(1);
         pq.setQuestionId(q.getId());

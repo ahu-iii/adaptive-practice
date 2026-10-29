@@ -189,6 +189,24 @@ CREATE TABLE review_log (
     CONSTRAINT fk_review_item FOREIGN KEY (wrong_item_id) REFERENCES wrong_item (id)
 ) ENGINE = InnoDB COMMENT '复习记录';
 
+-- 专项练习记录（M6）：学生在掌握度页对一个知识点发起的自测，每答一题写一条；计入掌握度，答错的题进错题本
+CREATE TABLE drill_record (
+    id          BIGINT     NOT NULL AUTO_INCREMENT,
+    student_id  BIGINT     NOT NULL,
+    course_id   BIGINT     NOT NULL,
+    kp_id       BIGINT     NOT NULL COMMENT '发起专项练习的知识点（可能是一级知识点，题目挂在它的子知识点上）',
+    question_id BIGINT     NOT NULL,
+    answer      TEXT       NULL COMMENT '“不会，看答案”时为空',
+    is_correct  TINYINT(1) NOT NULL,
+    created_at  DATETIME   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_drill_student (student_id, course_id, created_at),
+    CONSTRAINT fk_drill_student FOREIGN KEY (student_id) REFERENCES `user` (id),
+    CONSTRAINT fk_drill_course FOREIGN KEY (course_id) REFERENCES course (id),
+    CONSTRAINT fk_drill_kp FOREIGN KEY (kp_id) REFERENCES knowledge_point (id),
+    CONSTRAINT fk_drill_question FOREIGN KEY (question_id) REFERENCES question (id)
+) ENGINE = InnoDB COMMENT '专项练习记录';
+
 -- AI 调用日志（额度计数 + 成本统计）
 CREATE TABLE ai_call_log (
     id             BIGINT       NOT NULL AUTO_INCREMENT,

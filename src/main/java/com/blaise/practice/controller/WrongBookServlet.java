@@ -2,8 +2,10 @@ package com.blaise.practice.controller;
 
 import com.blaise.practice.model.Course;
 import com.blaise.practice.model.ErrorType;
+import com.blaise.practice.model.KpMastery;
 import com.blaise.practice.model.WrongItemStatus;
 import com.blaise.practice.service.BizException;
+import com.blaise.practice.service.DrillService;
 import com.blaise.practice.service.WrongAnalysisService;
 import com.blaise.practice.service.WrongBookService;
 import com.blaise.practice.util.WebUtil;
@@ -20,7 +22,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * 学生：错题本、“我已掌握”、AI 错因分析（M5）、今日复习（作答 + 结果）、知识点掌握度（M4）。
+ * 学生：错题本、“我已掌握”、AI 错因分析（M5）、今日复习（作答 + 结果）、知识点掌握度（M4，每行带专项练习入口，M6）。
  */
 @WebServlet(urlPatterns = {"/student/wrongbook", "/student/wrongbook/master", "/student/wrongbook/analyze",
         "/student/review", "/student/mastery"})
@@ -34,6 +36,7 @@ public class WrongBookServlet extends HttpServlet {
 
     private final WrongBookService service = new WrongBookService();
     private final WrongAnalysisService analysisService = new WrongAnalysisService();
+    private final DrillService drillService = new DrillService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -169,6 +172,9 @@ public class WrongBookServlet extends HttpServlet {
             WrongBookService.MasteryView view = service.mastery(studentId, courseId);
             req.setAttribute("rows", view.getRows());
             req.setAttribute("total", view.getTotal());
+            req.setAttribute("drillSize", DrillService.SIZE);
+            req.setAttribute("drillable", drillService.availableByKp(courseId,
+                    view.getRows().stream().map(KpMastery::getKp).toList()));
         }
         WebUtil.forward(req, resp, "student/mastery");
     }

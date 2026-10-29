@@ -10,6 +10,10 @@ DB_PASSWORD=
 REVIEW_INTERVALS_DAYS=1,2,4,7,15
 # 复习时连续答对几次算掌握
 REVIEW_MASTER_STREAK=3
+# 专项练习每轮几道题（M6）
+DRILL_SIZE=5
+# 管理员新建账号、重置密码时用的初始密码（M6）
+DEFAULT_PASSWORD=123456
 
 # AI（M5）：可关闭的增强层。AI_ENABLED=false 时 AI 入口全部隐藏，其余流程照常
 AI_ENABLED=false

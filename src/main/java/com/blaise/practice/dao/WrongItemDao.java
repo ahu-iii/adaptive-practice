@@ -18,8 +18,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 错题本（wrong_item），唯一键 (student_id, question_id)：同一道题反复做错只有一条，累加错误次数。
@@ -246,6 +248,23 @@ public class WrongItemDao {
             }
         }
         return counts;
+    }
+
+    /** 专项练习用：这名学生在这门课错过的题（错题本里的题，复习中和已掌握都算）。 */
+    public Set<Long> findQuestionIds(long studentId, long courseId) throws SQLException {
+        String sql = "SELECT question_id FROM wrong_item WHERE student_id = ? AND course_id = ?";
+        Set<Long> ids = new HashSet<>();
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, studentId);
+            ps.setLong(2, courseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ids.add(rs.getLong(1));
+                }
+            }
+        }
+        return ids;
     }
 
     // ---------- 错因分析（M5） ----------

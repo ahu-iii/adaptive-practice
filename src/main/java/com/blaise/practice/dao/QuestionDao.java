@@ -15,9 +15,12 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -114,6 +117,95 @@ public class QuestionDao {
                 return rs.next() ? map(rs) : null;
             }
         }
+    }
+
+    // ---------- 专项练习（M6，学生端；调用方先确认学生选了这门课） ----------
+
+    /**
+     * 题目在某个已发布、还没截止的练习里：和错题本的 locked 同一条规则（{@code WrongItemDao}），
+     * 这样的题不能拿来练，否则学生能提前看到答案。第一个 ? 是“现在”。
+     */
+    private static final String IN_OPEN_PRACTICE = """
+            EXISTS (SELECT 1 FROM practice_question pq JOIN practice pr ON pr.id = pq.practice_id
+                    WHERE pq.question_id = q.id AND pr.status = 'PUBLISHED' AND pr.end_at > ?)
+            """;
+
+    /** 能拿来做专项练习的题：已启用、客观题（简答题没法自动判）、不在没截止的练习里。 */
+    private static final String DRILLABLE = " AND q.status = 'ENABLED' AND q.type <> 'SHORT' AND NOT " + IN_OPEN_PRACTICE;
+
+    /** 学生端按 id 取题（不校验教师归属）；专项练习只会拿自己会话里抽到的题来查。 */
+    public Question findById(long id) throws SQLException {
+        String sql = "SELECT " + COLUMNS + FROM + " WHERE q.id = ?";
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        }
+    }
+
+    /** 这道题现在还能不能练（答题前、看结果前再查一次：老师可能刚好发布了含这道题的练习）。 */
+    public boolean isDrillable(long id, LocalDateTime now) throws SQLException {
+        String sql = "SELECT 1 FROM question q WHERE q.id = ?" + DRILLABLE;
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            ps.setObject(2, now);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /** 题目在没截止的练习里：专项练习的结果页据此决定能不能显示答案。 */
+    public boolean isInOpenPractice(long id, LocalDateTime now) throws SQLException {
+        String sql = "SELECT 1 FROM question q WHERE q.id = ? AND " + IN_OPEN_PRACTICE;
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, id);
+            ps.setObject(2, now);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /** 一个知识点（一级知识点连同子知识点）下能练的题：questionId → 难度。 */
+    public Map<Long, Integer> findDrillable(long courseId, long kpId, LocalDateTime now) throws SQLException {
+        String sql = "SELECT q.id, q.difficulty FROM question q JOIN knowledge_point kp ON kp.id = q.kp_id"
+                + " WHERE q.course_id = ? AND (q.kp_id = ? OR kp.parent_id = ?)" + DRILLABLE + " ORDER BY q.id";
+        Map<Long, Integer> result = new LinkedHashMap<>();
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, courseId);
+            ps.setLong(2, kpId);
+            ps.setLong(3, kpId);
+            ps.setObject(4, now);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    result.put(rs.getLong(1), rs.getInt(2));
+                }
+            }
+        }
+        return result;
+    }
+
+    /** 掌握度页用：每个知识点直接挂着几道能练的题（一级知识点的合计由调用方加上子知识点）。 */
+    public Map<Long, Integer> countDrillableByKp(long courseId, LocalDateTime now) throws SQLException {
+        String sql = "SELECT q.kp_id, COUNT(*) FROM question q WHERE q.course_id = ?" + DRILLABLE + " GROUP BY q.kp_id";
+        Map<Long, Integer> counts = new HashMap<>();
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, courseId);
+            ps.setObject(2, now);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    counts.put(rs.getLong(1), rs.getInt(2));
+                }
+            }
+        }
+        return counts;
     }
 
     public long insert(Question q) throws SQLException {
