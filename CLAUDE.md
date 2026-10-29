@@ -38,7 +38,7 @@ M5 的几条约定（代码里不一定一眼看得出）：
 - AI 出题任务进度只在内存里（`AiQuestionService.Job`），页面靠 `<ui:app refresh="2">` 自动刷新。
 - 系统自动触发的调用 `ai_call_log.user_id` 为空，不计入个人额度；学生点“分析错因”、教师出题计入。
 
-下一步是 **M6 收尾**（统计导出、扩展功能、演示数据、报告）。里程碑清单在 `README.md`，完成一个就在那里勾掉。
+M6 已完成：教师统计与导出（`StatsService` / `StatsDao`，全班掌握度 `ClassMastery`）、管理员用户管理（停用即时失效靠 `UserService.isRevoked` + `AuthFilter`）、专项练习（`DrillService`，抽题规则在 `DrillPicker`，记录表 `drill_record`，计入掌握度）、演示数据（时间相对于导入当天）、报告 `docs/report/课程设计报告.md`。报告 9.3 节的 AI 出题采纳率和判分一致性还要等真实数据再填。里程碑清单在 `README.md`。
 
 ## 常用命令
 
