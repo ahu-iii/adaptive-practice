@@ -100,14 +100,27 @@ public class KpMastery {
 
     /** 掌握较好 / 一般 / 薄弱；没作答过为空串。 */
     public String getLevelLabel() {
-        Integer p = getPercent();
-        return p == null ? "" : p >= GOOD ? "掌握较好" : p >= WEAK ? "一般" : "薄弱";
+        return levelLabel(getPercent());
     }
 
     /** 状态标签颜色：薄弱用琥珀色（待处理），不用红色——红色只表示批改出的错。 */
     public String getLevelChip() {
+        return levelChip(getPercent());
+    }
+
+    /** 掌握较好 / 一般 / 薄弱；null 为空串。教师统计页的全班平均也按这个分档。 */
+    public static String levelLabel(Integer percent) {
+        return percent == null ? "" : percent >= GOOD ? "掌握较好" : percent >= WEAK ? "一般" : "薄弱";
+    }
+
+    public static String levelChip(Integer percent) {
+        return percent == null ? "off" : percent >= GOOD ? "ok" : percent >= WEAK ? "info" : "warn";
+    }
+
+    /** 薄弱：作答过且掌握度低于 {@link #WEAK}。 */
+    public boolean isWeak() {
         Integer p = getPercent();
-        return p == null ? "off" : p >= GOOD ? "ok" : p >= WEAK ? "info" : "warn";
+        return p != null && p < WEAK;
     }
 
     public KnowledgePoint getKp() {

@@ -520,6 +520,8 @@ a.stem-cell:hover { color: var(--navy-600); text-decoration: underline; }
 .disclosure[open] > summary .icon { transform: rotate(90deg); }
 .disclosure > summary:hover { color: var(--navy-600); }
 .disclosure > .table-wrap { margin-top: var(--sp-3); animation: enter var(--dur) var(--ease-out); }
+/* 表格下面接一串折叠区（统计页的每题明细） */
+.disclosure-list { display: grid; gap: var(--sp-2); margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px solid var(--line); }
 
 /* ---------- 确认对话框（app.js 的 confirmDialog，代替原生 confirm） ---------- */
 .dialog {

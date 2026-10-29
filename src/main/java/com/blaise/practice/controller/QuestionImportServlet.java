@@ -17,8 +17,6 @@ import jakarta.servlet.http.Part;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.Locale;
 
@@ -42,7 +40,7 @@ public class QuestionImportServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         if ("/teacher/questions/template".equals(req.getServletPath())) {
             resp.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            attachment(resp, "题目导入模板.xlsx", "template.xlsx");
+            WebUtil.attachment(resp, "题目导入模板.xlsx", "template.xlsx");
             importService.writeTemplate(resp.getOutputStream());
             return;
         }
@@ -54,7 +52,7 @@ public class QuestionImportServlet extends HttpServlet {
             }
             resp.setContentType(report.getContentType());
             resp.setContentLength(report.getContent().length);
-            attachment(resp, report.getFileName(), "error-report" + (report.getFileName().endsWith(".xls") ? ".xls" : ".xlsx"));
+            WebUtil.attachment(resp, report.getFileName(), "error-report" + (report.getFileName().endsWith(".xls") ? ".xls" : ".xlsx"));
             resp.getOutputStream().write(report.getContent());
             return;
         }
@@ -102,13 +100,6 @@ public class QuestionImportServlet extends HttpServlet {
         } catch (SQLException e) {
             throw new ServletException(e);
         }
-    }
-
-    /** 下载文件名：中文名用 RFC 5987 的 filename*，老浏览器退回 ASCII 名。 */
-    private static void attachment(HttpServletResponse resp, String fileName, String asciiFallback) {
-        String encoded = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");
-        resp.setHeader("Content-Disposition",
-                "attachment; filename=\"" + asciiFallback + "\"; filename*=UTF-8''" + encoded);
     }
 
     private static Part filePart(HttpServletRequest req) throws IOException, ServletException {

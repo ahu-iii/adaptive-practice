@@ -41,7 +41,7 @@
                     </c:if>
                     <ui:navItem key="practices" icon="clipboard-list" label="练习管理" href="/teacher/practices" active="${active}"/>
                     <ui:navItem key="grading" icon="file-check" label="简答题复核" href="/teacher/grading" active="${active}"/>
-                    <ui:navItem key="stats" icon="chart-column" label="统计与导出" active="${active}"/>
+                    <ui:navItem key="stats" icon="chart-column" label="统计与导出" href="/teacher/stats" active="${active}"/>
                 </c:when>
                 <c:otherwise>
                     <ui:navItem key="home" icon="house" label="首页" href="/student/home" active="${active}"/>

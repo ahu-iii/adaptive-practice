@@ -8,6 +8,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 /** Servlet / Filter 共用的小工具。 */
 public final class WebUtil {
@@ -105,6 +107,13 @@ public final class WebUtil {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    /** 下载文件名：中文名用 RFC 5987 的 filename*，老浏览器退回 ASCII 名。 */
+    public static void attachment(HttpServletResponse resp, String fileName, String asciiFallback) {
+        String encoded = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");
+        resp.setHeader("Content-Disposition",
+                "attachment; filename=\"" + asciiFallback + "\"; filename*=UTF-8''" + encoded);
     }
 
     /** 写操作只接受 POST，防止通过链接或图片地址触发删除。 */

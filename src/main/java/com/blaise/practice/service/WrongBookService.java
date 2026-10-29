@@ -174,9 +174,16 @@ public class WrongBookService {
      */
     public MasteryView mastery(long studentId, long courseId) throws SQLException {
         requireCourse(studentId, courseId);
+        return masteryOf(studentId, courseId, kpDao.findByCourse(courseId));
+    }
+
+    /**
+     * 不校验选课：调用方已经确认过学生属于这门课（教师统计页按选课名单逐个算）。
+     * kps 是这门课的知识点（{@code KnowledgePointDao#findByCourse} 的顺序），一门课只查一次。
+     */
+    MasteryView masteryOf(long studentId, long courseId, List<KnowledgePoint> kps) throws SQLException {
         Map<Long, int[]> latest = KpMastery.tally(answerDao.findAttempts(studentId, courseId));
         Map<Long, Integer> reviewing = wrongItemDao.countReviewingByKp(studentId, courseId);
-        List<KnowledgePoint> kps = kpDao.findByCourse(courseId);
         List<KpMastery> rows = new ArrayList<>();
         int[] total = new int[3];
         for (KnowledgePoint kp : kps) {
