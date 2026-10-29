@@ -1,6 +1,7 @@
 package com.blaise.practice.model;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 public class User {
 
@@ -11,6 +12,20 @@ public class User {
     private Role role;
     private UserStatus status;
     private LocalDateTime createdAt;
+    /** 用户管理列表用：教师是任教的课程数，学生是选课数，管理员为 0。 */
+    private int courseCount;
+
+    public boolean isActive() {
+        return status == UserStatus.ACTIVE;
+    }
+
+    public String getRoleLabel() {
+        return role == null ? "" : role.getLabel();
+    }
+
+    public String getCreatedAtText() {
+        return createdAt == null ? "" : createdAt.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+    }
 
     public Long getId() {
         return id;
@@ -66,5 +81,13 @@ public class User {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public int getCourseCount() {
+        return courseCount;
+    }
+
+    public void setCourseCount(int courseCount) {
+        this.courseCount = courseCount;
     }
 }

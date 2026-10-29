@@ -28,7 +28,7 @@
             <c:choose>
                 <c:when test="${user.role == 'ADMIN'}">
                     <ui:navItem key="home" icon="house" label="首页" href="/admin/home" active="${active}"/>
-                    <ui:navItem key="users" icon="users" label="用户管理" active="${active}"/>
+                    <ui:navItem key="users" icon="users" label="用户管理" href="/admin/users" active="${active}"/>
                     <ui:navItem key="courses" icon="book-open" label="课程管理" href="/admin/courses" active="${active}"/>
                     <ui:navItem key="ai" icon="activity" label="AI 调用统计" href="/admin/ai" active="${active}"/>
                 </c:when>

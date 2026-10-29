@@ -2,14 +2,20 @@ package com.blaise.practice.model;
 
 /** 三种角色，以及每种角色独占的 URL 前缀。 */
 public enum Role {
-    ADMIN("/admin/"),
-    TEACHER("/teacher/"),
-    STUDENT("/student/");
+    ADMIN("/admin/", "管理员"),
+    TEACHER("/teacher/", "教师"),
+    STUDENT("/student/", "学生");
 
     private final String pathPrefix;
+    private final String label;
 
-    Role(String pathPrefix) {
+    Role(String pathPrefix, String label) {
         this.pathPrefix = pathPrefix;
+        this.label = label;
+    }
+
+    public String getLabel() {
+        return label;
     }
 
     public String pathPrefix() {

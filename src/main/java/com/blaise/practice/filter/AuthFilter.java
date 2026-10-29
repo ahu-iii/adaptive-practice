@@ -1,5 +1,7 @@
 package com.blaise.practice.filter;
 
+import com.blaise.practice.model.LoginUser;
+import com.blaise.practice.service.UserService;
 import com.blaise.practice.util.JsonUtil;
 import com.blaise.practice.util.WebUtil;
 import jakarta.servlet.FilterChain;
@@ -16,7 +18,13 @@ public class AuthFilter extends HttpFilter {
     @Override
     protected void doFilter(HttpServletRequest req, HttpServletResponse resp, FilterChain chain)
             throws IOException, ServletException {
-        if (isPublic(WebUtil.pathOf(req)) || WebUtil.currentUser(req) != null) {
+        LoginUser user = WebUtil.currentUser(req);
+        // 管理员刚停用的账号：当前会话立即失效，不用等它自己退出
+        if (user != null && UserService.isRevoked(user.getId())) {
+            req.getSession().invalidate();
+            user = null;
+        }
+        if (isPublic(WebUtil.pathOf(req)) || user != null) {
             chain.doFilter(req, resp);
             return;
         }
