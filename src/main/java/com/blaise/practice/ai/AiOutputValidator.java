@@ -16,6 +16,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.ToLongFunction;
 
 /**
  * AI 输出的解析与校验（纯函数，有单元测试，spec §5）。AI 说什么都不直接信：
@@ -104,6 +105,15 @@ public final class AiOutputValidator {
      */
     public static GeneratedQuestions parseQuestions(String content, QuestionType type, int difficulty,
                                                     long courseId, long kpId) throws AiException {
+        return parseQuestions(content, type, difficulty, courseId, name -> kpId);
+    }
+
+    /**
+     * @param kpOf 每道题 "kp" 字段（模型写的知识点名称，可能为空）→ 题目挂的知识点 id，
+     *             见 {@link com.blaise.practice.service.KpClassifier#resolve}
+     */
+    public static GeneratedQuestions parseQuestions(String content, QuestionType type, int difficulty,
+                                                    long courseId, ToLongFunction<String> kpOf) throws AiException {
         JsonObject root = AiJson.extractObject(content);
         JsonElement arr = root.get("questions");
         if (arr == null || !arr.isJsonArray()) {
@@ -120,7 +130,7 @@ public final class AiOutputValidator {
             }
             Question q = new Question();
             q.setCourseId(courseId);
-            q.setKpId(kpId);
+            q.setKpId(kpOf.applyAsLong(text(e.getAsJsonObject().get("kp"))));
             q.setDifficulty(difficulty);
             q.setStatus(QuestionStatus.PENDING_REVIEW);
             q.setSource(QuestionSource.AI);

@@ -89,11 +89,11 @@
                                     <c:otherwise><span>最近做错 <b>${w.lastWrongText}</b></span></c:otherwise>
                                 </c:choose>
                             </div>
-                            <p class="stem"><c:out value="${q.stem}"/></p>
+                            <div class="stem rich"><c:out value="${q.stem}"/></div>
                             <c:if test="${not empty q.options && q.type.choice}">
                                 <ul class="options">
                                     <c:forEach var="o" items="${q.options}">
-                                        <li class="option"><span class="option-letter">${o.key}.</span><span class="option-text"><c:out value="${o.text}"/></span></li>
+                                        <li class="option"><span class="option-letter">${o.key}.</span><span class="option-text rich"><c:out value="${o.text}"/></span></li>
                                     </c:forEach>
                                 </ul>
                             </c:if>
@@ -104,16 +104,16 @@
                                 <c:otherwise>
                                     <div class="answer-key">
                                         <span class="answer-key-label">正确答案</span>
-                                        <span class="answer-key-text"><c:out value="${q.answerText}"/></span>
+                                        <span class="answer-key-text rich"><c:out value="${q.answerText}"/></span>
                                     </div>
-                                    <c:if test="${not empty q.analysis}"><p class="hint">解析：<c:out value="${q.analysis}"/></p></c:if>
+                                    <c:if test="${not empty q.analysis}"><div class="hint">解析：<span class="rich"><c:out value="${q.analysis}"/></span></div></c:if>
                                     <%-- AI 错因分析：分析结果会讲到正确答案，和答案一样只在练习截止后显示（WrongItem.redact 已在服务端清掉）；AI 关掉时整块不显示 --%>
                                     <c:choose>
                                         <c:when test="${applicationScope.aiEnabled && w.aiDone}">
                                             <div class="ai-note ai-analysis">
                                                 <div class="ai-note-head"><ui:icon name="bot"/><span>AI 错因分析</span></div>
                                                 <span class="remark">${w.aiErrorType.label}</span>
-                                                <p><c:out value="${w.aiExplanation}"/></p>
+                                                <div class="rich"><c:out value="${w.aiExplanation}"/></div>
                                                 <c:if test="${not empty w.aiTip}"><p><span class="muted">复习建议：</span><c:out value="${w.aiTip}"/></p></c:if>
                                             </div>
                                         </c:when>

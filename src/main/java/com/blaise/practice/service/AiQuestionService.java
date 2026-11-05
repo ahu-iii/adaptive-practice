@@ -20,8 +20,10 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
@@ -30,6 +32,9 @@ import java.util.logging.Logger;
  * AI 出题与审核（M5，spec §3.1、§5）：教师选知识点、题型、难度、数量（最多 10 道）→ 线程池里调模型 →
  * 输出逐题校验（{@link AiOutputValidator#parseQuestions}），合格的存为“待审核”，不合格的重试一次、仍不合格就丢弃并告诉教师丢了几道 →
  * 教师逐题通过（可先修改）或驳回。只有通过的题才能被组卷。
+ * <p>
+ * 选的是有子知识点的一级知识点时，提示词里列出子知识点，模型给每道题标上所属的子知识点，
+ * 由 {@link KpClassifier} 对回 id（对不上的留在一级知识点上）；完成提示里告诉教师每个子知识点各归了几道。
  * <p>
  * 出题要十几秒，不能占着请求线程等：提交后返回一个任务号，页面每两秒刷新看进度。
  * 任务进度只存在内存里（应用重启就没了，教师重新点一次即可）；生成的题一入库就是持久的。
@@ -69,13 +74,18 @@ public class AiQuestionService {
         }
         KnowledgePoint kp = kpService.requireOwned(kpId, teacher.getId());
         Course course = courseService.requireOwned(kp.getCourseId(), teacher.getId());
-        String kpName = kp.isTopLevel() ? kp.getName() : kpPath(kp, kpService.listByCourse(kp.getCourseId()));
+        List<KnowledgePoint> all = kpService.listByCourse(kp.getCourseId());
+        String kpName = kp.isTopLevel() ? kp.getName() : kpPath(kp, all);
+        KpClassifier classifier = new KpClassifier(kp,
+                all.stream().filter(k -> kp.getId().equals(k.getParentId())).toList());
+        Map<Long, String> kpNames = all.stream().collect(Collectors.toMap(KnowledgePoint::getId, KnowledgePoint::getName));
         aiService.requireQuota(teacher);
 
         purgeExpired();
         Job job = new Job(newId(), teacher.getId(), course.getName() + " · " + kpName, type, count);
         JOBS.put(job.id, job);
-        Request r = new Request(course.getId(), course.getName(), kp.getId(), kpName, type, difficulty, count, teacher.getId());
+        Request r = new Request(course.getId(), course.getName(), kp.getId(), kpName, classifier, kpNames,
+                type, difficulty, count, teacher.getId());
         if (!AiTaskQueue.submit("gen:" + job.id, () -> run(job, r))) {
             JOBS.remove(job.id);
             throw new BizException(503, "AI 任务太多，请稍后再试");
@@ -123,7 +133,8 @@ public class AiQuestionService {
             int ask = r.count() - valid.size();
             try {
                 GeneratedQuestions g = aiService.call(AiFeature.GEN_QUESTION, r.teacherId(), vars(r, ask),
-                        content -> AiOutputValidator.parseQuestions(content, r.type(), r.difficulty(), r.courseId(), r.kpId()));
+                        content -> AiOutputValidator.parseQuestions(content, r.type(), r.difficulty(), r.courseId(),
+                                r.classifier()::resolve));
                 valid.addAll(g.valid().subList(0, Math.min(ask, g.valid().size())));
                 if (g.invalid() > 0) {
                     LOG.info("AI 出题第 " + attempt + " 次有 " + g.invalid() + " 道不合格：" + String.join(" | ", g.reasons()));
@@ -138,6 +149,7 @@ public class AiQuestionService {
         }
         try {
             int[] saved = save(valid, r);
+            job.spread = r.classifier().hasChoices() ? spread(valid, r) : null; // 在 finish 之前写，页面看到 done 时分布已就绪
             job.finish(saved[0], r.count() - valid.size(), saved[1], valid.isEmpty() ? lastError : null);
         } catch (RuntimeException e) {
             LOG.severe("保存 AI 生成的题目失败：" + e);
@@ -164,6 +176,31 @@ public class AiQuestionService {
         });
     }
 
+    /** 这次存下来的题各归到了哪个知识点：“集合框架 3 道、泛型 2 道、未细分 1 道”。 */
+    private static String spread(List<Question> saved, Request r) {
+        Map<String, Integer> byKp = new LinkedHashMap<>();
+        for (String name : r.classifier().choiceNames()) {
+            byKp.put(name, 0);
+        }
+        int unsorted = 0;
+        for (Question q : saved) {
+            if (q.getId() == null) {
+                continue; // 重复题没存
+            }
+            if (q.getKpId() == r.kpId()) {
+                unsorted++;
+            } else {
+                byKp.merge(r.kpNames().get(q.getKpId()), 1, Integer::sum);
+            }
+        }
+        String text = byKp.entrySet().stream().filter(e -> e.getValue() > 0)
+                .map(e -> "“" + e.getKey() + "” " + e.getValue() + " 道").collect(Collectors.joining("、"));
+        if (unsorted > 0) {
+            text = (text.isEmpty() ? "" : text + "，") + unsorted + " 道没对上子知识点、留在“" + r.kpName() + "”下";
+        }
+        return text.isEmpty() ? null : text;
+    }
+
     private static Map<String, String> vars(Request r, int count) {
         return Map.of(
                 "course", r.courseName(),
@@ -177,7 +214,9 @@ public class AiQuestionService {
                 },
                 "difficulty_code", String.valueOf(r.difficulty()),
                 "count", String.valueOf(count),
-                "format", formatOf(r.type()));
+                "format", formatOf(r.type()),
+                "kp_rule", r.classifier().promptRule(),
+                "kp_choices", String.join("\n", r.classifier().choiceNames()));
     }
 
     /** 每种题型的选项和答案字段怎么写，拼进提示词。 */
@@ -215,7 +254,8 @@ public class AiQuestionService {
         JOBS.values().removeIf(j -> j.createdAt.isBefore(limit));
     }
 
-    private record Request(long courseId, String courseName, long kpId, String kpName, QuestionType type,
+    private record Request(long courseId, String courseName, long kpId, String kpName, KpClassifier classifier,
+                           Map<Long, String> kpNames, QuestionType type,
                            int difficulty, int count, long teacherId) {
     }
 
@@ -232,6 +272,8 @@ public class AiQuestionService {
         private volatile int discarded;
         private volatile int duplicates;
         private volatile String error;
+        /** 选一级知识点时，存下的题在各子知识点上的分布（给教师看的一句话）；不需要归类时为 null。 */
+        private volatile String spread;
 
         Job(String id, long teacherId, String target, QuestionType type, int count) {
             this.id = id;
@@ -293,6 +335,10 @@ public class AiQuestionService {
 
         public String getError() {
             return error;
+        }
+
+        public String getSpread() {
+            return spread;
         }
     }
 

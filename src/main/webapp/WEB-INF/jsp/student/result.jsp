@@ -62,7 +62,7 @@
                         <span>${it.type.label}</span>
                         <span><b>${it.scoreText}</b> 分</span>
                     </div>
-                    <p class="stem"><c:out value="${it.stem}"/></p>
+                    <div class="stem rich"><c:out value="${it.stem}"/></div>
 
                     <c:choose>
                         <c:when test="${it.type == 'SINGLE' || it.type == 'MULTIPLE' || it.type == 'JUDGE'}">
@@ -94,9 +94,9 @@
                                 </div>
                                 <div class="answer-key">
                                     <span class="answer-key-label">${it.type == 'SHORT' ? '参考答案' : '正确答案'}</span>
-                                    <span class="answer-key-text"><c:out value="${it.answerKeyText}"/></span>
+                                    <span class="answer-key-text rich"><c:out value="${it.answerKeyText}"/></span>
                                 </div>
-                                <c:if test="${not empty it.analysis}"><p>解析：<c:out value="${it.analysis}"/></p></c:if>
+                                <c:if test="${not empty it.analysis}"><div>解析：<span class="rich"><c:out value="${it.analysis}"/></span></div></c:if>
                             </div>
                         </c:when>
                         <c:when test="${it.pending}">

@@ -19,10 +19,25 @@ class MockAiClientTest {
         for (QuestionType type : QuestionType.values()) {
             Prompt p = PromptLoader.load(AiFeature.GEN_QUESTION.getPrompt(), Map.of("course", "Java", "kp", "集合",
                     "type", type.getLabel(), "type_code", type.name(), "difficulty", "中", "difficulty_code", "2",
-                    "count", "2", "format", "-"));
+                    "count", "2", "format", "-", "kp_rule", "-", "kp_choices", ""));
             var g = AiOutputValidator.parseQuestions(client.chat(p).content(), type, 2, 1L, 1L);
             assertEquals(2, g.valid().size(), type + " " + g.reasons());
         }
+    }
+
+    @Test
+    void questionsSpreadOverSubKnowledgePoints() throws AiException {
+        Prompt p = PromptLoader.load(AiFeature.GEN_QUESTION.getPrompt(), Map.of("course", "Java", "kp", "集合",
+                "type", "单选题", "type_code", "SINGLE", "difficulty", "中", "difficulty_code", "2",
+                "count", "3", "format", "-", "kp_rule", "-", "kp_choices", "HashMap\n迭代器"));
+        var g = AiOutputValidator.parseQuestions(client.chat(p).content(), QuestionType.SINGLE, 2, 1L,
+                name -> switch (name) {
+                    case "HashMap" -> 11L;
+                    case "迭代器" -> 12L;
+                    default -> 1L;
+                });
+        assertEquals(java.util.List.of(11L, 12L, 11L), g.valid().stream().map(q -> q.getKpId()).toList());
+        assertTrue(g.valid().get(0).getStem().contains("```java"), "模拟题带代码块，演示渲染");
     }
 
     @Test

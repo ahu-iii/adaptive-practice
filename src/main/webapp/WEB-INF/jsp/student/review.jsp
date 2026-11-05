@@ -24,7 +24,7 @@
                 <span><c:out value="${w.courseName}"/> · <c:out value="${q.kpName}"/></span>
                 <span>${q.type.label}</span>
             </div>
-            <p class="stem"><c:out value="${q.stem}"/></p>
+            <div class="stem rich"><c:out value="${q.stem}"/></div>
             <c:choose>
                 <c:when test="${q.type.choice || q.type == 'JUDGE'}">
                     <ui:markedOptions type="${q.type}" options="${q.options}" chosen="${result.chosenKeys}" keys="${result.keyKeys}" revealed="${not w.locked}"/>
@@ -50,9 +50,9 @@
                 <c:if test="${not w.locked}">
                     <div class="answer-key">
                         <span class="answer-key-label">${q.type == 'SHORT' ? '参考答案' : '正确答案'}</span>
-                        <span class="answer-key-text"><c:out value="${q.answerText}"/></span>
+                        <span class="answer-key-text rich"><c:out value="${q.answerText}"/></span>
                     </div>
-                    <c:if test="${not empty q.analysis}"><p>解析：<c:out value="${q.analysis}"/></p></c:if>
+                    <c:if test="${not empty q.analysis}"><div>解析：<span class="rich"><c:out value="${q.analysis}"/></span></div></c:if>
                 </c:if>
                 <p class="muted">${result.progressText}</p>
             </div>
@@ -70,7 +70,7 @@
                     <span>错过 <b>${next.wrongCount}</b> 次</span>
                     <c:if test="${next.correctStreak > 0}"><span>已连续答对 <b>${next.correctStreak}</b> 次</span></c:if>
                 </div>
-                <p class="stem" id="review-stem"><c:out value="${q.stem}"/></p>
+                <div class="stem rich" id="review-stem"><c:out value="${q.stem}"/></div>
                 <form class="review-form" method="post" action="${ctx}/student/review">
                     <input type="hidden" name="id" value="${next.id}">
                     <ui:answerFields q="${queue.paper}" name="answer" editable="${true}" labelledby="review-stem"/>
@@ -82,7 +82,7 @@
                                 <div class="analysis">
                                     <div class="answer-key">
                                         <span class="answer-key-label">参考答案</span>
-                                        <span class="answer-key-text"><c:out value="${queue.reference}"/></span>
+                                        <span class="answer-key-text rich"><c:out value="${queue.reference}"/></span>
                                     </div>
                                     <p class="muted">要点都答到了就算答对。</p>
                                     <div class="form-actions">

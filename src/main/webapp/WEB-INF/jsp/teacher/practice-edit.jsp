@@ -116,7 +116,7 @@
                                     <tr id="pq-${r.seq}">
                                         <td class="num">${r.seq}</td>
                                         <td>
-                                            <span class="stem-cell"><c:out value="${r.content.stem}"/></span>
+                                            <span class="stem-cell rich-inline"><c:out value="${r.content.stem}"/></span>
                                             <div class="cell-sub">
                                                 <c:out value="${r.content.kpName}"/> · ${r.content.difficultyLabel}
                                                 <c:if test="${r.unavailable}"> · <span class="chip chip-${r.liveStatus.chip}">题库中${r.liveStatus.label}</span></c:if>
@@ -186,20 +186,20 @@
                                 <span><b>${r.scoreText}</b> 分</span>
                                 <span><c:out value="${q.kpName}"/> · ${q.difficultyLabel}</span>
                             </div>
-                            <p class="stem"><c:out value="${q.stem}"/></p>
+                            <div class="stem rich"><c:out value="${q.stem}"/></div>
                             <c:if test="${not empty q.options}">
                                 <ul class="options">
                                     <c:forEach var="o" items="${q.options}">
-                                        <li class="option"><span class="option-letter">${o.key}.</span><span class="option-text"><c:out value="${o.text}"/></span></li>
+                                        <li class="option"><span class="option-letter">${o.key}.</span><span class="option-text rich"><c:out value="${o.text}"/></span></li>
                                     </c:forEach>
                                 </ul>
                             </c:if>
                             <div class="answer-key">
                                 <span class="answer-key-label">${q.type == 'SHORT' ? '参考答案' : '答案'}</span>
-                                <span class="answer-key-text"><c:out value="${q.answerText}"/></span>
+                                <span class="answer-key-text rich"><c:out value="${q.answerText}"/></span>
                             </div>
                             <c:if test="${not empty q.analysis}">
-                                <p class="hint">解析：<c:out value="${q.analysis}"/></p>
+                                <div class="hint">解析：<span class="rich"><c:out value="${q.analysis}"/></span></div>
                             </c:if>
                         </li>
                     </c:forEach>

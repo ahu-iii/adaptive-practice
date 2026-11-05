@@ -51,10 +51,10 @@
                 <span><c:out value="${q.kpName}"/></span>
                 <span>${g.answers.size()} 份作答，<b>${g.unreviewedCount}</b> 份待复核</span>
             </div>
-            <p class="stem"><c:out value="${q.stem}"/></p>
+            <div class="stem rich"><c:out value="${q.stem}"/></div>
             <div class="answer-key">
                 <span class="answer-key-label">参考答案</span>
-                <span class="answer-key-text"><c:out value="${q.answerText}"/></span>
+                <span class="answer-key-text rich"><c:out value="${q.answerText}"/></span>
             </div>
 
             <c:choose>

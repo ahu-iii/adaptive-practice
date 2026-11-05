@@ -110,7 +110,7 @@
                                             <tr>
                                                 <td class="col-center">${q.seq}</td>
                                                 <td class="col-title">
-                                                    <span class="stem-cell"><c:out value="${q.question.stem}"/></span>
+                                                    <span class="stem-cell rich-inline"><c:out value="${q.question.stem}"/></span>
                                                     <div class="cell-sub">${q.question.type.label} · <c:out value="${q.question.kpName}"/> · ${q.question.difficultyLabel}</div>
                                                 </td>
                                                 <td class="num">${q.scoreText}</td>
@@ -226,7 +226,7 @@
                                     <tr>
                                         <td class="col-center">${i.count}</td>
                                         <td class="col-title">
-                                            <span class="stem-cell"><c:out value="${w.stem}"/></span>
+                                            <span class="stem-cell rich-inline"><c:out value="${w.stem}"/></span>
                                             <div class="cell-sub">${w.type.label} · <c:out value="${w.kpName}"/> · ${w.difficultyLabel}</div>
                                         </td>
                                         <td class="num">${w.students}</td>

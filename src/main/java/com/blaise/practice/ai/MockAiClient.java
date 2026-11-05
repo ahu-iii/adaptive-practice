@@ -64,16 +64,19 @@ public class MockAiClient implements AiClient {
         String type = v.get("type_code");
         int difficulty = Integer.parseInt(v.get("difficulty_code"));
         String kp = v.get("kp");
+        // 选的是有子知识点的一级知识点时，轮流归到各个子知识点，演示自动归类
+        String[] choices = v.getOrDefault("kp_choices", "").isBlank() ? new String[0] : v.get("kp_choices").split("\n");
         long stamp = System.currentTimeMillis() % 100000;
         List<Map<String, Object>> list = new ArrayList<>();
         for (int i = 1; i <= count; i++) {
             Map<String, Object> q = new LinkedHashMap<>();
             q.put("type", type);
             q.put("difficulty", difficulty);
+            q.put("kp", choices.length == 0 ? kp : choices[(i - 1) % choices.length]);
             String tag = "【模拟 " + stamp + "-" + i + "】";
             switch (type) {
                 case "SINGLE" -> {
-                    q.put("stem", tag + "关于“" + kp + "”，下列说法正确的是？");
+                    q.put("stem", tag + "关于“" + kp + "”，阅读下面的代码，下列说法正确的是？\n```java\nint n = 10;\nfor (int i = 0; i < n; i++) {\n    sum += i; // 共执行 n 次\n}\n```\n时间复杂度记作 $O(n)$。");
                     q.put("options", List.of("说法一", "说法二（正确）", "说法三", "说法四"));
                     q.put("answer", "B");
                 }

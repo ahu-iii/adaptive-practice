@@ -24,7 +24,7 @@
                 <span>${q.type.label}</span>
                 <span>难度 ${q.difficultyLabel}</span>
             </div>
-            <p class="stem"><c:out value="${q.stem}"/></p>
+            <div class="stem rich"><c:out value="${q.stem}"/></div>
             <c:choose>
                 <c:when test="${q.type.choice || q.type == 'JUDGE'}">
                     <ui:markedOptions type="${q.type}" options="${q.options}" chosen="${result.chosenKeys}" keys="${result.keyKeys}" revealed="${result.revealed}"/>
@@ -51,9 +51,9 @@
                     <c:when test="${result.revealed}">
                         <div class="answer-key">
                             <span class="answer-key-label">正确答案</span>
-                            <span class="answer-key-text"><c:out value="${q.answerText}"/></span>
+                            <span class="answer-key-text rich"><c:out value="${q.answerText}"/></span>
                         </div>
-                        <c:if test="${not empty q.analysis}"><p>解析：<c:out value="${q.analysis}"/></p></c:if>
+                        <c:if test="${not empty q.analysis}"><div>解析：<span class="rich"><c:out value="${q.analysis}"/></span></div></c:if>
                     </c:when>
                     <c:otherwise>
                         <p class="muted"><ui:icon name="lock" cls="icon-sm"/> 这道题刚被放进还没截止的练习，截止后再看答案和解析。</p>
@@ -74,7 +74,7 @@
                     <span>${q.type.label}</span>
                     <span>难度 ${q.difficultyLabel}</span>
                 </div>
-                <p class="stem" id="drill-stem"><c:out value="${q.stem}"/></p>
+                <div class="stem rich" id="drill-stem"><c:out value="${q.stem}"/></div>
                 <form class="review-form" method="post" action="${ctx}/student/drill">
                     <input type="hidden" name="questionId" value="${q.id}">
                     <ui:answerFields q="${current.paper}" name="answer" editable="${true}" labelledby="drill-stem"/>
@@ -110,7 +110,7 @@
                         <c:forEach var="item" items="${summary}">
                             <tr>
                                 <td class="col-center">${item.seq}</td>
-                                <td class="col-title"><span class="stem-cell"><c:out value="${item.stem}"/></span><div class="cell-sub">${item.type.label}</div></td>
+                                <td class="col-title"><span class="stem-cell rich-inline"><c:out value="${item.stem}"/></span><div class="cell-sub">${item.type.label}</div></td>
                                 <td class="col-center">
                                     <c:choose>
                                         <c:when test="${empty item.correct}"><span class="muted">跳过</span></c:when>

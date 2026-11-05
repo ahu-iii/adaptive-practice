@@ -45,7 +45,7 @@
                             <span>${q.type.label}</span>
                             <span><b>${q.scoreText}</b> 分</span>
                         </div>
-                        <p class="stem" id="stem-${q.seq}"><c:out value="${q.stem}"/></p>
+                        <div class="stem rich" id="stem-${q.seq}"><c:out value="${q.stem}"/></div>
 
                         <ui:answerFields q="${q}" name="q${q.questionId}" editable="${sheet.editable}" labelledby="stem-${q.seq}"/>
                         <c:if test="${q.type == 'MULTIPLE'}"><p class="hint">多选题：全部选对得满分，少选得一半，选错不得分。</p></c:if>

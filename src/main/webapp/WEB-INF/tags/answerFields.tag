@@ -14,7 +14,7 @@
                     <input type="${q.type == 'SINGLE' ? 'radio' : 'checkbox'}" name="${name}" value="${o.key}"
                         ${q.chosenKeys.contains(o.key) ? ' checked' : ''}${editable ? '' : ' disabled'}>
                     <span class="option-letter">${o.key}.</span>
-                    <span class="option-text"><c:out value="${o.text}"/></span>
+                    <span class="option-text rich"><c:out value="${o.text}"/></span>
                 </label>
             </c:forEach>
         </div>

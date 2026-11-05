@@ -18,7 +18,7 @@
                 </c:when>
                 <c:otherwise>
                     <span class="option-letter">${key}.<c:if test="${revealed && isChosen && !isRight}"><svg class="pen-circle" aria-hidden="true"><use href="${sprite}#pen-circle"/></svg></c:if></span>
-                    <span class="option-text"><c:out value="${o.text}"/></span>
+                    <span class="option-text rich"><c:out value="${o.text}"/></span>
                 </c:otherwise>
             </c:choose>
             <c:if test="${isChosen}"><span class="option-tag">你的选择</span></c:if>

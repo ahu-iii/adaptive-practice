@@ -17,6 +17,7 @@
     <link rel="icon" href="${ctx}/static/img/favicon.svg?v=${applicationScope.assetVersion}" type="image/svg+xml">
     <link rel="stylesheet" href="${ctx}/static/css/app.css?v=${applicationScope.assetVersion}">
     <script src="${ctx}/static/js/app.js?v=${applicationScope.assetVersion}" defer></script>
+    <script src="${ctx}/static/js/rich-text.js?v=${applicationScope.assetVersion}" defer></script>
     <c:if test="${not empty script}">
         <script src="${ctx}/static/js/${script}.js?v=${applicationScope.assetVersion}" defer></script>
     </c:if>

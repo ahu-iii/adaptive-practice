@@ -150,6 +150,62 @@
     </section>
 
     <section class="sg-section">
+        <h2>题目里的代码与公式</h2>
+        <p class="hint">题干、选项、答案、解析加 <code>class="rich"</code>，表格摘要加 <code>class="rich-inline"</code>。服务端输出纯文本，由 js/rich-text.js 排版：``` 代码块、没写围栏的多行代码、`行内代码`、$公式$ 和 $$独立公式$$。</p>
+        <div class="grid-2">
+            <article class="panel question">
+                <div class="question-meta"><span>单选</span><span>集合框架 / HashMap</span></div>
+                <div class="stem rich">阅读下面的代码，输出结果是什么？
+```java
+Map&lt;String, Integer&gt; map = new HashMap&lt;&gt;();
+map.put("a", 1);
+map.put("a", 2); // 同一个键再放一次
+System.out.println(map.size() + " " + map.get("a"));
+```</div>
+                <ol class="options">
+                    <li class="option"><span class="option-letter">A.</span><span class="option-text rich">`1 1`</span></li>
+                    <li class="option"><span class="option-letter">B.</span><span class="option-text rich">`1 2`</span></li>
+                    <li class="option"><span class="option-letter">C.</span><span class="option-text rich">`2 2`</span></li>
+                    <li class="option"><span class="option-letter">D.</span><span class="option-text rich">抛出 `IllegalStateException`</span></li>
+                </ol>
+                <div class="analysis">
+                    <div class="answer-key"><span class="answer-key-label">正确答案</span><span class="answer-key-text rich">B</span></div>
+                    <div>解析：<span class="rich">`put` 遇到已存在的键会**覆盖**旧值并返回旧值，所以 `size()` 仍是 1，`get("a")` 是 2。</span></div>
+                </div>
+            </article>
+            <article class="panel question">
+                <div class="question-meta"><span>填空</span><span>算法分析</span></div>
+                <div class="stem rich">已知 $T(n) = 2T(n/2) + n$，由主定理可得：
+$$T(n) = \Theta(n \log n)$$
+下面的函数没写代码围栏，也要按代码显示：
+int sum(int n) {
+    int s = 0;
+    for (int i = 1; i &lt;= n; i++) s += i;
+    return s;
+}
+它的返回值等于 \(\frac{n(n+1)}{2}\)，时间复杂度是 ____。价格从 $5 涨到 $10 这种普通美元符号不当公式。</div>
+                <div class="analysis">
+                    <div class="answer-key"><span class="answer-key-label">正确答案</span><span class="answer-key-text rich">$O(n)$</span></div>
+                    <div>解析：<span class="rich">循环执行 $n$ 次，每次 $O(1)$。等价的 SQL 写法：
+```sql
+SELECT SUM(x) FROM t WHERE x &lt;= 10; -- 只是示例
+```</span></div>
+                </div>
+            </article>
+        </div>
+        <div class="panel" style="margin-top:var(--sp-4)">
+            <table class="table"><tbody>
+                <tr><td><span class="stem-cell rich-inline">阅读下面的代码，输出结果是什么？
+```java
+map.put("a", 1);
+map.put("a", 2);
+```
+其中 $n \ge 1$。</span><div class="cell-sub">表格摘要：代码块压成一行</div></td></tr>
+            </tbody></table>
+        </div>
+    </section>
+
+    <section class="sg-section">
         <h2>表格与空状态</h2>
         <div class="grid-2">
             <div class="panel">
@@ -235,5 +291,6 @@
         </div>
     </section>
 </main>
+<script src="js/rich-text.js"></script>
 </body>
 </html>

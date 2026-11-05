@@ -5,7 +5,7 @@ package com.blaise.practice.ai;
  * 日志里记录用的是哪个版本，方便对比调优效果（spec §5 Prompt 管理）。
  */
 public enum AiFeature {
-    GEN_QUESTION("AI 出题", "gen_question_v1"),
+    GEN_QUESTION("AI 出题", "gen_question_v2"),
     GRADE_SHORT("简答题判分建议", "grade_short_v1"),
     ANALYZE_WRONG("错因分析", "analyze_wrong_v1");
 

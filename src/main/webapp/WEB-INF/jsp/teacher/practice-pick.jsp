@@ -87,7 +87,7 @@
                                         <input type="checkbox" name="qid" value="${q.id}" id="qid-${q.id}" ${added ? 'disabled checked' : ''}>
                                     </td>
                                     <td>
-                                        <label class="stem-cell" for="qid-${q.id}"><c:out value="${q.stem}"/></label>
+                                        <label class="stem-cell rich-inline" for="qid-${q.id}"><c:out value="${q.stem}"/></label>
                                         <div class="cell-sub">
                                             <c:out value="${q.kpName}"/>
                                             <c:if test="${added}"> · 已在试卷里</c:if>

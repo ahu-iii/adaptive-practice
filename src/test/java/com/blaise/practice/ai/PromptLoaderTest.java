@@ -47,8 +47,9 @@ class PromptLoaderTest {
 
         Prompt gen = PromptLoader.load(AiFeature.GEN_QUESTION.getPrompt(), Map.of("course", "Java", "kp", "集合",
                 "type", "单选题", "type_code", "SINGLE", "difficulty", "中", "difficulty_code", "2", "count", "3",
-                "format", "- \"options\": …"));
+                "format", "- \"options\": …", "kp_rule", "\"kp\" 字段固定写 \"集合\"。"));
         assertTrue(gen.system().contains("\"type\": 固定为 \"SINGLE\""));
         assertTrue(gen.user().contains("数量：3 道"));
+        assertTrue(gen.system().contains("```java"), "v2 要求代码用代码块");
     }
 }

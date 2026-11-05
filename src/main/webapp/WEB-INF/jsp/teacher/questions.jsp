@@ -120,7 +120,7 @@
                                     </c:url>
                                     <tr id="q-${q.id}">
                                         <td class="col-title">
-                                            <a class="stem-cell" href="${editUrl}"><c:out value="${q.stem}"/></a>
+                                            <a class="stem-cell rich-inline" href="${editUrl}"><c:out value="${q.stem}"/></a>
                                             <div class="cell-sub">
                                                 <c:if test="${empty query.courseId}"><c:out value="${q.courseName}"/> · </c:if><c:out value="${q.kpName}"/>
                                             </div>

@@ -427,6 +427,41 @@ label.option:hover { background: var(--surface-sunk); }
 }
 .analysis .note { font-size: var(--text-xs); color: var(--ink-3); }
 
+/* 题干、选项、答案、解析里的代码和公式（static/js/rich-text.js 渲染）。
+   代码块是一张“草稿纸”：浅底、细边、等宽字；只用墨色深浅区分关键字、字符串、注释，不用红笔色 */
+.rich .rt-text { white-space: pre-wrap; }
+.rich .rt-text + .rt-text { display: block; }
+.rt-pre {
+    position: relative; display: block;
+    margin: var(--sp-2) 0; padding: var(--sp-3) var(--sp-4);
+    overflow-x: auto; max-width: 100%;
+    background: var(--surface-sunk); border: 1px solid var(--line); border-radius: var(--r-md);
+    font: 400 var(--text-md)/1.6 var(--font-mono); color: var(--ink);
+    white-space: pre; tab-size: 4;
+}
+.rt-pre[data-lang] { padding-top: calc(var(--sp-3) + 14px); }
+.rt-pre[data-lang]::before {
+    content: attr(data-lang);
+    position: absolute; top: 4px; right: var(--sp-2);
+    font: 500 var(--text-xs)/1 var(--font-mono); color: var(--ink-3); text-transform: lowercase;
+}
+.rt-pre code { font: inherit; }
+.rt-pre .rt-k { color: var(--navy-600); font-weight: 600; }
+.rt-pre .rt-s { color: var(--info); }
+.rt-pre .rt-c { color: var(--ink-3); font-style: italic; }
+.rt-code {
+    padding: 1px 5px; border-radius: var(--r-sm);
+    background: var(--surface-sunk); border: 1px solid var(--line);
+    font: 400 .88em/1.4 var(--font-mono); color: var(--ink);
+    overflow-wrap: anywhere;
+}
+.rt-math-display { display: block; margin: var(--sp-2) 0; overflow-x: auto; overflow-y: hidden; text-align: center; }
+.rt-math-raw { font-family: var(--font-mono); font-size: .9em; }
+.rt-math .katex { font-size: 1.08em; }
+.stem .rt-pre, .option .rt-pre { font-size: var(--text-md); }
+/* 行内的代码块放进选项：选项文字本来是一行居中，有代码块时顶端对齐 */
+.option:has(.rt-pre) { align-items: flex-start; }
+
 /* ---------- 管理页面：筛选、分页、行内操作 ---------- */
 .filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); }
 /* 下拉框按最长的选项定宽，课程名、知识点名不被截断；关键词框占剩余宽度 */

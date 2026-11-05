@@ -32,6 +32,7 @@
                         已生成 ${job.saved} 道${job.type.label}题，在下面待审核。
                         <c:if test="${job.discarded > 0}">另有 ${job.discarded} 道格式不合格，重试后仍不合格，已丢弃。</c:if>
                         <c:if test="${job.duplicates > 0}">${job.duplicates} 道和题库里已有的题重复，没有保存。</c:if>
+                        <c:if test="${not empty job.spread}">按子知识点自动归类：<c:out value="${job.spread}"/>。审核时可以在“修改”里改知识点。</c:if>
                     </span>
                 </div>
             </c:otherwise>
@@ -69,6 +70,7 @@
                                     </optgroup>
                                 </c:forEach>
                             </select>
+                            <span class="hint">选一级知识点时，AI 会把每道题归到它下面最贴切的二级知识点；没有二级知识点就都挂在一级上。</span>
                         </div>
                         <div class="field">
                             <label for="type">题型</label>
@@ -126,19 +128,19 @@
                                 <span>${q.difficultyLabel}</span>
                                 <span class="chip chip-${q.status.chip}">${q.status.label}</span>
                             </div>
-                            <p class="stem"><c:out value="${q.stem}"/></p>
+                            <div class="stem rich"><c:out value="${q.stem}"/></div>
                             <c:if test="${q.type.choice}">
                                 <ul class="options">
                                     <c:forEach var="o" items="${q.options}">
-                                        <li class="option"><span class="option-letter">${o.key}.</span><span class="option-text"><c:out value="${o.text}"/></span></li>
+                                        <li class="option"><span class="option-letter">${o.key}.</span><span class="option-text rich"><c:out value="${o.text}"/></span></li>
                                     </c:forEach>
                                 </ul>
                             </c:if>
                             <div class="answer-key">
                                 <span class="answer-key-label">${q.type == 'SHORT' ? '参考答案' : '答案'}</span>
-                                <span class="answer-key-text"><c:out value="${q.answerText}"/></span>
+                                <span class="answer-key-text rich"><c:out value="${q.answerText}"/></span>
                             </div>
-                            <c:if test="${not empty q.analysis}"><p class="hint">解析：<c:out value="${q.analysis}"/></p></c:if>
+                            <c:if test="${not empty q.analysis}"><div class="hint">解析：<span class="rich"><c:out value="${q.analysis}"/></span></div></c:if>
                             <div class="row-actions">
                                 <form method="post" action="${ctx}/teacher/ai/review">
                                     <input type="hidden" name="id" value="${q.id}">
