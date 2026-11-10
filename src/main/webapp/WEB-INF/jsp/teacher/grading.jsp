@@ -5,12 +5,10 @@
 <ui:app title="简答题复核" active="grading">
     <header class="page-header">
         <div>
-            <h1>简答题复核</h1>
-            <p>
-                学生交卷后，客观题已经自动判分，作答了的简答题在这里逐份给分。
-                <c:if test="${applicationScope.aiEnabled}">AI 会先给出建议分和得分点，可以一键采纳，也可以改分；</c:if>
-                一份答卷的简答题全部复核完就出分，没拿满分的简答题进入学生的错题本。
-            </p>
+            <div class="title-row">
+                <h1>简答题复核</h1>
+                <ui:help label="复核规则"><p>客观题交卷时已自动判分，这里只给作答了的简答题打分。<c:if test="${applicationScope.aiEnabled}">AI 的建议分可以采纳，也可以改。</c:if></p><p>一份答卷的简答题全部复核完就出分；没拿满分的简答题进学生的错题本。</p></ui:help>
+            </div>
         </div>
     </header>
 

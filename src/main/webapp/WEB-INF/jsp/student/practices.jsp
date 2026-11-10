@@ -6,7 +6,6 @@
     <header class="page-header">
         <div>
             <h1>练习</h1>
-            <p>截止前答案会自动保存，可以随时回来继续作答；到截止时间还没交卷的，系统会自动交卷。</p>
         </div>
         <c:if test="${not empty courses}">
             <div class="page-actions">

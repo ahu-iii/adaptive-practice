@@ -6,7 +6,7 @@
     <header class="page-header">
         <div>
             <h1>新建用户</h1>
-            <p>初始密码是 ${defaultPassword}。学生建好后，到“课程管理”里把学生加进选课名单；教师要在课程里被指定为任课教师才能看到课程。</p>
+            <p>初始密码是 ${defaultPassword}。建好后到“课程管理”里加进选课名单或指定任课。</p>
         </div>
     </header>
 

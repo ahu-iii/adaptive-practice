@@ -96,7 +96,7 @@
     </section>
 
     <section class="panel" aria-labelledby="fail-title">
-        <div class="panel-header"><h2 id="fail-title">最近的失败</h2><p>调提示词、排查接口问题时看这里；“输出不合格”表示模型回复了，但内容没通过校验。</p></div>
+        <div class="panel-header"><h2 id="fail-title">最近的失败</h2><p>“输出不合格”：模型有回复，但内容没通过校验。</p></div>
         <c:choose>
             <c:when test="${empty failures}"><p class="hint">没有失败记录。</p></c:when>
             <c:otherwise>

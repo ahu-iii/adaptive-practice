@@ -6,7 +6,6 @@
     <header class="page-header">
         <div>
             <h1>题库</h1>
-            <p>只有“已启用”的题会被组进练习。被练习用过的题不能删除，可以停用。</p>
         </div>
         <c:if test="${not empty courses}">
             <div class="page-actions">

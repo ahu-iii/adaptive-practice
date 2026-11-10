@@ -8,7 +8,6 @@
     <header class="page-header">
         <div>
             <h1>错题本</h1>
-            <p>练习里做错的题会自动收进来，按第 1、2、4、7、15 天的间隔安排复习；连续答对 3 次就算掌握。</p>
         </div>
         <div class="page-actions">
             <a class="btn btn-primary" href="${ctx}/student/review"><ui:icon name="calendar-clock"/>今日复习</a>

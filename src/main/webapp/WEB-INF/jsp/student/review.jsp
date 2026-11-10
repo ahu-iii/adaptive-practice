@@ -7,8 +7,11 @@
 <ui:app title="今日复习" active="review">
     <header class="page-header">
         <div>
-            <h1>今日复习</h1>
-            <p><c:if test="${queue.remaining > 0}">今天还要复习 <b class="num">${queue.remaining}</b> 道题。</c:if>答对进入下一阶段，连续答对 3 次就算掌握；答错会回到第 1 阶段，明天再复习。</p>
+            <div class="title-row">
+                <h1>今日复习</h1>
+                <ui:help label="复习规则"><p>错题按第 1、2、4、7、15 天的间隔复习。答对进入下一阶段，连续答对 3 次算掌握；答错回到第 1 阶段，明天再复习。</p></ui:help>
+            </div>
+            <c:if test="${queue.remaining > 0}"><p>还剩 <b class="num">${queue.remaining}</b> 道</p></c:if>
         </div>
         <div class="page-actions">
             <a class="btn btn-ghost" href="${ctx}/student/wrongbook"><ui:icon name="notebook-pen"/>错题本</a>

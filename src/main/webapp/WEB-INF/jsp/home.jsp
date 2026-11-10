@@ -7,79 +7,116 @@
 <jsp:useBean id="now" class="java.util.Date"/>
 <fmt:setLocale value="zh_CN"/>
 <ui:app title="首页" active="home">
+    <%-- 标题就是日期，像作业本页眉；不写问候语 --%>
     <header class="page-header">
-        <div>
-            <h1>你好，<c:out value="${user.realName}"/></h1>
-            <p>今天是 <fmt:formatDate value="${now}" pattern="M 月 d 日 EEEE"/></p>
-        </div>
+        <h1><fmt:formatDate value="${now}" pattern="M 月 d 日 EEEE"/></h1>
     </header>
 
     <c:choose>
         <c:when test="${user.role == 'STUDENT'}">
             <div class="grid-2">
-                <section class="panel">
-                    <div class="panel-header"><h2>今日复习</h2></div>
-                    <c:choose>
-                        <c:when test="${reviewDue > 0}">
-                            <div class="review-due">
-                                <p>今天有 <b class="num">${reviewDue}</b> 道错题要复习。答对进入下一阶段，连续答对 3 次就算掌握。</p>
-                                <a class="btn btn-primary" href="${ctx}/student/review"><ui:icon name="calendar-clock" cls="icon-sm"/>开始复习</a>
-                            </div>
-                        </c:when>
-                        <c:otherwise>
-                            <div class="empty">
-                                <ui:icon name="calendar-clock"/>
-                                <strong>今天没有要复习的题</strong>
-                                <p>做完练习后，答错的题会自动进入错题本，并在第 1、2、4、7、15 天提醒你复习。</p>
-                            </div>
-                        </c:otherwise>
-                    </c:choose>
-                </section>
-                <section class="panel">
+                <section class="panel" aria-labelledby="todo-title">
                     <div class="panel-header">
-                        <h2>进行中的练习</h2>
+                        <h2 id="todo-title">今天要做</h2>
                         <a class="btn btn-ghost btn-sm" href="${ctx}/student/practices">全部练习<ui:icon name="chevron-right" cls="icon-sm"/></a>
                     </div>
                     <c:choose>
-                        <c:when test="${empty openPractices}">
+                        <c:when test="${reviewDue == 0 && empty openPractices}">
                             <div class="empty">
-                                <ui:icon name="clipboard-list"/>
-                                <strong>现在没有要做的练习</strong>
-                                <p>老师发布练习后会出现在这里。截止前答案会自动保存，可以随时回来继续作答。</p>
+                                <ui:icon name="circle-check"/>
+                                <strong>今天没有要做的</strong>
+                                <p>有新练习、或者错题到了复习日，会出现在这里。</p>
                             </div>
                         </c:when>
                         <c:otherwise>
-                            <div class="table-wrap">
-                                <table class="table">
-                                    <tbody>
-                                    <c:forEach var="p" items="${openPractices}">
-                                        <tr>
-                                            <td class="col-title">
-                                                <span class="stem-cell"><c:out value="${p.title}"/></span>
-                                                <div class="cell-sub"><c:out value="${p.courseName}"/> · ${p.questionCount} 题 · ${p.endAtText} 截止</div>
-                                            </td>
-                                            <td>
-                                                <div class="row-actions is-nowrap">
-                                                    <c:choose>
-                                                        <c:when test="${p.myStatus == 'IN_PROGRESS'}">
-                                                            <a class="btn btn-primary btn-sm" href="${ctx}/student/practices/answer?id=${p.id}">继续作答</a>
-                                                        </c:when>
-                                                        <c:otherwise>
-                                                            <form method="post" action="${ctx}/student/practices/start">
-                                                                <input type="hidden" name="id" value="${p.id}">
-                                                                <button class="btn btn-primary btn-sm" type="submit">开始作答</button>
-                                                            </form>
-                                                        </c:otherwise>
-                                                    </c:choose>
+                            <ul class="link-list">
+                                <c:if test="${reviewDue > 0}">
+                                    <li>
+                                        <a class="link-item" href="${ctx}/student/review">
+                                            <ui:icon name="calendar-clock"/>
+                                            <span class="link-item-text"><span>复习错题</span></span>
+                                            <span class="link-item-count">${reviewDue}<small>道</small></span>
+                                            <ui:icon name="chevron-right" cls="icon-sm"/>
+                                        </a>
+                                    </li>
+                                </c:if>
+                                <c:forEach var="p" items="${openPractices}">
+                                    <li>
+                                        <c:choose>
+                                            <c:when test="${p.myStatus == 'IN_PROGRESS'}">
+                                                <a class="link-item" href="${ctx}/student/practices/answer?id=${p.id}">
+                                                    <ui:icon name="clipboard-list"/>
+                                                    <span class="link-item-text">
+                                                        <span>继续作答：<c:out value="${p.title}"/></span>
+                                                        <span class="cell-sub"><c:out value="${p.courseName}"/> · ${p.questionCount} 题 · ${p.endAtText} 截止</span>
+                                                    </span>
+                                                    <ui:icon name="chevron-right" cls="icon-sm"/>
+                                                </a>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <%-- 开始作答要建作答记录，是 POST，所以这一行不是链接 --%>
+                                                <div class="link-item is-static">
+                                                    <ui:icon name="clipboard-list"/>
+                                                    <span class="link-item-text">
+                                                        <span><c:out value="${p.title}"/></span>
+                                                        <span class="cell-sub"><c:out value="${p.courseName}"/> · ${p.questionCount} 题 · ${p.endAtText} 截止</span>
+                                                    </span>
+                                                    <form method="post" action="${ctx}/student/practices/start">
+                                                        <input type="hidden" name="id" value="${p.id}">
+                                                        <button class="btn btn-primary btn-sm" type="submit">开始作答</button>
+                                                    </form>
                                                 </div>
-                                            </td>
-                                        </tr>
-                                    </c:forEach>
-                                    </tbody>
-                                </table>
-                            </div>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </li>
+                                </c:forEach>
+                            </ul>
                         </c:otherwise>
                     </c:choose>
+                </section>
+                <section class="panel" aria-labelledby="weak-title">
+                    <div class="panel-header">
+                        <h2 id="weak-title">薄弱知识点</h2>
+                        <a class="btn btn-ghost btn-sm" href="${ctx}/student/mastery">掌握度<ui:icon name="chevron-right" cls="icon-sm"/></a>
+                    </div>
+                    <c:choose>
+                        <c:when test="${empty weakKps}">
+                            <div class="empty">
+                                <ui:icon name="gauge"/>
+                                <strong>没有薄弱的知识点</strong>
+                                <p>掌握度低于 60% 的知识点会列在这里。</p>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <ul class="link-list">
+                                <c:forEach var="w" items="${weakKps}">
+                                    <li>
+                                        <a class="link-item" href="${ctx}/student/mastery?courseId=${w.course.id}">
+                                            <span class="link-item-text">
+                                                <span><c:out value="${w.mastery.kp.fullName}"/></span>
+                                                <span class="cell-sub"><c:out value="${w.course.name}"/></span>
+                                            </span>
+                                            <span class="meter" role="img" aria-label="掌握度 ${w.mastery.percent}%">
+                                                <span class="meter-track"><span class="meter-bar" style="width: ${w.mastery.percent}%"></span></span>
+                                                <span class="num">${w.mastery.percent}%</span>
+                                            </span>
+                                            <ui:icon name="chevron-right" cls="icon-sm"/>
+                                        </a>
+                                    </li>
+                                </c:forEach>
+                            </ul>
+                        </c:otherwise>
+                    </c:choose>
+                    <c:if test="${not empty lastResult}">
+                        <c:url var="resultUrl" value="/student/practices/result"><c:param name="id" value="${lastResult.id}"/></c:url>
+                        <div class="panel-foot">
+                            <a class="btn btn-ghost btn-sm btn-flush" href="${resultUrl}">
+                                最近成绩：<c:out value="${lastResult.title}"/>
+                                <c:if test="${not empty lastResult.myScoreHint}"> · <span class="num">${lastResult.myScoreHint}</span></c:if>
+                                <ui:icon name="chevron-right" cls="icon-sm"/>
+                            </a>
+                        </div>
+                    </c:if>
                 </section>
             </div>
         </c:when>
@@ -93,7 +130,7 @@
                             <div class="empty">
                                 <ui:icon name="inbox"/>
                                 <strong>没有待处理的事项</strong>
-                                <p>学生交卷后需要复核的简答题<c:if test="${applicationScope.aiEnabled}">、AI 生成后等你审核的题目</c:if>，会集中出现在这里。</p>
+                                <p>待复核的简答题<c:if test="${applicationScope.aiEnabled}">、待审核的 AI 题目</c:if>会出现在这里。</p>
                             </div>
                         </c:when>
                         <c:otherwise>
@@ -117,7 +154,7 @@
                                             <ui:icon name="bot"/>
                                             <span class="link-item-text">
                                                 <span>审核 AI 生成的题目</span>
-                                                <span class="cell-sub">通过后才进题库、才能组卷</span>
+                                                
                                             </span>
                                             <span class="link-item-count">${aiPending}<small>道</small></span>
                                             <ui:icon name="chevron-right" cls="icon-sm"/>
@@ -140,7 +177,7 @@
                             <div class="empty">
                                 <ui:icon name="library-big"/>
                                 <strong>你还没有任教的课程</strong>
-                                <p>管理员把课程指定给你之后，就可以按知识点录入题目，或者用 Excel 批量导入。</p>
+                                <p>请管理员在课程管理里把课程指定给你。</p>
                             </div>
                         </c:when>
                         <c:otherwise>

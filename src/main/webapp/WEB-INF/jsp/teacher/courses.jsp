@@ -6,7 +6,6 @@
     <header class="page-header">
         <div>
             <h1>课程与知识点</h1>
-            <p>你任教的课程。题目按知识点归类，随机组卷和掌握度统计都按知识点来算。</p>
         </div>
     </header>
 

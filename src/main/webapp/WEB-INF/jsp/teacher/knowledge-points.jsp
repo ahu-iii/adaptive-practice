@@ -7,7 +7,7 @@
     <header class="page-header">
         <div>
             <h1><c:out value="${course.name}"/> · 知识点</h1>
-            <p>最多两级：一级是章节或主题，二级是具体知识点。题目可以挂在任意一级上。</p>
+            <p>最多两级，题目可以挂在任意一级上。</p>
         </div>
         <div class="page-actions">
             <a class="btn btn-ghost" href="${ctx}/teacher/courses"><ui:icon name="chevron-left"/>全部课程</a>

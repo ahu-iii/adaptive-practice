@@ -7,7 +7,7 @@
     <header class="page-header">
         <div>
             <h1>用户管理</h1>
-            <p>新建账号的初始密码是 ${defaultPassword}，重置密码也重置成它。账号不能删除，不用的停用即可：停用后不能登录，已经登录的会话也会立即失效。</p>
+            <p>初始密码和重置后的密码都是 ${defaultPassword}。</p>
         </div>
         <div class="page-actions">
             <a class="btn btn-primary" href="${ctx}/admin/users/new"><ui:icon name="plus"/>新建用户</a>

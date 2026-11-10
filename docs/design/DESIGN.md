@@ -86,7 +86,7 @@
 
 | 组件 | class | 说明 |
 |---|---|---|
-| 页面标题 | `.page-header` + `.page-actions` | 左边标题和一句说明（限制行长，不拉满整行），右边操作按钮；对象有状态时用 `.title-row` 把状态标签放在标题右侧，说明另起一行 |
+| 页面标题 | `.page-header` + `.page-actions` | 左边标题，右边操作按钮；标题下面只放数据（课程、题数、截止时间）或一句不超过 30 字的操作提示，规则和统计口径放进 `<ui:help>`；对象有状态时用 `.title-row` 把状态标签放在标题右侧，说明另起一行 |
 | 课程切换 | `.page-actions` › `form.page-filter`（`label` + `select[data-autosubmit]`） | 页面只有一个“课程”筛选时（统计、掌握度、学生的练习列表）放在标题右侧，不单独占一块面板；下拉框按课程名定宽，不截断 |
 | 只读字段 | `.input-group` + `<ui:icon name="lock"/>` + `input.input[readonly]` | 浅灰底加锁图标，原因写在 `title` 和读屏用的 `aria-describedby` 里，不在下方加提示，免得和同行字段高度不齐 |
 | 按钮 | `.btn` + `.btn-primary` / `-secondary` / `-ghost` / `-danger`，尺寸 `.btn-sm`、`.btn-block`；只有图标时加 `.btn-icon`（正方形，必须有 `aria-label`）；要和上方正文左对齐的 ghost 按钮加 `.btn-flush` | 每个区域最多一个主按钮；按钮文字写动作（“发布练习”，不写“确定”）；上移 / 下移统一用箭头图标按钮 |
@@ -101,6 +101,7 @@
 | 分页 | `<ui:pager page="${page}" path="/teacher/questions" unit="道"/>` | 保留当前查询参数，只换 `page` |
 | 行内操作 | `.row-actions`，删除、停用用 `.btn-ghost.is-danger` | 写操作是 POST 表单；`form[data-confirm]` 提交前确认。`.is-danger` 平时和其他行内按钮一样是灰色，悬停才变红，确认框里的确认按钮是红色——列表每行都有删除时，不让一列红字压过内容 |
 | 确认对话框 | `form[data-confirm="提示文字"]`（app.js 生成 `dialog.dialog`） | 不用浏览器原生 `confirm()`（有的环境会直接屏蔽，按钮像没反应）；确认按钮沿用被点按钮的文字，危险按钮（`.is-danger` / `.btn-danger`）触发时确认按钮是红色、默认聚焦“取消” |
+| 说明弹出层 | `<ui:help label="掌握度怎么算">…</ui:help>`（`details.pop.pop-help`，问号图标按钮） | 放在 `.title-row` 里紧跟标题。规则、公式、统计口径都放这里，点开才看；同一条规则全站只在最相关的一页出现一次 |
 | 弹出小表单 | `details.pop` › `summary` + `.pop-body` | 改名、加子项这类一两个字段的操作；同时只开一个，Esc 关闭，小屏改为行内展开 |
 | 折叠区 | `details.disclosure` › `summary`（前面放 `<ui:icon name="chevron-right" cls="icon-sm"/>`） | 次要的长内容，例如导入失败的逐行明细；展开时箭头转 90° |
 | 多项勾选 | `.check-grid` › `label.check` | 选课学生、判断题对错这类可点的选项块 |
@@ -114,7 +115,7 @@
 | 作答控件、判分后的选项 | `<ui:answerFields>`、`<ui:markedOptions>` | 作答页和今日复习共用同一套输入控件；成绩页和复习结果共用同一套批改痕迹（你的选择、红圈、叉、勾） |
 | 错题本 | `ol.paper` › `li.question`（`.question-meta` 里放课程/知识点、错几次、状态标签、下次复习） | 题目还在没截止的练习里时不显示答案，换成带锁图标的提示；“我已掌握”是行内 ghost 按钮加确认 |
 | 今日复习 | `.panel.question` + `form.review-form`（`<ui:answerFields>` + “提交答案” / “不会，看答案”） | 一次一题；提交后上方显示上一题的批改结果（`.analysis` 里写对错、正确答案、下次复习），下方接着下一题 |
-| 首页概览 | `.stat-row` › `.stat`（`.stat-label` + `.stat-value`）、`.link-list` › `a.link-item`、`.panel-foot` | 首页只放真实数据和入口：教师的待处理（待复核简答题、待审核 AI 题，整行可点）、管理员的账号 / 课程数和今天的 AI 调用量；没有待办时显示空状态，不写“即将开放”这类过时占位 |
+| 首页概览 | `.stat-row` › `.stat`（`.stat-label` + `.stat-value`）、`.link-list` › `a.link-item`（行里自带按钮时用 `div.link-item.is-static`）、`.panel-foot` | 标题是当天日期，不写问候语。首页只放真实数据和入口：学生的“今天要做”（待复习错题、进行中的练习）、薄弱知识点和最近成绩；教师的待处理（待复核简答题、待审核 AI 题，整行可点）、管理员的账号 / 课程数和今天的 AI 调用量；没有待办时显示空状态，不写“即将开放”这类过时占位 |
 | 掌握度 | `.mastery-summary` + 表格（一级知识点 `tr.is-group`、子知识点 `tr.is-child`）+ `.meter` | 条形用蓝黑色，不用红绿；状态标签：掌握较好 ok、一般 info、薄弱 warn（薄弱用琥珀色，不用红色） |
 | AI 建议 | `.ai-note`（`.ai-note-head` 带 `bot` 图标；`.is-waiting` 生成中、`.is-failed` 失败） | 浅蓝底（`--info-bg`），和教师给的正式分数、红笔批改区分开；AI 关掉（`applicationScope.aiEnabled` 为 false）时整块不渲染 |
 | 简答题复核 | `.panel.question` › `ol.grade-list` › `li.grade-item`（`.grade-who`、`.my-answer`、`.ai-note`、`form.grade-form`） | 每道简答题一块面板，下面逐份答案；打分框 `.input-score` + “给分”，有 AI 建议时旁边是“采纳 AI 建议（x 分）” |
@@ -136,10 +137,14 @@
 - 按钮写具体动作；成功后的提示说结果（“已导入 48 道题，跳过 2 道重复题”）。
 - 错误信息说明原因和解决办法（“截止时间必须晚于现在，请重新选择。”）。
 - AI 生成的内容旁边注明“由 AI 分析，仅供参考”。
+- 页面不解释系统是怎么实现的。页头说明最多一句、不超过 30 字；能删就删。复习间隔、掌握度公式、统计口径这类规则放进 `<ui:help>`，不在多个页面重复。
+- 空状态一句话说清“什么时候会有内容”，不顺带介绍别的功能。
+- 语气平实，不卖萌（写“服务器出错了”，不写“服务器开小差了”）。
 
 ## 7. 不要做
 
 - 标题上方的小号大写英文标签、装饰性编号（01 / 02 / 03）。
+- “你好，某某”这类问候语标题；每个面板标题旁都配一段说明文字。
 - 同尺寸“图标 + 标题 + 一句话”的卡片网格当首页；面板里再套面板。
 - 渐变文字、毛玻璃、大阴影、彩色粗左边框。
 - 用 emoji 或 Unicode 符号当图标；图标统一用 `<ui:icon>`。

@@ -33,7 +33,7 @@ public class ExceptionFilter extends HttpFilter {
                 render(req, resp, biz.getHttpStatus(), biz.getMessage());
             } else {
                 LOG.log(Level.SEVERE, "未处理异常: " + req.getMethod() + " " + req.getRequestURI(), cause);
-                render(req, resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "服务器开小差了，请稍后再试");
+                render(req, resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "服务器出错了，请稍后再试");
             }
         }
     }

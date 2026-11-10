@@ -80,7 +80,7 @@
                 <div class="panel-header">
                     <div>
                         <h2 id="paper-title">试卷</h2>
-                        <p class="num">共 ${fn:length(rows)} 题，总分 ${p.totalScoreText} 分。草稿里显示的是题库中的当前内容，发布时才存快照。</p>
+                        <p class="num">共 ${fn:length(rows)} 题，总分 ${p.totalScoreText} 分 · 发布时存快照，之后改题库不影响这份试卷</p>
                     </div>
                     <div class="page-actions">
                         <a class="btn btn-secondary" href="${ctx}/teacher/practices/pick?id=${p.id}"><ui:icon name="list-plus"/>从题库挑选</a>

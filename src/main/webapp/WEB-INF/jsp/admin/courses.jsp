@@ -7,7 +7,6 @@
     <header class="page-header">
         <div>
             <h1>课程管理</h1>
-            <p>建课程、指定任课教师、维护选课名单。知识点和题目由任课教师自己维护。</p>
         </div>
         <div class="page-actions">
             <a class="btn btn-primary" href="${ctx}/admin/courses/edit"><ui:icon name="plus"/>新建课程</a>

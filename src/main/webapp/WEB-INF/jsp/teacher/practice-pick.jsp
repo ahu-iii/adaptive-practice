@@ -7,7 +7,7 @@
     <header class="page-header">
         <div>
             <h1>从题库挑选</h1>
-            <p>给“<c:out value="${p.title}"/>”加题。只列出 <c:out value="${p.courseName}"/> 里已启用的题，试卷现在有 ${fn:length(inPaper)} 道。</p>
+            <p>给“<c:out value="${p.title}"/>”加题 · 试卷现有 ${fn:length(inPaper)} 道 · 只列已启用的题</p>
         </div>
         <div class="page-actions">
             <a class="btn btn-secondary" href="${ctx}/teacher/practices/edit?id=${p.id}#paper"><ui:icon name="chevron-left"/>回到试卷</a>

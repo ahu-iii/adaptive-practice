@@ -6,8 +6,10 @@
 <ui:app title="掌握度" active="mastery">
     <header class="page-header">
         <div>
-            <h1>掌握度</h1>
-            <p>掌握度 = 最近一次答对的题占比 ×（1 − 还在复习中的题占比）。每道题只看最近一次作答（练习、今日复习或专项练习）；把错题都复习到“已掌握”，掌握度可以到 100%。</p>
+            <div class="title-row">
+                <h1>掌握度</h1>
+                <ui:help label="掌握度怎么算"><p>掌握度 = 最近一次答对的题占比 ×（1 − 还在复习中的题占比）。</p><p>每道题只看最近一次作答，练习、今日复习、专项练习都算。把错题复习到“已掌握”，掌握度可以到 100%。</p></ui:help>
+            </div>
         </div>
         <c:if test="${not empty courses}">
             <div class="page-actions">
@@ -118,7 +120,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <p class="hint">一级知识点这一行汇总了它下面所有子知识点，专项练习也会从子知识点里出题。专项练习每轮 ${drillSize} 道，没做过的题和以前错过的题优先。</p>
+                        <p class="hint">一级知识点汇总它下面的子知识点。专项练习每轮 ${drillSize} 道。</p>
                     </section>
                 </c:otherwise>
             </c:choose>

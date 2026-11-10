@@ -7,7 +7,6 @@
     <header class="page-header">
         <div>
             <h1>统计与导出</h1>
-            <p>按课程看练习正确率、全班知识点掌握度和高频错题。正确率只算已交卷、已判出对错的答案，还没复核的简答题不计入。</p>
         </div>
         <c:if test="${not empty courses}">
             <div class="page-actions">
@@ -38,8 +37,11 @@
         <c:otherwise>
             <section class="panel" aria-labelledby="practice-title">
                 <div class="panel-header">
-                    <h2 id="practice-title">练习正确率</h2>
-                    <p>选课 ${stats.enrolled} 人。平均分只算已出分的答卷；展开下面的明细看每道题。</p>
+                    <div class="title-row">
+                        <h2 id="practice-title">练习正确率</h2>
+                        <ui:help label="正确率怎么算"><p>正确率只算已交卷、已判出对错的答案，还没复核的简答题不计入。</p><p>平均分只算已出分的答卷。</p></ui:help>
+                    </div>
+                    <p class="num">选课 ${stats.enrolled} 人</p>
                 </div>
                 <c:choose>
                     <c:when test="${empty stats.practices}">
@@ -141,8 +143,10 @@
 
             <section class="panel" aria-labelledby="mastery-title">
                 <div class="panel-header">
-                    <h2 id="mastery-title">知识点掌握度（全班）</h2>
-                    <p>每名学生的掌握度和学生端“掌握度”页同一个公式；平均只算作答过这个知识点的学生，低于 60% 算薄弱。</p>
+                    <div class="title-row">
+                        <h2 id="mastery-title">知识点掌握度（全班）</h2>
+                        <ui:help label="全班掌握度怎么算"><p>每名学生的掌握度和学生端“掌握度”页是同一个公式。</p><p>平均只算作答过这个知识点的学生，低于 60% 算薄弱。</p></ui:help>
+                    </div>
                 </div>
                 <c:choose>
                     <c:when test="${stats.masteryEmpty}">
@@ -199,7 +203,7 @@
             <section class="panel" aria-labelledby="wrong-title">
                 <div class="panel-header">
                     <h2 id="wrong-title">高频错题</h2>
-                    <p>按错过这道题的学生数排序，取前 10 道；导出的 Excel 里是全部错题。</p>
+                    <p>按做错的学生数排，前 10 道；导出的 Excel 里是全部</p>
                 </div>
                 <c:choose>
                     <c:when test="${empty stats.wrong}">

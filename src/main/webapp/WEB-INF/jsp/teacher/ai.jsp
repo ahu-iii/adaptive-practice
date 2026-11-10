@@ -8,12 +8,9 @@
     <header class="page-header">
         <div>
             <h1>AI 出题审核</h1>
-            <p>
-                选好知识点、题型和难度，让 AI 出一批草稿题。生成的题先进入“待审核”，逐题看过、可以先修改，通过后才进题库、才能组卷。
-                <c:if test="${adoption.total > 0}">
-                    累计生成 ${adoption.total} 道：通过 ${adoption.approved}、驳回 ${adoption.rejected}、待审核 ${adoption.pending}<c:if test="${adoption.rate >= 0}">，采纳率 ${adoption.rate}%</c:if>。
-                </c:if>
-            </p>
+            <c:if test="${adoption.total > 0}">
+                <p class="num">累计生成 ${adoption.total} 道 · 通过 ${adoption.approved} · 驳回 ${adoption.rejected} · 待审核 ${adoption.pending}<c:if test="${adoption.rate >= 0}"> · 采纳率 ${adoption.rate}%</c:if></p>
+            </c:if>
         </div>
     </header>
 
@@ -42,7 +39,7 @@
     <section class="panel" aria-labelledby="gen-title">
         <div class="panel-header">
             <h2 id="gen-title">生成题目</h2>
-            <p>一次最多 ${maxCount} 道，大约需要十几秒到一分钟。每次生成都会计入你今天的 AI 使用次数。</p>
+            <p>一次最多 ${maxCount} 道，计入今天的 AI 使用次数</p>
         </div>
         <c:choose>
             <c:when test="${running}">
@@ -103,8 +100,10 @@
 
     <section class="panel" aria-labelledby="pending-title">
         <div class="panel-header">
-            <h2 id="pending-title">待审核</h2>
-            <p>通过：进入题库，状态改为已启用。修改：先在题目表单里改，保存后回到这里再通过。驳回：不进题库，但会保留，用来统计采纳率。</p>
+            <div class="title-row">
+                <h2 id="pending-title">待审核</h2>
+                <ui:help label="审核规则"><p>通过后进题库、状态为已启用，才能组卷。</p><p>要修改就先在题目表单里改，保存后回来再通过。</p><p>驳回的题不进题库，但会保留，用来统计采纳率。</p></ui:help>
+            </div>
         </div>
         <c:choose>
             <c:when test="${empty page.items}">

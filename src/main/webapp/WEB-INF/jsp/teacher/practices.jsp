@@ -6,7 +6,6 @@
     <header class="page-header">
         <div>
             <h1>练习管理</h1>
-            <p>先建草稿、组好试卷，再发布给选课学生。已经有学生开始作答的练习不能撤回。</p>
         </div>
         <c:if test="${not empty courses}">
             <div class="page-actions">

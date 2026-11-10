@@ -26,6 +26,7 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -202,6 +203,28 @@ public class WrongBookService {
         return new MasteryView(rows, new KpMastery(null, total[0], total[1], total[2]));
     }
 
+    /**
+     * 首页用：学生所有课程里掌握度最低的几个薄弱知识点（低于 {@link KpMastery#WEAK}），最弱的排前面。
+     * 有子知识点的一级知识点是汇总行，不单独列出，免得和它下面的子知识点重复。
+     */
+    public List<WeakKp> weakest(long studentId, int limit) throws SQLException {
+        List<WeakKp> weak = new ArrayList<>();
+        for (Course c : courseDao.findByStudent(studentId)) {
+            List<KnowledgePoint> kps = kpDao.findByCourse(c.getId());
+            for (KpMastery m : masteryOf(studentId, c.getId(), kps).getRows()) {
+                if (m.isWeak() && !hasChildren(m.getKp(), kps)) {
+                    weak.add(new WeakKp(c, m));
+                }
+            }
+        }
+        weak.sort(Comparator.comparing(w -> w.getMastery().getPercent()));
+        return weak.size() > limit ? List.copyOf(weak.subList(0, limit)) : weak;
+    }
+
+    static boolean hasChildren(KnowledgePoint kp, List<KnowledgePoint> all) {
+        return all.stream().anyMatch(other -> kp.getId().equals(other.getParentId()));
+    }
+
     /** 直接挂在这个知识点上的 [作答过的题数, 最近一次答对的题数, 复习中的题数]。 */
     private static int[] direct(long kpId, Map<Long, int[]> latest, Map<Long, Integer> reviewing) {
         int[] l = latest.getOrDefault(kpId, new int[2]);
@@ -277,6 +300,25 @@ public class WrongBookService {
         /** 下一次有题要复习是哪天，例如“10 月 29 日”；没有安排为空串。 */
         public String getNextReviewText() {
             return nextReviewAt == null ? "" : nextReviewAt.format(DAY);
+        }
+    }
+
+    /** 首页的一条薄弱知识点。普通类 + getter，JSP 的 EL 才读得到。 */
+    public static class WeakKp {
+        private final Course course;
+        private final KpMastery mastery;
+
+        WeakKp(Course course, KpMastery mastery) {
+            this.course = course;
+            this.mastery = mastery;
+        }
+
+        public Course getCourse() {
+            return course;
+        }
+
+        public KpMastery getMastery() {
+            return mastery;
         }
     }
 

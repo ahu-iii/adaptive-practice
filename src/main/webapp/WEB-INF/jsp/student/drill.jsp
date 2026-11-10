@@ -8,7 +8,7 @@
     <header class="page-header">
         <div>
             <h1>专项练习：<c:out value="${drill.kpName}"/></h1>
-            <p><c:out value="${drill.courseName}"/> · 共 ${drill.total} 道<c:if test="${not empty current}">，现在是第 <b class="num">${drill.position}</b> 道</c:if>。答错的题会进错题本。</p>
+            <p><c:out value="${drill.courseName}"/> · 共 ${drill.total} 道<c:if test="${not empty current}">，现在是第 <b class="num">${drill.position}</b> 道</c:if></p>
         </div>
         <div class="page-actions">
             <a class="btn btn-ghost" href="${ctx}/student/mastery?courseId=${drill.courseId}"><ui:icon name="gauge"/>回到掌握度</a>

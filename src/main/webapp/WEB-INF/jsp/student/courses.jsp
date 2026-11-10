@@ -6,7 +6,6 @@
     <header class="page-header">
         <div>
             <h1>我的课程</h1>
-            <p>你选的课程。老师在课程里发布的练习会出现在“练习”页。</p>
         </div>
     </header>
 

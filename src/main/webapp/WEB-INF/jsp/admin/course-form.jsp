@@ -7,7 +7,6 @@
     <header class="page-header">
         <div>
             <h1>${isNew ? '新建课程' : '编辑课程'}</h1>
-            <p>任课教师可以维护这门课的知识点和题库；选课学生能参加这门课的练习。</p>
         </div>
     </header>
 

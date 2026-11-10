@@ -6,7 +6,7 @@
     <header class="page-header">
         <div>
             <h1>随机抽题</h1>
-            <p>给“<c:out value="${p.title}"/>”按知识点、题型和难度配额抽题。只抽已启用、还不在试卷里的题，抽到的题排在试卷最后。</p>
+            <p>给“<c:out value="${p.title}"/>”抽题 · 只抽已启用、还不在试卷里的题</p>
         </div>
         <div class="page-actions">
             <a class="btn btn-secondary" href="${ctx}/teacher/practices/edit?id=${p.id}#paper"><ui:icon name="chevron-left"/>回到试卷</a>
@@ -35,7 +35,7 @@
             <div class="panel-header">
                 <div>
                     <h2 id="rules-title">抽题规则</h2>
-                    <p>一条规则一行。选一级知识点时，它下面的子知识点也算在内。</p>
+                    <p>选一级知识点时，子知识点也算在内。</p>
                 </div>
             </div>
             <form class="form" method="post" action="${ctx}/teacher/practices/random" novalidate>
