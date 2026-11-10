@@ -63,7 +63,7 @@ public class AdminUserServlet extends HttpServlet {
                 case "/admin/users/reset" -> {
                     long id = WebUtil.requireLong(req, "id");
                     act(req, resp, id, () -> "已把“" + userService.resetPassword(id).getRealName() + "”的密码重置为初始密码 "
-                            + UserService.DEFAULT_PASSWORD);
+                            + UserService.DEFAULT_PASSWORD + "，下次登录要先改密码");
                 }
                 default -> doGet(req, resp);
             }
@@ -93,7 +93,7 @@ public class AdminUserServlet extends HttpServlet {
         try {
             User u = userService.create(username, realName, role);
             WebUtil.flash(req, "success", "已创建" + u.getRoleLabel() + "账号 " + u.getUsername() + "（" + u.getRealName()
-                    + "），初始密码 " + UserService.DEFAULT_PASSWORD);
+                    + "），初始密码 " + UserService.DEFAULT_PASSWORD + "，第一次登录要先改密码");
             WebUtil.redirect(req, resp, LIST_PATH + "?keyword=" + u.getUsername() + "#u-" + u.getId());
         } catch (BizException e) {
             if (e.getHttpStatus() != 400) {

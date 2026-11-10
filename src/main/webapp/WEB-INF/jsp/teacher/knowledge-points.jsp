@@ -19,7 +19,7 @@
         <div class="panel-header">
             <h2>添加一级知识点</h2>
         </div>
-        <form class="filter-bar" method="post" action="${ctx}/teacher/knowledge-points/add">
+        <form class="filter-bar" method="post" action="${ctx}/teacher/knowledge-points/add"><ui:csrf/>
             <input type="hidden" name="courseId" value="${course.id}">
             <div class="field field-grow">
                 <label for="new-top">名称</label>
@@ -49,7 +49,7 @@
                                 <details class="pop">
                                     <summary class="btn btn-ghost btn-sm"><ui:icon name="plus" cls="icon-sm"/>子知识点</summary>
                                     <div class="pop-body">
-                                        <form class="form" method="post" action="${ctx}/teacher/knowledge-points/add">
+                                        <form class="form" method="post" action="${ctx}/teacher/knowledge-points/add"><ui:csrf/>
                                             <input type="hidden" name="courseId" value="${course.id}">
                                             <input type="hidden" name="parentId" value="${top.id}">
                                             <div class="field">

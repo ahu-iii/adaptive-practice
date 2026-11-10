@@ -131,14 +131,14 @@
                                             <div class="row-actions is-nowrap">
                                                 <a class="btn btn-ghost btn-sm" href="${editUrl}"><ui:icon name="pencil" cls="icon-sm"/>编辑</a>
                                                 <c:if test="${q.status == 'ENABLED' || q.status == 'DISABLED'}">
-                                                    <form method="post" action="${ctx}/teacher/questions/status">
+                                                    <form method="post" action="${ctx}/teacher/questions/status"><ui:csrf/>
                                                         <input type="hidden" name="id" value="${q.id}">
                                                         <input type="hidden" name="back" value="<c:out value='${back}'/>">
                                                         <input type="hidden" name="status" value="${q.status == 'ENABLED' ? 'DISABLED' : 'ENABLED'}">
                                                         <button class="btn btn-ghost btn-sm" type="submit">${q.status == 'ENABLED' ? '停用' : '启用'}</button>
                                                     </form>
                                                 </c:if>
-                                                <form method="post" action="${ctx}/teacher/questions/delete" data-confirm="确定删除这道题吗？删除后不能恢复。">
+                                                <form method="post" action="${ctx}/teacher/questions/delete" data-confirm="确定删除这道题吗？删除后不能恢复。"><ui:csrf/>
                                                     <input type="hidden" name="id" value="${q.id}">
                                                     <input type="hidden" name="back" value="<c:out value='${back}'/>">
                                                     <button class="btn btn-ghost btn-sm is-danger" type="submit"><ui:icon name="trash-2" cls="icon-sm"/>删除</button>

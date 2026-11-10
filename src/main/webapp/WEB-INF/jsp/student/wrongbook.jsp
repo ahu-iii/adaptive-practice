@@ -123,7 +123,7 @@
                                             </div>
                                         </c:when>
                                         <c:when test="${applicationScope.aiEnabled}">
-                                            <form class="ai-note${w.aiStatus == 'FAILED' ? ' is-failed' : ' is-waiting'}" method="post" action="${ctx}/student/wrongbook/analyze">
+                                            <form class="ai-note${w.aiStatus == 'FAILED' ? ' is-failed' : ' is-waiting'}" method="post" action="${ctx}/student/wrongbook/analyze"><ui:csrf/>
                                                 <div class="ai-note-head">
                                                     <ui:icon name="bot"/>
                                                     <span>${w.aiStatus == 'FAILED' ? '上次错因分析没有成功' : '想知道这道题错在哪？'}</span>
@@ -138,7 +138,7 @@
                             </c:choose>
                             <c:if test="${w.reviewing}">
                                 <form class="row-actions" method="post" action="${ctx}/student/wrongbook/master"
-                                      data-confirm="标记为已掌握后，这道题不再安排复习。以后在练习里再做错，会重新加入复习。">
+                                      data-confirm="标记为已掌握后，这道题不再安排复习。以后在练习里再做错，会重新加入复习。"><ui:csrf/>
                                     <input type="hidden" name="id" value="${w.id}">
                                     <input type="hidden" name="back" value="${fn:escapeXml(query)}">
                                     <button class="btn btn-ghost btn-sm" type="submit"><ui:icon name="check" cls="icon-sm"/>我已掌握</button>

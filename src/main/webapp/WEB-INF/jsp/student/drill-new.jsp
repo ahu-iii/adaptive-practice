@@ -41,7 +41,7 @@
                         <li>一题一题做，提交后马上看到对错和解析。答错（包括点“不会”）的题会进错题本，从明天开始复习。</li>
                         <li>每道题的结果都算进掌握度。</li>
                     </ul>
-                    <form class="form-actions" method="post" action="${ctx}/student/drill/start">
+                    <form class="form-actions" method="post" action="${ctx}/student/drill/start"><ui:csrf/>
                         <input type="hidden" name="courseId" value="${p.course.id}">
                         <input type="hidden" name="kpId" value="${p.kp.id}">
                         <button class="btn btn-primary" type="submit"><ui:icon name="arrow-right" cls="icon-sm"/>开始练习</button>

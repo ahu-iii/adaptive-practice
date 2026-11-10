@@ -25,7 +25,7 @@
             <a class="btn btn-ghost" href="${ctx}/teacher/grading"><ui:icon name="chevron-left"/>复核列表</a>
             <c:if test="${ai && view.adoptableCount > 0}">
                 <form method="post" action="${ctx}/teacher/grading/adopt-all"
-                      data-confirm="把 ${view.adoptableCount} 份已有 AI 建议、还没复核的答案，全部按建议分打分？打完分在答卷出分前还可以逐份修改。">
+                      data-confirm="把 ${view.adoptableCount} 份已有 AI 建议、还没复核的答案，全部按建议分打分？打完分在答卷出分前还可以逐份修改。"><ui:csrf/>
                     <input type="hidden" name="practiceId" value="${p.id}">
                     <button class="btn btn-secondary" type="submit"><ui:icon name="check"/>全部采纳 AI 建议</button>
                 </form>
@@ -109,7 +109,7 @@
                                             <%-- FAILED：生成失败；NONE：AI 开启前交的卷，还没有建议 --%>
                                             <div class="ai-note is-failed">
                                                 <div class="ai-note-head"><ui:icon name="bot"/><span>${a.aiStatus == 'FAILED' ? 'AI 建议生成失败，可以直接给分' : '这份答案还没有 AI 建议'}</span></div>
-                                                <form method="post" action="${ctx}/teacher/grading/retry">
+                                                <form method="post" action="${ctx}/teacher/grading/retry"><ui:csrf/>
                                                     <input type="hidden" name="id" value="${a.id}">
                                                     <input type="hidden" name="practiceId" value="${p.id}">
                                                     <button class="btn btn-ghost btn-sm" type="submit"><ui:icon name="undo-2" cls="icon-sm"/>${a.aiStatus == 'FAILED' ? '重新生成' : '生成 AI 建议'}</button>
@@ -120,7 +120,7 @@
                                 </c:if>
 
                                 <c:if test="${a.editable}">
-                                    <form class="grade-form" method="post" action="${ctx}/teacher/grading/score">
+                                    <form class="grade-form" method="post" action="${ctx}/teacher/grading/score"><ui:csrf/>
                                         <input type="hidden" name="id" value="${a.id}">
                                         <input type="hidden" name="practiceId" value="${p.id}">
                                         <input type="hidden" name="student" value="<c:out value='${a.studentName}'/>">

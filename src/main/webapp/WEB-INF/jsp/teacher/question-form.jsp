@@ -34,7 +34,7 @@
 
     <c:if test="${not empty courses}">
     <section class="panel form-narrow">
-        <form class="form" id="question-form" method="post" action="${ctx}/teacher/questions/save" novalidate>
+        <form class="form" id="question-form" method="post" action="${ctx}/teacher/questions/save" novalidate><ui:csrf/>
             <c:if test="${not empty errors}">
                 <div class="alert alert-error" role="alert">
                     <ui:icon name="circle-alert"/><span>有 ${errors.size()} 处需要修改，见下方标红的地方。</span>

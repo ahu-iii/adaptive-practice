@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
- * 登录，以及管理员的用户管理（spec §2）：新建账号、改姓名、停用 / 启用、重置密码。
+ * 登录、自己改密码，以及管理员的用户管理（spec §2）：新建账号、改姓名、停用 / 启用、重置密码。
  * 账号不删除，只停用：练习、作答、错题、AI 日志都引用用户表。
  */
 public class UserService {
@@ -34,6 +34,9 @@ public class UserService {
      */
     private static final Set<Long> REVOKED = ConcurrentHashMap.newKeySet();
 
+    /** 登录失败计数：同一个用户名连错 5 次锁 10 分钟。只在内存里，重启清零。 */
+    private static final LoginThrottle THROTTLE = new LoginThrottle();
+
     private final UserDao userDao = new UserDao();
 
     /** 用户名或密码错误时统一提示，不暴露“用户名不存在”。 */
@@ -41,18 +44,50 @@ public class UserService {
         if (username == null || username.isBlank() || password == null || password.isEmpty()) {
             throw new BizException("请输入用户名和密码");
         }
-        User user = userDao.findByUsername(username.trim());
+        String name = username.trim();
+        // 锁定期间连密码都不比对：猜对了也进不来，否则锁定就没有意义
+        long locked = THROTTLE.lockedSeconds(name);
+        if (locked > 0) {
+            throw new BizException(LoginThrottle.lockedMessage(locked));
+        }
+        User user = userDao.findByUsername(name);
         if (user == null || !BCrypt.checkpw(password, user.getPasswordHash())) {
-            throw new BizException("用户名或密码错误");
+            // 用户名不存在也照样计数，提示里看不出账号是否存在
+            int left = THROTTLE.fail(name);
+            throw new BizException(left > 0 ? "用户名或密码错误，还可以再试 " + left + " 次"
+                    : LoginThrottle.lockedMessage(THROTTLE.lockedSeconds(name)));
         }
         if (user.getStatus() != UserStatus.ACTIVE) {
             throw new BizException("账号已被停用，请联系管理员");
         }
+        THROTTLE.clear(name);
         return LoginUser.of(user);
     }
 
     public static boolean isRevoked(long userId) {
         return REVOKED.contains(userId);
+    }
+
+    /**
+     * 用户自己改密码：先验当前密码，新密码要过 {@link PasswordRules}，并且不能和当前密码、初始密码一样。
+     * 改完后不再要求“首次登录改密码”。
+     */
+    public void changePassword(long userId, String current, String next, String confirm) throws SQLException {
+        User u = require(userId);
+        if (current == null || current.isEmpty() || !BCrypt.checkpw(current, u.getPasswordHash())) {
+            throw new BizException("当前密码不对");
+        }
+        String problem = PasswordRules.problem(next, u.getUsername());
+        if (problem != null) {
+            throw new BizException(problem);
+        }
+        if (next.equals(current) || next.equals(DEFAULT_PASSWORD)) {
+            throw new BizException("新密码不能和当前密码或初始密码一样");
+        }
+        if (!next.equals(confirm)) {
+            throw new BizException("两次输入的新密码不一样");
+        }
+        userDao.updatePassword(userId, BCrypt.hashpw(next, BCrypt.gensalt()), false);
     }
 
     // ---------- 用户管理（管理员） ----------
@@ -61,7 +96,7 @@ public class UserService {
         return userDao.findPage(role, keyword, Math.max(page, 1), PAGE_SIZE);
     }
 
-    /** 新建账号，初始密码为 {@link #DEFAULT_PASSWORD}。返回新账号。 */
+    /** 新建账号，初始密码为 {@link #DEFAULT_PASSWORD}，首次登录必须改。返回新账号。 */
     public User create(String username, String realName, Role role) throws SQLException {
         String name = username == null ? "" : username.trim();
         if (!validUsername(name)) {
@@ -114,10 +149,11 @@ public class UserService {
         return u;
     }
 
-    /** 重置为初始密码。 */
+    /** 重置为初始密码：下次登录必须先改密码，顺便解除登录锁定。 */
     public User resetPassword(long id) throws SQLException {
         User u = require(id);
-        userDao.updatePassword(id, BCrypt.hashpw(DEFAULT_PASSWORD, BCrypt.gensalt()));
+        userDao.updatePassword(id, BCrypt.hashpw(DEFAULT_PASSWORD, BCrypt.gensalt()), true);
+        THROTTLE.clear(u.getUsername());
         return u;
     }
 

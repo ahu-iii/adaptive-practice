@@ -52,7 +52,7 @@
                 <p class="hint">你任教的课程里还没有知识点。先到“课程与知识点”里建好知识点，再来让 AI 出题。</p>
             </c:when>
             <c:otherwise>
-                <form class="form" method="post" action="${ctx}/teacher/ai/generate">
+                <form class="form" method="post" action="${ctx}/teacher/ai/generate"><ui:csrf/>
                     <div class="field-row">
                         <div class="field">
                             <label for="kpId">知识点</label>
@@ -141,13 +141,13 @@
                             </div>
                             <c:if test="${not empty q.analysis}"><div class="hint">解析：<span class="rich"><c:out value="${q.analysis}"/></span></div></c:if>
                             <div class="row-actions">
-                                <form method="post" action="${ctx}/teacher/ai/review">
+                                <form method="post" action="${ctx}/teacher/ai/review"><ui:csrf/>
                                     <input type="hidden" name="id" value="${q.id}">
                                     <input type="hidden" name="decision" value="reject">
                                     <button class="btn btn-ghost btn-sm is-danger" type="submit"><ui:icon name="x" cls="icon-sm"/>驳回</button>
                                 </form>
                                 <a class="btn btn-ghost btn-sm" href="${editUrl}"><ui:icon name="pencil" cls="icon-sm"/>修改</a>
-                                <form method="post" action="${ctx}/teacher/ai/review">
+                                <form method="post" action="${ctx}/teacher/ai/review"><ui:csrf/>
                                     <input type="hidden" name="id" value="${q.id}">
                                     <input type="hidden" name="decision" value="approve">
                                     <button class="btn btn-secondary btn-sm" type="submit"><ui:icon name="check" cls="icon-sm"/>通过</button>

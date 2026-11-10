@@ -21,19 +21,19 @@
             <a class="btn btn-ghost" href="${ctx}/teacher/practices?courseId=${p.courseId}#p-${p.id}"><ui:icon name="chevron-left"/>练习列表</a>
             <c:choose>
                 <c:when test="${draft}">
-                    <form method="post" action="${ctx}/teacher/practices/delete" data-confirm="确定删除这份草稿吗？试卷里的题会一起移除（题库里的题不受影响）。">
+                    <form method="post" action="${ctx}/teacher/practices/delete" data-confirm="确定删除这份草稿吗？试卷里的题会一起移除（题库里的题不受影响）。"><ui:csrf/>
                         <input type="hidden" name="id" value="${p.id}">
                         <button class="btn btn-ghost is-danger" type="submit"><ui:icon name="trash-2"/>删除草稿</button>
                     </form>
                     <form method="post" action="${ctx}/teacher/practices/publish"
-                          data-confirm="发布后选课学生就能看到并作答。题目内容会存一份快照，之后在题库里改题不影响这次练习。确定发布吗？">
+                          data-confirm="发布后选课学生就能看到并作答。题目内容会存一份快照，之后在题库里改题不影响这次练习。确定发布吗？"><ui:csrf/>
                         <input type="hidden" name="id" value="${p.id}">
                         <button class="btn btn-primary" type="submit"><ui:icon name="send"/>发布练习</button>
                     </form>
                 </c:when>
                 <c:when test="${p.withdrawable}">
                     <form method="post" action="${ctx}/teacher/practices/withdraw"
-                          data-confirm="撤回后学生暂时看不到这次练习，试卷可以重新修改，之后再发布。确定撤回吗？">
+                          data-confirm="撤回后学生暂时看不到这次练习，试卷可以重新修改，之后再发布。确定撤回吗？"><ui:csrf/>
                         <input type="hidden" name="id" value="${p.id}">
                         <button class="btn btn-secondary" type="submit"><ui:icon name="undo-2"/>撤回为草稿</button>
                     </form>
@@ -51,7 +51,7 @@
                 <div class="panel-header">
                     <h2 id="info-title">基本信息</h2>
                 </div>
-                <form class="form" method="post" action="${ctx}/teacher/practices/info" novalidate>
+                <form class="form" method="post" action="${ctx}/teacher/practices/info" novalidate><ui:csrf/>
                     <c:if test="${not empty infoError}">
                         <div class="alert alert-error" role="alert"><ui:icon name="circle-alert"/><span><c:out value="${infoError}"/></span></div>
                     </c:if>
@@ -97,7 +97,7 @@
                         </div>
                     </c:when>
                     <c:otherwise>
-                        <form id="scores-form" method="post" action="${ctx}/teacher/practices/scores">
+                        <form id="scores-form" method="post" action="${ctx}/teacher/practices/scores"><ui:csrf/>
                             <input type="hidden" name="id" value="${p.id}">
                         </form>
                         <div class="table-wrap">
@@ -130,13 +130,13 @@
                                         </td>
                                         <td>
                                             <div class="row-actions is-nowrap">
-                                                <form method="post" action="${ctx}/teacher/practices/move">
+                                                <form method="post" action="${ctx}/teacher/practices/move"><ui:csrf/>
                                                     <input type="hidden" name="id" value="${p.id}">
                                                     <input type="hidden" name="seq" value="${r.seq}">
                                                     <button class="btn btn-ghost btn-sm btn-icon" type="submit" name="dir" value="up" ${st.first ? 'disabled' : ''} aria-label="第 ${r.seq} 题上移" title="上移"><ui:icon name="arrow-up" cls="icon-sm"/></button>
                                                     <button class="btn btn-ghost btn-sm btn-icon" type="submit" name="dir" value="down" ${st.last ? 'disabled' : ''} aria-label="第 ${r.seq} 题下移" title="下移"><ui:icon name="arrow-down" cls="icon-sm"/></button>
                                                 </form>
-                                                <form method="post" action="${ctx}/teacher/practices/remove">
+                                                <form method="post" action="${ctx}/teacher/practices/remove"><ui:csrf/>
                                                     <input type="hidden" name="id" value="${p.id}">
                                                     <input type="hidden" name="seq" value="${r.seq}">
                                                     <button class="btn btn-ghost btn-sm is-danger" type="submit"><ui:icon name="x" cls="icon-sm"/>移除</button>

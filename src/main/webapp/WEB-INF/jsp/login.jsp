@@ -15,7 +15,7 @@
     </section>
 
     <main class="auth-main">
-        <form class="auth-form" method="post" action="${ctx}/login">
+        <form class="auth-form" method="post" action="${ctx}/login"><ui:csrf/>
             <header>
                 <h2>登录</h2>
                 <p class="muted">账号由管理员创建。忘记密码请联系管理员重置。</p>

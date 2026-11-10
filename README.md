@@ -33,7 +33,7 @@ Java Web 课程设计：教师维护题库、组卷发布练习；学生在线�
 
 演示账号（密码都是 `123456`）：`admin`（管理员）、`teacher1` / `teacher2`（教师）、`student1` / `student2`（学生）。
 
-已有旧版本的库、不想重建时，执行 `mysql -uroot -p < sql/upgrade-m6.sql`，只加 M6 的专项练习记录表。
+已有旧版本的库、不想重建时，执行 `mysql -uroot -p < sql/upgrade-m6.sql`（只加 M6 的专项练习记录表）和 `mysql -uroot -p < sql/upgrade-password.sql`（用户表加“登录后必须先改密码”标记）。
 
 ### 演示路线
 
@@ -66,6 +66,7 @@ AI 是可关闭的增强层，所有 AI 产出都先进“建议”或“待审�
 | 统计与导出 | 教师“统计与导出” | 按课程看练习正确率（含每题）、全班知识点掌握度、高频错题；导出一个三工作表的 Excel |
 | 专项练习 | 学生“掌握度”每行的“专项练习” | 从这个知识点抽已启用的客观题，一轮 `DRILL_SIZE` 道（默认 5）：没做过的 → 错过的 → 其余，难度从比当前水平高一级的开始；不出还在没截止练习里的题；答错进错题本，结果计入掌握度 |
 | 用户管理 | 管理员“用户管理” | 新建账号、改姓名、停用 / 启用、重置密码（初始密码 `DEFAULT_PASSWORD`，默认 123456）；不能停用自己 |
+| 账号安全 | 侧栏“修改密码”、登录页 | 新建或被重置的账号登录后必须先改密码（8–64 位，含字母和数字）；同一用户名连错 5 次锁 10 分钟；所有 POST 带 CSRF 令牌，退出登录只收 POST |
 
 在 `setenv.sh` 里配置：
 
@@ -85,7 +86,7 @@ mvn test              # 只跑单元测试
 
 ```
 pom.xml                         packaging=war，目标版本 Java 17
-sql/schema.sql, demo-data.sql   建表与演示数据；upgrade-m6.sql 给已有的库加 M6 的表
+sql/schema.sql, demo-data.sql   建表与演示数据；upgrade-m6.sql、upgrade-password.sql 给已有的库补表和列
 docs/report/                    课程设计报告（Markdown，图用 mermaid）
 docs/samples/                   Excel 导入示例文件
 scripts/run-tomcat.sh           本地一键启动
@@ -112,6 +113,7 @@ src/main/webapp/static/         css / js
 - 配置和密钥只从环境变量（或本地 `app.properties`）读取，仓库里不出现任何密钥。
 - 当前用户 id 一律从 Session 取；按 id 查、改、删时在 SQL 里同时校验数据归属。
 - 全部使用 PreparedStatement，连接用 try-with-resources 关闭；事务用 `TxManager.inTx(...)`。
+- 写操作一律 POST，并带 CSRF 令牌：表单里放 `<ui:csrf/>`，AJAX 用 `app.js` 的 `api()`（自动带 `X-CSRF-Token`）；`CsrfFilter` 统一校验。
 - 业务错误抛 `BizException`，由 ExceptionFilter 统一处理：AJAX 请求返回 `{code, msg, data}` JSON，页面请求跳错误页。
 
 ## 里程碑

@@ -6,7 +6,7 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<form method="post" action="${ctx}/teacher/knowledge-points/move">
+<form method="post" action="${ctx}/teacher/knowledge-points/move"><ui:csrf/>
     <input type="hidden" name="id" value="${kp.id}">
     <button class="btn btn-ghost btn-sm btn-icon" type="submit" name="dir" value="up" ${first ? 'disabled' : ''}
             aria-label="上移“${fn:escapeXml(kp.name)}”" title="上移"><ui:icon name="arrow-up" cls="icon-sm"/></button>
@@ -16,7 +16,7 @@
 <details class="pop">
     <summary class="btn btn-ghost btn-sm"><ui:icon name="pencil" cls="icon-sm"/>改名</summary>
     <div class="pop-body">
-        <form class="form" method="post" action="${ctx}/teacher/knowledge-points/rename">
+        <form class="form" method="post" action="${ctx}/teacher/knowledge-points/rename"><ui:csrf/>
             <input type="hidden" name="id" value="${kp.id}">
             <div class="field">
                 <label for="rename-${kp.id}">新名称</label>
@@ -29,7 +29,7 @@
         </form>
     </div>
 </details>
-<form method="post" action="${ctx}/teacher/knowledge-points/delete" data-confirm="确定删除知识点“${fn:escapeXml(kp.name)}”吗？">
+<form method="post" action="${ctx}/teacher/knowledge-points/delete" data-confirm="确定删除知识点“${fn:escapeXml(kp.name)}”吗？"><ui:csrf/>
     <input type="hidden" name="id" value="${kp.id}">
     <button class="btn btn-ghost btn-sm is-danger" type="submit"><ui:icon name="trash-2" cls="icon-sm"/>删除</button>
 </form>

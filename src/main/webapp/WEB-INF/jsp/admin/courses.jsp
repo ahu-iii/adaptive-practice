@@ -50,7 +50,7 @@
                                     <div class="row-actions">
                                         <a class="btn btn-ghost btn-sm" href="${ctx}/admin/courses/edit?id=${c.id}"><ui:icon name="pencil" cls="icon-sm"/>编辑</a>
                                         <form method="post" action="${ctx}/admin/courses/delete"
-                                              data-confirm="确定删除课程“${fn:escapeXml(c.name)}”吗？">
+                                              data-confirm="确定删除课程“${fn:escapeXml(c.name)}”吗？"><ui:csrf/>
                                             <input type="hidden" name="id" value="${c.id}">
                                             <button class="btn btn-ghost btn-sm is-danger" type="submit"><ui:icon name="trash-2" cls="icon-sm"/>删除</button>
                                         </form>

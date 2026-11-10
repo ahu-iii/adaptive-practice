@@ -11,6 +11,8 @@ public class User {
     private String realName;
     private Role role;
     private UserStatus status;
+    /** 还在用初始密码（新建或被管理员重置后），登录后必须先改密码。 */
+    private boolean mustChangePassword;
     private LocalDateTime createdAt;
     /** 用户管理列表用：教师是任教的课程数，学生是选课数，管理员为 0。 */
     private int courseCount;
@@ -73,6 +75,14 @@ public class User {
 
     public void setStatus(UserStatus status) {
         this.status = status;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -75,7 +75,7 @@
                     <span>难度 ${q.difficultyLabel}</span>
                 </div>
                 <div class="stem rich" id="drill-stem"><c:out value="${q.stem}"/></div>
-                <form class="review-form" method="post" action="${ctx}/student/drill">
+                <form class="review-form" method="post" action="${ctx}/student/drill"><ui:csrf/>
                     <input type="hidden" name="questionId" value="${q.id}">
                     <ui:answerFields q="${current.paper}" name="answer" editable="${true}" labelledby="drill-stem"/>
                     <div class="form-actions">
@@ -123,7 +123,7 @@
                         </tbody>
                     </table>
                 </div>
-                <form class="form-actions" method="post" action="${ctx}/student/drill/start">
+                <form class="form-actions" method="post" action="${ctx}/student/drill/start"><ui:csrf/>
                     <input type="hidden" name="courseId" value="${drill.courseId}">
                     <input type="hidden" name="kpId" value="${drill.kpId}">
                     <button class="btn btn-primary" type="submit"><ui:icon name="shuffle" cls="icon-sm"/>再练一轮</button>

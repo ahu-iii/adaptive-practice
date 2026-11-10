@@ -20,7 +20,7 @@
         </c:when>
         <c:otherwise>
             <section class="panel form-narrow">
-                <form class="form" method="post" action="${ctx}/teacher/practices/create" novalidate>
+                <form class="form" method="post" action="${ctx}/teacher/practices/create" novalidate><ui:csrf/>
                     <c:if test="${not empty error}">
                         <div class="alert alert-error" role="alert"><ui:icon name="circle-alert"/><span><c:out value="${error}"/></span></div>
                     </c:if>

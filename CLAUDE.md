@@ -56,6 +56,8 @@ mysql -uroot -p < sql/schema.sql && mysql -uroot -p < sql/demo-data.sql   # 会�
 - JDK 17、Tomcat 10.1、**只用 jakarta.\***（不要 javax.\*）、JSTL 3（`jakarta.tags.core`）、MySQL 8 utf8mb4、HikariCP、Gson、POI、jBCrypt、JUnit 5。
 - 分层：`controller/*Servlet`（取参数 → 调 Service → 转发 JSP 或返回 JSON）→ `service/`（业务规则、状态校验、事务边界）→ `dao/`（一张表一个 DAO，JDBC）。实体和枚举放 `model/`。
 - 全部 `PreparedStatement`；连接用 try-with-resources；事务用 `TxManager.inTx(...)`；配置用 `Env.get/require/getBoolean/getInt`；当前用户用 `WebUtil.currentUser(req)`。
+- 写操作只用 POST，`CsrfFilter` 校验令牌：每个 POST 表单里放 `<ui:csrf/>`，AJAX 一律走 `app.js` 的 `api()`。Filter 顺序 Encoding → Exception → Auth → Csrf → Role。
+- 新建或被重置密码的账号 `must_change_password=1`，`AuthFilter` 只放行 `/account/password` 和 `/logout`；演示账号是 0。登录限次在 `LoginThrottle`（内存，5 次锁 10 分钟），密码规则在 `PasswordRules`。
 - 业务错误抛 `BizException`；`ExceptionFilter` 对 AJAX 返回 `{code, msg, data}`（`JsonUtil.Result`），对页面请求跳错误页。
 - 仓库里不出现任何密钥，只从环境变量或本地 `app.properties` 读。
 - 纯规则写单元测试：判分、复习间隔、AI 输出校验、角色与路径判断（参考 `RoleTest`）。

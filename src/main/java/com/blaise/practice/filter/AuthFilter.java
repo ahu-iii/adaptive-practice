@@ -12,8 +12,10 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/** 第一层权限（URL 级）：未登录只能访问登录页和静态资源。 */
+/** 第一层权限（URL 级）：未登录只能访问登录页和静态资源；还在用初始密码的只能去改密码。 */
 public class AuthFilter extends HttpFilter {
+
+    public static final String PASSWORD_PATH = "/account/password";
 
     @Override
     protected void doFilter(HttpServletRequest req, HttpServletResponse resp, FilterChain chain)
@@ -24,7 +26,18 @@ public class AuthFilter extends HttpFilter {
             req.getSession().invalidate();
             user = null;
         }
-        if (isPublic(WebUtil.pathOf(req)) || user != null) {
+        String path = WebUtil.pathOf(req);
+        // 还在用初始密码：除了改密码页和退出，哪里都去不了
+        if (user != null && user.isMustChangePassword() && !allowedBeforePasswordChange(path)) {
+            if (WebUtil.isAjax(req)) {
+                JsonUtil.write(resp, HttpServletResponse.SC_FORBIDDEN,
+                        JsonUtil.Result.fail(403, "请先修改初始密码"));
+            } else {
+                resp.sendRedirect(req.getContextPath() + PASSWORD_PATH);
+            }
+            return;
+        }
+        if (isPublic(path) || user != null) {
             chain.doFilter(req, resp);
             return;
         }
@@ -37,6 +50,15 @@ public class AuthFilter extends HttpFilter {
     }
 
     static boolean isPublic(String path) {
-        return path.equals("/login") || path.startsWith("/static/") || path.equals("/favicon.ico");
+        return path.equals("/login") || isStatic(path);
+    }
+
+    static boolean isStatic(String path) {
+        return path.startsWith("/static/") || path.equals("/favicon.ico");
+    }
+
+    /** 必须先改密码的用户能访问的路径。 */
+    static boolean allowedBeforePasswordChange(String path) {
+        return path.equals(PASSWORD_PATH) || path.equals("/logout") || isStatic(path);
     }
 }

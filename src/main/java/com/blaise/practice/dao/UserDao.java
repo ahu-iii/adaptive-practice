@@ -19,7 +19,7 @@ import java.util.List;
 public class UserDao {
 
     private static final String COLUMNS =
-            "id, username, password_hash, real_name, role, status, created_at";
+            "id, username, password_hash, real_name, role, status, must_change_password, created_at";
 
     public User findByUsername(String username) throws SQLException {
         String sql = "SELECT " + COLUMNS + " FROM `user` WHERE username = ?";
@@ -110,9 +110,10 @@ public class UserDao {
         }
     }
 
-    /** 新建账号，返回 id。用户名重复由唯一键拦下（调用方先查一次给出友好提示）。 */
+    /** 新建账号（用初始密码，首次登录要改），返回 id。用户名重复由唯一键拦下（调用方先查一次给出友好提示）。 */
     public long insert(User u) throws SQLException {
-        String sql = "INSERT INTO `user` (username, password_hash, real_name, role, status) VALUES (?, ?, ?, ?, 'ACTIVE')";
+        String sql = "INSERT INTO `user` (username, password_hash, real_name, role, status, must_change_password)"
+                + " VALUES (?, ?, ?, ?, 'ACTIVE', 1)";
         try (Connection conn = DbUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, u.getUsername());
@@ -135,8 +136,16 @@ public class UserDao {
         return update("UPDATE `user` SET status = ? WHERE id = ?", status.name(), id);
     }
 
-    public int updatePassword(long id, String passwordHash) throws SQLException {
-        return update("UPDATE `user` SET password_hash = ? WHERE id = ?", passwordHash, id);
+    /** mustChange：管理员重置为初始密码时为 true，用户自己改密码时为 false。 */
+    public int updatePassword(long id, String passwordHash, boolean mustChange) throws SQLException {
+        String sql = "UPDATE `user` SET password_hash = ?, must_change_password = ? WHERE id = ?";
+        try (Connection conn = DbUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, passwordHash);
+            ps.setBoolean(2, mustChange);
+            ps.setLong(3, id);
+            return ps.executeUpdate();
+        }
     }
 
     private int update(String sql, Object value, long id) throws SQLException {
@@ -162,6 +171,7 @@ public class UserDao {
         u.setRealName(rs.getString("real_name"));
         u.setRole(Role.valueOf(rs.getString("role")));
         u.setStatus(UserStatus.valueOf(rs.getString("status")));
+        u.setMustChangePassword(rs.getBoolean("must_change_password"));
         Timestamp createdAt = rs.getTimestamp("created_at");
         u.setCreatedAt(createdAt == null ? null : createdAt.toLocalDateTime());
         return u;

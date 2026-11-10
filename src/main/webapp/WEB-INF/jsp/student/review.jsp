@@ -74,7 +74,7 @@
                     <c:if test="${next.correctStreak > 0}"><span>已连续答对 <b>${next.correctStreak}</b> 次</span></c:if>
                 </div>
                 <div class="stem rich" id="review-stem"><c:out value="${q.stem}"/></div>
-                <form class="review-form" method="post" action="${ctx}/student/review">
+                <form class="review-form" method="post" action="${ctx}/student/review"><ui:csrf/>
                     <input type="hidden" name="id" value="${next.id}">
                     <ui:answerFields q="${queue.paper}" name="answer" editable="${true}" labelledby="review-stem"/>
                     <c:choose>

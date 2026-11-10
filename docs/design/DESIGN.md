@@ -99,7 +99,7 @@
 | 空状态 | `.empty` | 写明“这里会出现什么、怎么产生”，不只写“暂无数据” |
 | 筛选栏 | `.filter-bar.panel-toolbar` › `.field`（`.field-grow` 占满剩余宽度） | 放在列表面板顶部，用细线和下面的表格隔开，和列表是同一块面板（不要筛选一块、列表一块）；筛选后没有结果时，空状态也在这块面板里。下拉框按最长选项定宽，手机上两两一行。`select[data-autosubmit]` 选中即提交，`data-clear` 列出要一并清空的字段 |
 | 分页 | `<ui:pager page="${page}" path="/teacher/questions" unit="道"/>` | 保留当前查询参数，只换 `page` |
-| 行内操作 | `.row-actions`，删除、停用用 `.btn-ghost.is-danger` | 写操作是 POST 表单；`form[data-confirm]` 提交前确认。`.is-danger` 平时和其他行内按钮一样是灰色，悬停才变红，确认框里的确认按钮是红色——列表每行都有删除时，不让一列红字压过内容 |
+| 行内操作 | `.row-actions`，删除、停用用 `.btn-ghost.is-danger` | 写操作是 POST 表单，里面放 `<ui:csrf/>`；`form[data-confirm]` 提交前确认。`.is-danger` 平时和其他行内按钮一样是灰色，悬停才变红，确认框里的确认按钮是红色——列表每行都有删除时，不让一列红字压过内容 |
 | 确认对话框 | `form[data-confirm="提示文字"]`（app.js 生成 `dialog.dialog`） | 不用浏览器原生 `confirm()`（有的环境会直接屏蔽，按钮像没反应）；确认按钮沿用被点按钮的文字，危险按钮（`.is-danger` / `.btn-danger`）触发时确认按钮是红色、默认聚焦“取消” |
 | 说明弹出层 | `<ui:help label="掌握度怎么算">…</ui:help>`（`details.pop.pop-help`，问号图标按钮） | 放在 `.title-row` 里紧跟标题。规则、公式、统计口径都放这里，点开才看；同一条规则全站只在最相关的一页出现一次 |
 | 弹出小表单 | `details.pop` › `summary` + `.pop-body` | 改名、加子项这类一两个字段的操作；同时只开一个，Esc 关闭，小屏改为行内展开 |

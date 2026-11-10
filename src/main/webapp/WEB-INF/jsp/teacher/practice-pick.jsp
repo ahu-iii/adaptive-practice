@@ -63,7 +63,7 @@
                 </div>
             </c:when>
             <c:otherwise>
-                <form method="post" action="${ctx}/teacher/practices/add" data-pick-form>
+                <form method="post" action="${ctx}/teacher/practices/add" data-pick-form><ui:csrf/>
                     <input type="hidden" name="id" value="${p.id}">
                     <input type="hidden" name="back" value="<c:out value='${back}'/>">
                     <div class="table-wrap">

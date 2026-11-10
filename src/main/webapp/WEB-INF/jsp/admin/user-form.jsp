@@ -6,12 +6,12 @@
     <header class="page-header">
         <div>
             <h1>新建用户</h1>
-            <p>初始密码是 ${defaultPassword}。建好后到“课程管理”里加进选课名单或指定任课。</p>
+            <p>初始密码是 ${defaultPassword}，第一次登录要先改密码。建好后到“课程管理”里加进选课名单或指定任课。</p>
         </div>
     </header>
 
     <section class="panel form-narrow">
-        <form class="form" method="post" action="${ctx}/admin/users/create">
+        <form class="form" method="post" action="${ctx}/admin/users/create"><ui:csrf/>
             <c:if test="${not empty error}">
                 <div class="alert alert-error" role="alert"><ui:icon name="circle-alert"/><span><c:out value="${error}"/></span></div>
             </c:if>

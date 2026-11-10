@@ -1,14 +1,20 @@
 /**
  * 统一的 AJAX 封装：带上 X-Requested-With，让 ExceptionFilter / AuthFilter 返回 JSON；
+ * 带上页面 <meta name="csrf-token"> 里的令牌，写请求由 CsrfFilter 校验；
  * 后端约定响应体为 {code, msg, data}，code 为 0 表示成功；失败时抛出的 Error 带上 code（即 HTTP 状态码），
  * 调用方可以区分“状态已变、不必重试”（如 409）和网络问题（code 为 0）。
  */
 async function api(url, options = {}) {
     let resp;
+    const csrf = document.querySelector('meta[name="csrf-token"]');
     try {
         resp = await fetch(url, {
             ...options,
-            headers: {'X-Requested-With': 'XMLHttpRequest', ...(options.headers || {})},
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                ...(csrf ? {'X-CSRF-Token': csrf.content} : {}),
+                ...(options.headers || {}),
+            },
         });
     } catch (e) {
         throw Object.assign(new Error('网络连接中断'), {code: 0});

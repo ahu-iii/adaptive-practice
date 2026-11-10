@@ -96,7 +96,7 @@
             <div class="grid-2">
                 <section class="panel">
                     <div class="panel-header"><h2>上传文件</h2></div>
-                    <form class="form" method="post" action="${ctx}/teacher/questions/import" enctype="multipart/form-data">
+                    <form class="form" method="post" action="${ctx}/teacher/questions/import" enctype="multipart/form-data"><ui:csrf/>
                         <div class="field">
                             <label for="courseId">导入到课程</label>
                             <select class="select" id="courseId" name="courseId" required>

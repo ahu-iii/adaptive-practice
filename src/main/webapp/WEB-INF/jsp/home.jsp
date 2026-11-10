@@ -61,7 +61,7 @@
                                                         <span><c:out value="${p.title}"/></span>
                                                         <span class="cell-sub"><c:out value="${p.courseName}"/> · ${p.questionCount} 题 · ${p.endAtText} 截止</span>
                                                     </span>
-                                                    <form method="post" action="${ctx}/student/practices/start">
+                                                    <form method="post" action="${ctx}/student/practices/start"><ui:csrf/>
                                                         <input type="hidden" name="id" value="${p.id}">
                                                         <button class="btn btn-primary btn-sm" type="submit">开始作答</button>
                                                     </form>

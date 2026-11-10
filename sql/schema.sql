@@ -17,6 +17,7 @@ CREATE TABLE `user` (
     real_name     VARCHAR(50)  NOT NULL,
     role          ENUM ('ADMIN','TEACHER','STUDENT') NOT NULL,
     status        ENUM ('ACTIVE','DISABLED')         NOT NULL DEFAULT 'ACTIVE',
+    must_change_password TINYINT(1) NOT NULL DEFAULT 0 COMMENT '还在用初始密码（新建或被重置），登录后必须先改',
     created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uk_user_username (username)

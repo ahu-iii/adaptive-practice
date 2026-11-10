@@ -38,7 +38,7 @@
                     <p>选一级知识点时，子知识点也算在内。</p>
                 </div>
             </div>
-            <form class="form" method="post" action="${ctx}/teacher/practices/random" novalidate>
+            <form class="form" method="post" action="${ctx}/teacher/practices/random" novalidate><ui:csrf/>
                 <input type="hidden" name="id" value="${p.id}">
                 <div class="quota-list" data-quota-list>
                     <c:forEach var="qt" items="${quotas}" varStatus="st">

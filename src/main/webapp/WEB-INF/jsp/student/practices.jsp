@@ -89,7 +89,7 @@
                                                         <a class="btn btn-secondary btn-sm" href="${resultUrl}"><ui:icon name="arrow-right" cls="icon-sm"/>查看成绩</a>
                                                     </c:when>
                                                     <c:when test="${empty p.myStatus && p.open}">
-                                                        <form method="post" action="${ctx}/student/practices/start">
+                                                        <form method="post" action="${ctx}/student/practices/start"><ui:csrf/>
                                                             <input type="hidden" name="id" value="${p.id}">
                                                             <button class="btn btn-primary btn-sm" type="submit"><ui:icon name="pencil" cls="icon-sm"/>开始作答</button>
                                                         </form>

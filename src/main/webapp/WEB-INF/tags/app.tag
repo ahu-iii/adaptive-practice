@@ -12,6 +12,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%-- app.js 的 api() 把它放进 X-CSRF-Token 请求头 --%>
+    <meta name="csrf-token" content="${sessionScope.csrfToken}">
     <c:if test="${not empty refresh}"><meta http-equiv="refresh" content="${refresh}"></c:if>
     <title><c:out value="${title}"/> · 自适应练习与复习系统</title>
     <link rel="icon" href="${ctx}/static/img/favicon.svg?v=${applicationScope.assetVersion}" type="image/svg+xml">
@@ -27,7 +29,9 @@
     <aside class="sidebar">
         <a class="brand" href="${ctx}/">自适应练习与复习系统</a>
         <nav class="nav" aria-label="主导航">
+            <%-- 还没改初始密码时哪里都去不了（AuthFilter），菜单先不显示 --%>
             <c:choose>
+                <c:when test="${user.mustChangePassword}"></c:when>
                 <c:when test="${user.role == 'ADMIN'}">
                     <ui:navItem key="home" icon="house" label="首页" href="/admin/home" active="${active}"/>
                     <ui:navItem key="users" icon="users" label="用户管理" href="/admin/users" active="${active}"/>
@@ -65,7 +69,13 @@
                 </c:choose>
                 · <c:out value="${user.username}"/>
             </span>
-            <a href="${ctx}/logout"><ui:icon name="log-out" cls="icon-sm"/>退出登录</a>
+            <c:if test="${not user.mustChangePassword}">
+                <a href="${ctx}/account/password" ${active == 'password' ? 'aria-current="page"' : ''}><ui:icon name="lock" cls="icon-sm"/>修改密码</a>
+            </c:if>
+            <%-- 退出是写操作：POST + CSRF 令牌，不能是一个链接 --%>
+            <form method="post" action="${ctx}/logout"><ui:csrf/>
+                <button type="submit"><ui:icon name="log-out" cls="icon-sm"/>退出登录</button>
+            </form>
         </div>
     </aside>
     <main class="main">
