@@ -707,7 +707,12 @@ label.stem-cell { cursor: pointer; }
     white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .answer-cell.is-key .answer-cell-body { font-weight: 700; color: var(--ok); }
-.answer-cell-body.is-blank { font: 600 var(--text-lg)/1.6 var(--font-sans); color: var(--pen); }
+/* 未作答：和答案同一套宋体、同字号，用浅墨色写在一条空的答题横线上；对错交给标签旁的红叉，不再整句标红 */
+.answer-cell-body.is-blank {
+    justify-self: start; min-width: 8em; padding-bottom: 2px;
+    font-weight: 400; color: var(--ink-3);
+    border-bottom: 1px dashed var(--line-strong);
+}
 
 /* ---------- 学生作答 ---------- */
 /* 左边试题，右边答题卡（贴顶，滚动时倒计时一直看得到）；窄屏答题卡放到试题上方 */
