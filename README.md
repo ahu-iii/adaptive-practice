@@ -80,6 +80,7 @@ AI 是可关闭的增强层，所有 AI 产出都先进“建议”或“待审�
 ```bash
 mvn clean package     # 编译、跑单元测试、生成 target/adaptive-practice.war
 mvn test              # 只跑单元测试
+scripts/run-it.sh     # 带数据库的集成测试（13 个场景），用单独的 adaptive_practice_test 库，不碰开发库
 ```
 
 ## 目录结构
@@ -115,6 +116,18 @@ src/main/webapp/static/         css / js
 - 全部使用 PreparedStatement，连接用 try-with-resources 关闭；事务用 `TxManager.inTx(...)`。
 - 写操作一律 POST，并带 CSRF 令牌：表单里放 `<ui:csrf/>`，AJAX 用 `app.js` 的 `api()`（自动带 `X-CSRF-Token`）；`CsrfFilter` 统一校验。
 - 业务错误抛 `BizException`，由 ExceptionFilter 统一处理：AJAX 请求返回 `{code, msg, data}` JSON，页面请求跳错误页。
+
+## 集成测试
+
+`scripts/run-it.sh`（或先 `source setenv.sh` 再 `mvn -Pit test`）连真实的 MySQL，走真实的 Service、DAO 和事务。数据库账号读 `setenv.sh`，库名在 `DB_URL` 的库名后面加 `_test`；每次运行按 `sql/schema.sql` 把测试库删掉重建，每个测试前清空所有表、重新放一份最小数据。账号需要有建库和建触发器的权限。AI 在这个 profile 里强制关闭。
+
+| 测试类 | 场景 |
+|---|---|
+| `SubmitRaceIT` | 8 个线程同时点“开始作答”只有一条作答记录；8 个线程同时交卷只成功一次、其余 409、错题只记一次；手动交卷和自动交卷撞车只有一方成功 |
+| `GradingTransactionIT` | 交卷判分的分数和错题本；判分中途出错（用触发器让写错题本失败）整个事务回滚、答卷回到作答中；交卷后自动保存被拒绝；到截止时间定时任务自动交卷并出分，再跑一轮不重复判分 |
+| `AccessControlIT` | 教师乙看、改、停用、删除教师甲的题都是 404；教师乙动不了教师甲的练习，也不能把甲的题加进自己的试卷；没选课的学生什么都看不到；学生拿不到别人的成绩；截止前的成绩页数据不含答案、解析和对错；发布后改题不影响已发布的试卷 |
+
+只跑一组：`scripts/run-it.sh -Dtest=SubmitRaceIT`。每个场景跑完在控制台打一行“通过 / 失败 + 场景名”。
 
 ## 里程碑
 

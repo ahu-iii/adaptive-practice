@@ -19,15 +19,20 @@ public final class DbUtil {
     }
 
     public static synchronized void init() {
+        init(Env.require("DB_URL"), Env.require("DB_USER"), Env.get("DB_PASSWORD", ""));
+    }
+
+    /** 指定连接参数初始化。集成测试用它连到单独的测试库，不受环境变量里 DB_URL 的影响。 */
+    public static synchronized void init(String url, String user, String password) {
         if (dataSource != null) {
             return;
         }
         HikariConfig config = new HikariConfig();
         // 驱动在 WEB-INF/lib 里，Tomcat 下 DriverManager 不一定能自动发现，显式指定
         config.setDriverClassName("com.mysql.cj.jdbc.Driver");
-        config.setJdbcUrl(Env.require("DB_URL"));
-        config.setUsername(Env.require("DB_USER"));
-        config.setPassword(Env.get("DB_PASSWORD", ""));
+        config.setJdbcUrl(url);
+        config.setUsername(user);
+        config.setPassword(password);
         config.setMaximumPoolSize(Env.getInt("DB_POOL_SIZE", 10));
         config.setPoolName("practice-pool");
         dataSource = new HikariDataSource(config);

@@ -132,4 +132,33 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!--
+            带数据库的集成测试（*IT.java）：mvn -Pit test，或者 scripts/run-it.sh（会先读 setenv.sh）。
+            连的是单独的 adaptive_practice_test 库，每次运行按 sql/schema.sql 重建，不碰开发库。
+            平时的 mvn test / package 不跑它们（surefire 默认只认 *Test.java）。
+        -->
+        <profile>
+            <id>it</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <includes>
+                                <include>**/*IT.java</include>
+                            </includes>
+                            <trimStackTrace>true</trimStackTrace>
+                            <environmentVariables>
+                                <!-- 测试数据不能发给真实的大模型 -->
+                                <AI_ENABLED>false</AI_ENABLED>
+                            </environmentVariables>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

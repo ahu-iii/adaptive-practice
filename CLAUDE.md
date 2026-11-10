@@ -45,6 +45,7 @@ M6 已完成：教师统计与导出（`StatsService` / `StatsDao`，全班掌�
 ```bash
 mvn clean package            # 编译、跑测试、生成 target/adaptive-practice.war
 mvn test                     # 只跑单元测试
+scripts/run-it.sh            # 带数据库的集成测试（*IT.java，mvn -Pit test），用 adaptive_practice_test 库，每次重建
 scripts/run-tomcat.sh        # 打包并在项目内独立 Tomcat（.tomcat/）运行：http://localhost:8090/adaptive-practice/
 mysql -uroot -p < sql/schema.sql && mysql -uroot -p < sql/demo-data.sql   # 会删除并重建 adaptive_practice 库
 ```
@@ -60,6 +61,7 @@ mysql -uroot -p < sql/schema.sql && mysql -uroot -p < sql/demo-data.sql   # 会�
 - 新建或被重置密码的账号 `must_change_password=1`，`AuthFilter` 只放行 `/account/password` 和 `/logout`；演示账号是 0。登录限次在 `LoginThrottle`（内存，5 次锁 10 分钟），密码规则在 `PasswordRules`。
 - 业务错误抛 `BizException`；`ExceptionFilter` 对 AJAX 返回 `{code, msg, data}`（`JsonUtil.Result`），对页面请求跳错误页。
 - 仓库里不出现任何密钥，只从环境变量或本地 `app.properties` 读。
+- 涉及事务、并发、数据归属的改动，在 `src/test/java/.../service/*IT.java` 里加集成测试（基类 `DbIntegration` 负责建库和测试数据）。
 - 纯规则写单元测试：判分、复习间隔、AI 输出校验、角色与路径判断（参考 `RoleTest`）。
 - 每完成一个模块提交一次，提交信息用中文写清楚做了什么，报告会引用开发过程。
 - 文档、注释、界面文案都用中文。
