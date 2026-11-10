@@ -686,6 +686,28 @@ label.stem-cell { cursor: pointer; }
 .answer-key { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2); }
 .answer-key-label { font-size: var(--text-sm); color: var(--ink-2); }
 .answer-key-text { font-weight: 600; color: var(--ok); white-space: pre-line; }
+/* 错题本：我的答案和正确答案左右对照，窄屏上下排。每栏上面标签，下面答案正文；
+   答案用和题干一样的宋体、放大，一个词的答案也一眼看得到。我的答案打红叉，正确答案用绿色 */
+.answer-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+@media (max-width: 640px) { .answer-compare { grid-template-columns: minmax(0, 1fr); } }
+.answer-cell {
+    display: grid; align-content: start; gap: var(--sp-2);
+    padding: var(--sp-3) var(--sp-4) var(--sp-4);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+}
+.answer-cell.is-key { background: var(--ok-bg); border-color: transparent; }
+.answer-cell-head {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2);
+    min-height: 24px; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2);
+}
+.answer-cell.is-key .answer-cell-head { color: var(--ok); }
+.answer-cell-head .pen-mark { width: 22px; height: 22px; }
+.answer-cell-body {
+    font: 500 var(--text-xl)/1.6 var(--font-song); color: var(--ink);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.answer-cell.is-key .answer-cell-body { font-weight: 700; color: var(--ok); }
+.answer-cell-body.is-blank { font: 600 var(--text-lg)/1.6 var(--font-sans); color: var(--pen); }
 
 /* ---------- 学生作答 ---------- */
 /* 左边试题，右边答题卡（贴顶，滚动时倒计时一直看得到）；窄屏答题卡放到试题上方 */

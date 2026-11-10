@@ -3,6 +3,7 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="sprite" value="${ctx}/static/icons/sprite.svg?v=${applicationScope.assetVersion}"/>
 <%-- 错题本：locked 的题（还在没截止的练习里）答案和解析已在 WrongBookService 里清掉，这里只显示提示 --%>
 <ui:app title="错题本" active="wrongbook">
     <header class="page-header">
@@ -105,21 +106,26 @@
                                     </ul>
                                 </c:when>
                             </c:choose>
-                            <c:if test="${not empty mine}">
-                                <div class="my-answer">
-                                    <c:choose>
-                                        <c:when test="${mine.blank}">
-                                            <span class="answer-key-label">我的答案</span><span class="verdict-wrong">未作答</span>
-                                        </c:when>
-                                        <%-- 选择 / 判断题的选择已经标在选项上，这里只写是哪一次 --%>
-                                        <c:when test="${q.type.choice || q.type == 'JUDGE'}">
-                                            <span class="answer-key-label">最近一次答错</span>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <span class="answer-key-label">我的答案</span><span class="my-answer-text"><c:out value="${mine.text}"/></span>
-                                        </c:otherwise>
-                                    </c:choose>
-                                    <span class="muted"><c:out value="${mine.whenText}"/></span>
+                            <%-- 我的答案和正确答案左右对照（窄屏上下）。选择 / 判断题作答过的，选择已经批改在选项上，不再重复 --%>
+                            <c:set var="compare" value="${not empty mine && (mine.blank || !(q.type.choice || q.type == 'JUDGE'))}"/>
+                            <c:if test="${compare}">
+                                <div class="answer-compare">
+                                    <div class="answer-cell is-mine">
+                                        <div class="answer-cell-head">
+                                            <span>我的答案</span>
+                                            <c:if test="${not w.locked}"><svg class="pen-mark" role="img" aria-label="答错"><use href="${sprite}#pen-cross"/></svg></c:if>
+                                        </div>
+                                        <c:choose>
+                                            <c:when test="${mine.blank}"><div class="answer-cell-body is-blank">未作答</div></c:when>
+                                            <c:otherwise><div class="answer-cell-body"><c:out value="${mine.text}"/></div></c:otherwise>
+                                        </c:choose>
+                                    </div>
+                                    <c:if test="${not w.locked}">
+                                        <div class="answer-cell is-key">
+                                            <div class="answer-cell-head"><span>${q.type == 'SHORT' ? '参考答案' : '正确答案'}</span></div>
+                                            <div class="answer-cell-body rich"><c:out value="${q.answerText}"/></div>
+                                        </div>
+                                    </c:if>
                                 </div>
                             </c:if>
                             <c:choose>
@@ -127,10 +133,12 @@
                                     <p class="hint"><ui:icon name="lock" cls="icon-sm"/> 所在练习尚未截止，截止后显示答案与解析。</p>
                                 </c:when>
                                 <c:otherwise>
-                                    <div class="answer-key">
-                                        <span class="answer-key-label">正确答案</span>
-                                        <span class="answer-key-text rich"><c:out value="${q.answerText}"/></span>
-                                    </div>
+                                    <c:if test="${not compare}">
+                                        <div class="answer-key">
+                                            <span class="answer-key-label">正确答案</span>
+                                            <span class="answer-key-text rich"><c:out value="${q.answerText}"/></span>
+                                        </div>
+                                    </c:if>
                                     <c:if test="${not empty q.analysis}"><div class="hint">解析：<span class="rich"><c:out value="${q.analysis}"/></span></div></c:if>
                                     <%-- AI 错因分析：分析结果会讲到正确答案，和答案一样只在练习截止后显示（WrongItem.redact 已在服务端清掉）；AI 关掉时整块不显示 --%>
                                     <c:choose>

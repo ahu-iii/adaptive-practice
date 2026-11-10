@@ -40,7 +40,6 @@ class WrongBookAnswerIT extends DbIntegration {
         WrongItem multi = mine.get(Q_MULTI);
         assertNotNull(multi.getLastAnswer());
         assertEquals(Set.of("A"), multi.getLastAnswer().getChosenKeys());
-        assertTrue(multi.getLastAnswer().getWhenText().endsWith("练习《第一次练习》"), multi.getLastAnswer().getWhenText());
         assertTrue(multi.isLocked());
         assertEquals(Set.of(), multi.getKeyKeys(), "练习没截止，不能借选项上的勾带出正确答案");
         assertEquals("错", mine.get(Q_JUDGE).getLastAnswer().getText());
@@ -72,7 +71,7 @@ class WrongBookAnswerIT extends DbIntegration {
         WrongItemDao.LastWrong last = dao.findLatestWrongAnswers(STUDENT_1, List.of(Q_MULTI, Q_JUDGE)).get(Q_MULTI);
         assertEquals("B,C", last.answer(), "答对的那次（A,C）和学生 2 的（C）不算");
         assertEquals("DRILL", last.source());
-        assertEquals("专项练习", wrongBookOf(STUDENT_1).get(Q_MULTI).getLastAnswer().getWhenText().substring(8));
+        assertEquals(Set.of("B", "C"), wrongBookOf(STUDENT_1).get(Q_MULTI).getLastAnswer().getChosenKeys());
         assertEquals("B,C", dao.findLatestWrongAnswer(STUDENT_1, Q_MULTI), "AI 错因分析用的也是这一次");
 
         assertNull(dao.findLatestWrongAnswers(STUDENT_2, List.of(Q_JUDGE)).get(Q_JUDGE), "学生 2 没做错过这道题");

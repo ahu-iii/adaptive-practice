@@ -348,20 +348,19 @@ public class WrongItemDao {
         }
         String in = String.join(",", java.util.Collections.nCopies(questionIds.size(), "?"));
         String sql = """
-                SELECT question_id, answer, at, source, practice_title FROM (
+                SELECT question_id, answer, at, source FROM (
                     SELECT e.*, ROW_NUMBER() OVER (PARTITION BY question_id ORDER BY at DESC, prio) AS rn FROM (
-                        SELECT ar.question_id, ar.answer, s.submitted_at AS at, 'PRACTICE' AS source, p.title AS practice_title, 1 AS prio
+                        SELECT ar.question_id, ar.answer, s.submitted_at AS at, 'PRACTICE' AS source, 1 AS prio
                         FROM answer_record ar
                         JOIN submission s ON s.id = ar.submission_id
-                        JOIN practice p ON p.id = s.practice_id
                         WHERE s.student_id = ? AND ar.is_correct = 0 AND ar.question_id IN (%1$s)
                         UNION ALL
-                        SELECT w.question_id, r.answer, r.created_at, 'REVIEW', NULL, 2
+                        SELECT w.question_id, r.answer, r.created_at, 'REVIEW', 2
                         FROM review_log r
                         JOIN wrong_item w ON w.id = r.wrong_item_id
                         WHERE w.student_id = ? AND r.is_correct = 0 AND w.question_id IN (%1$s)
                         UNION ALL
-                        SELECT d.question_id, d.answer, d.created_at, 'DRILL', NULL, 3
+                        SELECT d.question_id, d.answer, d.created_at, 'DRILL', 3
                         FROM drill_record d
                         WHERE d.student_id = ? AND d.is_correct = 0 AND d.question_id IN (%1$s)
                     ) e
@@ -379,7 +378,7 @@ public class WrongItemDao {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     result.put(rs.getLong("question_id"), new LastWrong(rs.getString("answer"),
-                            rs.getObject("at", LocalDateTime.class), rs.getString("source"), rs.getString("practice_title")));
+                            rs.getObject("at", LocalDateTime.class), rs.getString("source")));
                 }
             }
         }
@@ -389,10 +388,9 @@ public class WrongItemDao {
     /**
      * 最近一次答错。answer 为空表示没作答或点了“不会”。
      *
-     * @param source        PRACTICE / REVIEW / DRILL
-     * @param practiceTitle source 为 PRACTICE 时是练习标题
+     * @param source PRACTICE / REVIEW / DRILL
      */
-    public record LastWrong(String answer, LocalDateTime at, String source, String practiceTitle) {
+    public record LastWrong(String answer, LocalDateTime at, String source) {
     }
 
     private WrongItem findOne(String sql, long id, long studentId, LocalDateTime now) throws SQLException {

@@ -97,12 +97,10 @@ public class WrongItem {
     public static class LastAnswer {
         private final String text;
         private final Set<String> chosenKeys;
-        private final String whenText;
 
-        public LastAnswer(String text, Set<String> chosenKeys, String whenText) {
+        public LastAnswer(String text, Set<String> chosenKeys) {
             this.text = text;
             this.chosenKeys = chosenKeys;
-            this.whenText = whenText;
         }
 
         /** 显示用文字；没作答为空串。 */
@@ -118,11 +116,6 @@ public class WrongItem {
         /** 没作答或点了“不会，看答案”。 */
         public boolean isBlank() {
             return text == null || text.isEmpty();
-        }
-
-        /** 什么时候答的，如“11-08 · 练习《第三章小测》”。 */
-        public String getWhenText() {
-            return whenText;
         }
     }
 
