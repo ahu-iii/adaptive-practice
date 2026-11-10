@@ -13,8 +13,8 @@
         <c:when test="${empty courses}">
             <div class="empty">
                 <ui:icon name="book-open"/>
-                <strong>你还没有任教的课程</strong>
-                <p>课程由管理员创建并指定任课教师。指定给你之后，会出现在这里。</p>
+                <strong>尚未分配任教课程</strong>
+                <p>管理员指定任课后，课程将在此列出。</p>
             </div>
         </c:when>
         <c:otherwise>

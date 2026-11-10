@@ -63,12 +63,12 @@
                     <ui:icon name="notebook-pen"/>
                     <c:choose>
                         <c:when test="${empty courseId && empty status}">
-                            <strong>错题本还是空的</strong>
-                            <p>交卷后，答错、少选或没作答的客观题会自动收进这里，第二天开始出现在“今日复习”。</p>
+                            <strong>暂无错题</strong>
+                            <p>交卷后答错、少选或未作答的客观题将自动收录。</p>
                         </c:when>
                         <c:otherwise>
                             <strong>没有符合条件的错题</strong>
-                            <p>换个课程、知识点或状态看看。</p>
+                            <p>请调整筛选条件。</p>
                         </c:otherwise>
                     </c:choose>
                 </div>
@@ -79,14 +79,16 @@
                         <c:set var="q" value="${w.question}"/>
                         <li class="question" id="w-${w.id}">
                             <div class="question-meta">
-                                <span><c:out value="${w.courseName}"/> · <c:out value="${q.kpName}"/></span>
-                                <span>${q.type.label}</span>
-                                <span>错 <b>${w.wrongCount}</b> 次</span>
-                                <span class="chip chip-${w.status.chip}">${w.status.label}</span>
-                                <c:choose>
-                                    <c:when test="${w.reviewing}"><span>下次复习 <b>${w.nextReviewText}</b></span></c:when>
-                                    <c:otherwise><span>最近做错 <b>${w.lastWrongText}</b></span></c:otherwise>
-                                </c:choose>
+                                <span class="q-type">${q.type.label}</span>
+                                <span class="q-path"><c:out value="${w.courseName}"/><span class="sep">/</span><c:out value="${q.kpName}"/></span>
+                                <span class="q-facts">
+                                    <span>错 <b>${w.wrongCount}</b> 次</span>
+                                    <c:choose>
+                                        <c:when test="${w.reviewing}"><span>下次复习 <b>${w.nextReviewText}</b></span></c:when>
+                                        <c:otherwise><span>最近做错 <b>${w.lastWrongText}</b></span></c:otherwise>
+                                    </c:choose>
+                                    <span class="chip chip-${w.status.chip}">${w.status.label}</span>
+                                </span>
                             </div>
                             <div class="stem rich"><c:out value="${q.stem}"/></div>
                             <c:set var="mine" value="${w.lastAnswer}"/>
@@ -122,7 +124,7 @@
                             </c:if>
                             <c:choose>
                                 <c:when test="${w.locked}">
-                                    <p class="hint"><ui:icon name="lock" cls="icon-sm"/> 这道题所在的练习还没截止，截止后显示答案和解析。</p>
+                                    <p class="hint"><ui:icon name="lock" cls="icon-sm"/> 所在练习尚未截止，截止后显示答案与解析。</p>
                                 </c:when>
                                 <c:otherwise>
                                     <div class="answer-key">
@@ -143,18 +145,18 @@
                                         <c:when test="${applicationScope.aiEnabled && w.aiStatus == 'PENDING'}">
                                             <div class="ai-note is-waiting" data-ai-pending>
                                                 <div class="ai-note-head"><ui:icon name="bot"/><span>AI 正在分析错因…</span></div>
-                                                <span>分析好后页面会自动更新，也可以<a href="${ctx}/student/wrongbook?${fn:escapeXml(query)}#w-${w.id}" data-reload>刷新页面</a>。</span>
+                                                <span>完成后自动更新，也可<a href="${ctx}/student/wrongbook?${fn:escapeXml(query)}#w-${w.id}" data-reload>手动刷新</a>。</span>
                                             </div>
                                         </c:when>
                                         <c:when test="${applicationScope.aiEnabled}">
                                             <form class="ai-note${w.aiStatus == 'FAILED' ? ' is-failed' : ' is-waiting'}" method="post" action="${ctx}/student/wrongbook/analyze"><ui:csrf/>
                                                 <div class="ai-note-head">
                                                     <ui:icon name="bot"/>
-                                                    <span>${w.aiStatus == 'FAILED' ? '上次错因分析没有成功' : '想知道这道题错在哪？'}</span>
+                                                    <span>${w.aiStatus == 'FAILED' ? '错因分析失败' : 'AI 错因分析'}</span>
                                                 </div>
                                                 <input type="hidden" name="id" value="${w.id}">
                                                 <input type="hidden" name="back" value="${fn:escapeXml(query)}">
-                                                <div><button class="btn btn-secondary btn-sm" type="submit"><ui:icon name="bot" cls="icon-sm"/>${w.aiStatus == 'FAILED' ? '重新分析' : '让 AI 分析错因'}</button></div>
+                                                <div><button class="btn btn-secondary btn-sm" type="submit"><ui:icon name="bot" cls="icon-sm"/>${w.aiStatus == 'FAILED' ? '重新分析' : '分析错因'}</button></div>
                                             </form>
                                         </c:when>
                                     </c:choose>
@@ -162,10 +164,10 @@
                             </c:choose>
                             <c:if test="${w.reviewing}">
                                 <form class="row-actions" method="post" action="${ctx}/student/wrongbook/master"
-                                      data-confirm="标记为已掌握后，这道题不再安排复习。以后在练习里再做错，会重新加入复习。"><ui:csrf/>
+                                      data-confirm="标记后不再安排复习；在练习中再次做错时将重新加入。"><ui:csrf/>
                                     <input type="hidden" name="id" value="${w.id}">
                                     <input type="hidden" name="back" value="${fn:escapeXml(query)}">
-                                    <button class="btn btn-ghost btn-sm" type="submit"><ui:icon name="check" cls="icon-sm"/>我已掌握</button>
+                                    <button class="btn btn-ghost btn-sm" type="submit"><ui:icon name="check" cls="icon-sm"/>标记为已掌握</button>
                                 </form>
                             </c:if>
                         </li>

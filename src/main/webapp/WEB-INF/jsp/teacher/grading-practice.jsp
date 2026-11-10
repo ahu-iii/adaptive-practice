@@ -15,17 +15,17 @@
             <p>
                 <c:out value="${p.courseName}"/> · 截止 ${p.endAtText} ·
                 <c:choose>
-                    <c:when test="${view.unreviewedCount > 0}">还有 <b class="num">${view.unreviewedCount}</b> 份简答题答案没复核</c:when>
-                    <c:otherwise>简答题都复核完了</c:otherwise>
+                    <c:when test="${view.unreviewedCount > 0}">待复核 <b class="num">${view.unreviewedCount}</b> 份</c:when>
+                    <c:otherwise>已全部复核</c:otherwise>
                 </c:choose>
-                <c:if test="${ai && view.aiPendingCount > 0}">，其中 ${view.aiPendingCount} 份 AI 建议还在生成，生成好后页面会自动更新（也可以<a href="${ctx}/teacher/grading/practice?id=${p.id}" data-reload>刷新</a>）</c:if>
+                <c:if test="${ai && view.aiPendingCount > 0}">（${view.aiPendingCount} 份 AI 建议生成中，<a href="${ctx}/teacher/grading/practice?id=${p.id}" data-reload>刷新</a>）</c:if>
             </p>
         </div>
         <div class="page-actions">
             <a class="btn btn-ghost" href="${ctx}/teacher/grading"><ui:icon name="chevron-left"/>复核列表</a>
             <c:if test="${ai && view.adoptableCount > 0}">
                 <form method="post" action="${ctx}/teacher/grading/adopt-all"
-                      data-confirm="把 ${view.adoptableCount} 份已有 AI 建议、还没复核的答案，全部按建议分打分？打完分在答卷出分前还可以逐份修改。"><ui:csrf/>
+                      data-confirm="将 ${view.adoptableCount} 份未复核的答案按 AI 建议分给分？出分前仍可逐份修改。"><ui:csrf/>
                     <input type="hidden" name="practiceId" value="${p.id}">
                     <button class="btn btn-secondary" type="submit"><ui:icon name="check"/>全部采纳 AI 建议</button>
                 </form>
@@ -36,8 +36,8 @@
     <c:if test="${empty view.groups}">
         <div class="empty">
             <ui:icon name="file-check"/>
-            <strong>这次练习没有简答题</strong>
-            <p>客观题在交卷时已经自动判分，不需要复核。</p>
+            <strong>本练习不含简答题</strong>
+            <p>客观题已在交卷时自动判分。</p>
         </div>
     </c:if>
 
@@ -46,10 +46,14 @@
         <c:set var="q" value="${pq.content}"/>
         <section class="panel question" aria-labelledby="g-${pq.seq}">
             <div class="question-meta">
-                <span id="g-${pq.seq}">第 <b>${pq.seq}</b> 题 · 简答</span>
-                <span><b>${pq.scoreText}</b> 分</span>
-                <span><c:out value="${q.kpName}"/></span>
-                <span>${g.answers.size()} 份作答，<b>${g.unreviewedCount}</b> 份待复核</span>
+                <span class="q-no" id="g-${pq.seq}">第 ${pq.seq} 题</span>
+                <span class="q-type">简答</span>
+                <span class="q-path"><c:out value="${q.kpName}"/></span>
+                <span class="q-facts">
+                    <span><b>${pq.scoreText}</b> 分</span>
+                    <span>作答 <b>${g.answers.size()}</b> 份</span>
+                    <span>待复核 <b>${g.unreviewedCount}</b> 份</span>
+                </span>
             </div>
             <div class="stem rich"><c:out value="${q.stem}"/></div>
             <div class="answer-key">
@@ -59,7 +63,7 @@
 
             <c:choose>
                 <c:when test="${empty g.answers}">
-                    <p class="hint">还没有需要复核的答案（没作答的交卷时直接判 0 分，不需要复核）。</p>
+                    <p class="hint">暂无需复核的答案（未作答的按 0 分计）。</p>
                 </c:when>
                 <c:otherwise>
                     <ol class="grade-list">
@@ -90,12 +94,12 @@
                                                     <span class="ai-score">${a.aiScoreText} / ${pq.scoreText}</span>
                                                 </div>
                                                 <c:if test="${not empty a.hitPoints}">
-                                                    <div class="ai-points"><span class="muted">答到的要点</span>
+                                                    <div class="ai-points"><span class="muted">已答要点</span>
                                                         <ul><c:forEach var="t" items="${a.hitPoints}"><li><c:out value="${t}"/></li></c:forEach></ul>
                                                     </div>
                                                 </c:if>
                                                 <c:if test="${not empty a.missingPoints}">
-                                                    <div class="ai-points"><span class="muted">缺少或答错的要点</span>
+                                                    <div class="ai-points"><span class="muted">缺失或错误要点</span>
                                                         <ul><c:forEach var="t" items="${a.missingPoints}"><li><c:out value="${t}"/></li></c:forEach></ul>
                                                     </div>
                                                 </c:if>
@@ -108,7 +112,7 @@
                                         <c:when test="${not a.reviewed && a.editable}">
                                             <%-- FAILED：生成失败；NONE：AI 开启前交的卷，还没有建议 --%>
                                             <div class="ai-note is-failed">
-                                                <div class="ai-note-head"><ui:icon name="bot"/><span>${a.aiStatus == 'FAILED' ? 'AI 建议生成失败，可以直接给分' : '这份答案还没有 AI 建议'}</span></div>
+                                                <div class="ai-note-head"><ui:icon name="bot"/><span>${a.aiStatus == 'FAILED' ? 'AI 建议生成失败' : '暂无 AI 建议'}</span></div>
                                                 <form method="post" action="${ctx}/teacher/grading/retry"><ui:csrf/>
                                                     <input type="hidden" name="id" value="${a.id}">
                                                     <input type="hidden" name="practiceId" value="${p.id}">

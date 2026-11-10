@@ -7,7 +7,7 @@
     <header class="page-header">
         <div>
             <h1>修改密码</h1>
-            <c:if test="${forced}"><p>你还在用初始密码，改完才能继续使用。</p></c:if>
+            <c:if test="${forced}"><p>当前为初始密码，修改后方可继续使用。</p></c:if>
         </div>
     </header>
 
@@ -27,10 +27,10 @@
                     <label for="next">新密码</label>
                     <input class="input" id="next" name="next" type="password" required minlength="${minLength}" maxlength="${maxLength}"
                            autocomplete="new-password" aria-describedby="next-hint">
-                    <span class="hint" id="next-hint">${minLength}–${maxLength} 位，要同时有字母和数字。</span>
+                    <span class="hint" id="next-hint">${minLength}–${maxLength} 位，须同时包含字母和数字。</span>
                 </div>
                 <div class="field">
-                    <label for="confirm">再输一次新密码</label>
+                    <label for="confirm">确认新密码</label>
                     <input class="input" id="confirm" name="confirm" type="password" required maxlength="${maxLength}"
                            autocomplete="new-password">
                 </div>

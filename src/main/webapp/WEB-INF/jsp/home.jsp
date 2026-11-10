@@ -17,15 +17,15 @@
             <div class="grid-2">
                 <section class="panel" aria-labelledby="todo-title">
                     <div class="panel-header">
-                        <h2 id="todo-title">今天要做</h2>
+                        <h2 id="todo-title">今日待办</h2>
                         <a class="btn btn-ghost btn-sm" href="${ctx}/student/practices">全部练习<ui:icon name="chevron-right" cls="icon-sm"/></a>
                     </div>
                     <c:choose>
                         <c:when test="${reviewDue == 0 && empty openPractices}">
                             <div class="empty">
                                 <ui:icon name="circle-check"/>
-                                <strong>今天没有要做的</strong>
-                                <p>有新练习、或者错题到了复习日，会出现在这里。</p>
+                                <strong>今日无待办</strong>
+                                <p>进行中的练习和到期的错题复习将在此列出。</p>
                             </div>
                         </c:when>
                         <c:otherwise>
@@ -34,7 +34,7 @@
                                     <li>
                                         <a class="link-item" href="${ctx}/student/review">
                                             <ui:icon name="calendar-clock"/>
-                                            <span class="link-item-text"><span>复习错题</span></span>
+                                            <span class="link-item-text"><span>今日复习</span></span>
                                             <span class="link-item-count">${reviewDue}<small>道</small></span>
                                             <ui:icon name="chevron-right" cls="icon-sm"/>
                                         </a>
@@ -47,9 +47,10 @@
                                                 <a class="link-item" href="${ctx}/student/practices/answer?id=${p.id}">
                                                     <ui:icon name="clipboard-list"/>
                                                     <span class="link-item-text">
-                                                        <span>继续作答：<c:out value="${p.title}"/></span>
-                                                        <span class="cell-sub"><c:out value="${p.courseName}"/> · ${p.questionCount} 题 · ${p.endAtText} 截止</span>
+                                                        <span><c:out value="${p.title}"/></span>
+                                                        <span class="cell-sub"><c:out value="${p.courseName}"/> · ${p.questionCount} 题 · 截止 ${p.endAtText}</span>
                                                     </span>
+                                                    <span class="chip chip-info">作答中</span>
                                                     <ui:icon name="chevron-right" cls="icon-sm"/>
                                                 </a>
                                             </c:when>
@@ -59,7 +60,7 @@
                                                     <ui:icon name="clipboard-list"/>
                                                     <span class="link-item-text">
                                                         <span><c:out value="${p.title}"/></span>
-                                                        <span class="cell-sub"><c:out value="${p.courseName}"/> · ${p.questionCount} 题 · ${p.endAtText} 截止</span>
+                                                        <span class="cell-sub"><c:out value="${p.courseName}"/> · ${p.questionCount} 题 · 截止 ${p.endAtText}</span>
                                                     </span>
                                                     <form method="post" action="${ctx}/student/practices/start"><ui:csrf/>
                                                         <input type="hidden" name="id" value="${p.id}">
@@ -83,8 +84,8 @@
                         <c:when test="${empty weakKps}">
                             <div class="empty">
                                 <ui:icon name="gauge"/>
-                                <strong>没有薄弱的知识点</strong>
-                                <p>掌握度低于 60% 的知识点会列在这里。</p>
+                                <strong>暂无薄弱知识点</strong>
+                                <p>掌握度低于 60% 的知识点将在此列出。</p>
                             </div>
                         </c:when>
                         <c:otherwise>
@@ -111,7 +112,7 @@
                         <c:url var="resultUrl" value="/student/practices/result"><c:param name="id" value="${lastResult.id}"/></c:url>
                         <div class="panel-foot">
                             <a class="btn btn-ghost btn-sm btn-flush" href="${resultUrl}">
-                                最近成绩：<c:out value="${lastResult.title}"/>
+                                最近成绩 · <c:out value="${lastResult.title}"/>
                                 <c:if test="${not empty lastResult.myScoreHint}"> · <span class="num">${lastResult.myScoreHint}</span></c:if>
                                 <ui:icon name="chevron-right" cls="icon-sm"/>
                             </a>
@@ -129,8 +130,8 @@
                         <c:when test="${empty reviews && not showAi}">
                             <div class="empty">
                                 <ui:icon name="inbox"/>
-                                <strong>没有待处理的事项</strong>
-                                <p>待复核的简答题<c:if test="${applicationScope.aiEnabled}">、待审核的 AI 题目</c:if>会出现在这里。</p>
+                                <strong>暂无待处理事项</strong>
+                                <p>待复核的简答题<c:if test="${applicationScope.aiEnabled}">与待审核的 AI 题目</c:if>将在此列出。</p>
                             </div>
                         </c:when>
                         <c:otherwise>
@@ -140,8 +141,8 @@
                                         <a class="link-item" href="${ctx}/teacher/grading/practice?id=${r.practiceId}">
                                             <ui:icon name="file-check"/>
                                             <span class="link-item-text">
-                                                <span>复核简答题：<c:out value="${r.title}"/></span>
-                                                <span class="cell-sub"><c:out value="${r.courseName}"/> · ${r.endAtText} 截止</span>
+                                                <span><c:out value="${r.title}"/></span>
+                                                <span class="cell-sub">简答题复核 · <c:out value="${r.courseName}"/></span>
                                             </span>
                                             <span class="link-item-count">${r.answers}<small>份</small></span>
                                             <ui:icon name="chevron-right" cls="icon-sm"/>
@@ -153,8 +154,7 @@
                                         <a class="link-item" href="${ctx}/teacher/ai">
                                             <ui:icon name="bot"/>
                                             <span class="link-item-text">
-                                                <span>审核 AI 生成的题目</span>
-                                                
+                                                <span>AI 出题审核</span>
                                             </span>
                                             <span class="link-item-count">${aiPending}<small>道</small></span>
                                             <ui:icon name="chevron-right" cls="icon-sm"/>
@@ -176,8 +176,8 @@
                         <c:when test="${empty courses}">
                             <div class="empty">
                                 <ui:icon name="library-big"/>
-                                <strong>你还没有任教的课程</strong>
-                                <p>请管理员在课程管理里把课程指定给你。</p>
+                                <strong>尚未分配任教课程</strong>
+                                <p>请联系管理员指定任课课程。</p>
                             </div>
                         </c:when>
                         <c:otherwise>
@@ -211,7 +211,7 @@
                         <div class="stat"><span class="stat-label">课程</span><span class="stat-value">${courseCount}<small>门</small></span></div>
                     </div>
                     <c:if test="${noTeacherCount > 0}">
-                        <p class="stat-note"><span class="chip chip-warn">有 ${noTeacherCount} 门课程还没指定任课教师</span></p>
+                        <p class="stat-note"><span class="chip chip-warn">${noTeacherCount} 门课程未指定任课教师</span></p>
                     </c:if>
                     <div class="panel-foot">
                         <a class="btn btn-secondary btn-sm" href="${ctx}/admin/users"><ui:icon name="users" cls="icon-sm"/>用户管理</a>
@@ -220,7 +220,7 @@
                 </section>
                 <section class="panel">
                     <div class="panel-header">
-                        <h2>今天的 AI 调用</h2>
+                        <h2>今日 AI 调用</h2>
                         <c:if test="${not applicationScope.aiEnabled}"><span class="chip chip-off">AI 已关闭</span></c:if>
                     </div>
                     <div class="stat-row">

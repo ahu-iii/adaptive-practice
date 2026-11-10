@@ -7,7 +7,7 @@
     <header class="page-header">
         <div>
             <h1>用户管理</h1>
-            <p>初始密码和重置后的密码都是 ${defaultPassword}，登录后要先改密码才能用。</p>
+            <p>初始密码与重置后的密码均为 ${defaultPassword}，登录后须先修改。</p>
         </div>
         <div class="page-actions">
             <a class="btn btn-primary" href="${ctx}/admin/users/new"><ui:icon name="plus"/>新建用户</a>
@@ -40,7 +40,7 @@
                 <div class="empty">
                     <ui:icon name="users"/>
                     <strong>没有符合条件的用户</strong>
-                    <p>换个角色或关键词看看，或者新建一个账号。</p>
+                    <p>请调整筛选条件。</p>
                 </div>
             </c:when>
             <c:otherwise>
@@ -61,7 +61,7 @@
                             <tr id="u-${u.id}">
                                 <td class="col-title">
                                     <strong><c:out value="${u.realName}"/></strong>
-                                    <div class="cell-sub"><c:out value="${u.username}"/>${u.id == meId ? ' · 当前登录的账号' : ''}</div>
+                                    <div class="cell-sub"><c:out value="${u.username}"/>${u.id == meId ? ' · 当前账号' : ''}</div>
                                 </td>
                                 <td class="col-center">${u.roleLabel}</td>
                                 <td class="col-center"><span class="chip chip-${u.status.chip}">${u.status.label}</span></td>
@@ -93,7 +93,7 @@
                                             </div>
                                         </details>
                                         <form method="post" action="${ctx}/admin/users/reset"
-                                              data-confirm="把“${fn:escapeXml(u.realName)}”的密码重置为 ${defaultPassword}？对方下次登录要先改密码。"><ui:csrf/>
+                                              data-confirm="将“${fn:escapeXml(u.realName)}”的密码重置为 ${defaultPassword}？该用户下次登录须修改密码。"><ui:csrf/>
                                             <input type="hidden" name="id" value="${u.id}">
                                             <input type="hidden" name="back" value="<c:out value='${query}'/>">
                                             <button class="btn btn-ghost btn-sm" type="submit"><ui:icon name="undo-2" cls="icon-sm"/>重置密码</button>
@@ -102,7 +102,7 @@
                                             <c:when test="${u.id == meId}"></c:when>
                                             <c:when test="${u.active}">
                                                 <form method="post" action="${ctx}/admin/users/status"
-                                                      data-confirm="停用“${fn:escapeXml(u.realName)}”？停用后不能登录，已登录的会话会立即失效${u.role == 'TEACHER' && u.courseCount > 0 ? '；这位老师任教的课程不受影响，需要换老师请到课程管理里改' : ''}。">
+                                                      data-confirm="停用“${fn:escapeXml(u.realName)}”？停用后无法登录，已登录的会话立即失效${u.role == 'TEACHER' && u.courseCount > 0 ? '；其任教课程不受影响，更换教师请在课程管理中操作' : ''}。">
                                                     <input type="hidden" name="id" value="${u.id}">
                                                     <ui:csrf/>
                                                     <input type="hidden" name="status" value="DISABLED">

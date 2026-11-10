@@ -154,7 +154,7 @@
         dirty.add(li.dataset.qid);
         refreshAnswered(li);
         updateCount(e.target);
-        setStatus('有改动，稍后自动保存');
+        setStatus('有未保存的修改');
     }
 
     root.addEventListener('input', onEdit);
@@ -208,7 +208,7 @@
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify({id: practiceId, answers}),
         }).then((data) => {
-            setStatus(dirty.size > 0 ? '有改动，稍后自动保存' : `已保存 · ${data.savedAt}`);
+            setStatus(dirty.size > 0 ? '有未保存的修改' : `已保存 · ${data.savedAt}`);
         }).catch((err) => {
             if (err.code === 409) {
                 lock(err.message);
@@ -216,7 +216,7 @@
             }
             // 网络断了或服务器出错：放回待保存，下一轮再试
             ids.forEach((id) => dirty.add(id));
-            setStatus(`保存失败：${err.message}。稍后会自动重试`, true);
+            setStatus(`保存失败：${err.message}，将自动重试`, true);
         }).finally(() => {
             saving = null;
             inflight = [];
@@ -227,7 +227,7 @@
     if (saveNow) {
         saveNow.addEventListener('click', () => {
             if (dirty.size === 0 && !saving) {
-                setStatus('没有新的改动，答案都已保存');
+                setStatus('答案均已保存');
                 return;
             }
             save();
@@ -283,7 +283,7 @@
             }
         });
         if (dirty.size > 0) {
-            setStatus('正在保存刷新前的改动…');
+            setStatus('正在保存…');
             save();
         }
     }
@@ -319,8 +319,8 @@
         }
         const left = sheetLinks.length - sheetLinks.filter((a) => a.classList.contains('is-answered')).length;
         const message = left > 0
-            ? `还有 ${left} 题没有作答，没作答的题按 0 分计。交卷后不能再修改答案，确定交卷吗？`
-            : '交卷后不能再修改答案，确定交卷吗？';
+            ? `尚有 ${left} 题未作答，未作答的题按 0 分计。交卷后不可修改，确定交卷？`
+            : '交卷后不可修改答案，确定交卷？';
         if (!await confirmDialog(message, '交卷')) {
             submitBtn.focus();
             return;
@@ -333,7 +333,7 @@
         }
         if (dirty.size > 0) {
             setSubmitting(false);
-            setStatus('答案还没保存成功，暂时不能交卷。请检查网络后再点“交卷”', true);
+            setStatus('答案尚未保存，暂不能交卷。请检查网络后重试', true);
             return;
         }
         setStatus('正在交卷…');
@@ -343,7 +343,7 @@
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({id: practiceId}),
             });
-            lock('已交卷，正在打开成绩页…');
+            lock('已交卷，正在跳转到成绩页…');
             location.href = data.redirect;
         } catch (err) {
             if (err.code === 409) {
@@ -353,7 +353,7 @@
                 return;
             }
             setSubmitting(false);
-            setStatus(`交卷失败：${err.message}。请稍后再试`, true);
+            setStatus(`交卷失败：${err.message}，请稍后重试`, true);
         }
     }
 
@@ -384,7 +384,7 @@
         if (left === 0) {
             countdown.classList.add('is-over');
             countdownValue.textContent = '已截止';
-            const message = '已到截止时间，答案已锁定。系统会在一分钟内自动交卷，交卷后本页自动打开成绩页';
+            const message = '已到截止时间，答案已锁定。系统将在一分钟内自动交卷，随后跳转到成绩页';
             if (editable) {
                 save().then(() => lock(message));
             } else {

@@ -406,14 +406,13 @@ public class WrongBookService {
         /** 这次复习后的进度，一句话。 */
         public String getProgressText() {
             if (item.getStatus() == WrongItemStatus.MASTERED) {
-                return "连续答对 " + item.getCorrectStreak() + " 次，这道题已掌握，不再安排复习";
+                return "连续答对 " + item.getCorrectStreak() + " 次，已掌握";
             }
             String when = item.getNextReviewText();
-            String day = "明天".equals(when) || "今天".equals(when) ? when : when + " ";
             if (!log.correct()) {
-                return "这道题回到第 1 阶段，" + day + "再复习";
+                return "回到第 1 阶段 · 下次复习：" + when;
             }
-            return "已连续答对 " + item.getCorrectStreak() + " 次，" + day + "再复习";
+            return "连续答对 " + item.getCorrectStreak() + " 次 · 下次复习：" + when;
         }
     }
 }

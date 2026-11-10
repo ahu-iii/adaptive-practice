@@ -384,8 +384,28 @@ a:hover { color: var(--navy-800); }
 
 /* ---------- 题目与批改（本系统的标志性组件） ---------- */
 .question { display: grid; gap: var(--sp-4); }
-.question-meta { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: var(--text-sm); color: var(--ink-2); }
+/*
+ * 题目上方的信息行，分三段，不靠空格排：
+ * 左边题号（.q-no）+ 题型小标签（.q-type）+ 出处（.q-path，课程 / 知识点）；
+ * 右边 .q-facts 靠右对齐，里面的数据项用细竖线隔开，状态标签放在最后。
+ */
+.question-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3);
+    font-size: var(--text-sm); color: var(--ink-2); line-height: 1.5;
+}
 .question-meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.q-no { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-type {
+    padding: 0 var(--sp-2); border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+    font-size: var(--text-xs); line-height: 20px; color: var(--ink-2); white-space: nowrap;
+}
+.q-path { min-width: 0; color: var(--ink-2); }
+.q-path .sep { margin: 0 var(--sp-1); color: var(--ink-3); }
+.q-facts { display: inline-flex; flex-wrap: wrap; align-items: center; row-gap: var(--sp-1); margin-left: auto; font-variant-numeric: tabular-nums; }
+.q-facts > * + :not(.chip) { margin-left: var(--sp-3); padding-left: var(--sp-3); border-left: 1px solid var(--line); }
+.q-facts > .chip { margin-left: var(--sp-3); }
+.q-facts > .chip:first-child { margin-left: 0; }
+@media (max-width: 640px) { .q-facts { margin-left: 0; flex-basis: 100%; } }
 .stem { font: 500 var(--text-xl)/1.7 var(--font-song); color: var(--ink); }
 
 .options { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
@@ -728,8 +748,13 @@ label.option:has(input:checked:disabled) { background: var(--surface-sunk); }
 .result-score { display: grid; gap: var(--sp-1); }
 .result-score-label { font-size: var(--text-sm); color: var(--ink-2); }
 .result-facts { display: grid; gap: var(--sp-1); flex: 1 1 240px; }
-.result-counts { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
-.result-counts b { font-variant-numeric: tabular-nums; }
+/* 一行并列的统计项：和题目信息行一样用细竖线隔开 */
+.result-counts { display: flex; flex-wrap: wrap; align-items: center; row-gap: var(--sp-1); color: var(--ink-2); }
+.result-counts > * + * { margin-left: var(--sp-3); padding-left: var(--sp-3); border-left: 1px solid var(--line); }
+.result-counts b { color: var(--ink); font-variant-numeric: tabular-nums; }
+/* 列表里的得分：分子加粗，满分弱化 */
+.score-cell { color: var(--ink-2); }
+.score-cell b { color: var(--ink); font-size: var(--text-lg); }
 .result-item-score { margin-left: auto; }
 /* 学生选过的选项：和作答页“选中”一样的浅蓝黑底，旁边写明“你的选择” */
 .option.is-chosen { background: var(--navy-100); }

@@ -10,7 +10,7 @@
             <c:choose>
                 <c:when test="${isNew}">
                     <h1>新建题目</h1>
-                    <p>保存后直接启用，可以被组进练习。</p>
+                    <p>保存后即启用，可用于组卷。</p>
                 </c:when>
                 <c:otherwise>
                     <%-- 状态属于这道题本身，跟在标题后面；说明文字单独一行 --%>
@@ -18,7 +18,7 @@
                         <h1>编辑题目</h1>
                         <span class="chip chip-${q.status.chip}">${q.status.label}</span>
                     </div>
-                    <p>${q.source.label}。已发布的练习用的是发布时的快照，这里的修改不会影响已发布练习和历史成绩。</p>
+                    <p>${q.source.label} · 修改不影响已发布练习与历史成绩</p>
                 </c:otherwise>
             </c:choose>
         </div>
@@ -27,8 +27,8 @@
     <c:if test="${empty courses}">
         <div class="empty">
             <ui:icon name="library-big"/>
-            <strong>你还没有任教的课程</strong>
-            <p>管理员把课程指定给你之后才能录入题目。</p>
+            <strong>尚未分配任教课程</strong>
+            <p>管理员指定任课后方可录入题目。</p>
         </div>
     </c:if>
 
@@ -37,7 +37,7 @@
         <form class="form" id="question-form" method="post" action="${ctx}/teacher/questions/save" novalidate><ui:csrf/>
             <c:if test="${not empty errors}">
                 <div class="alert alert-error" role="alert">
-                    <ui:icon name="circle-alert"/><span>有 ${errors.size()} 处需要修改，见下方标红的地方。</span>
+                    <ui:icon name="circle-alert"/><span>有 ${errors.size()} 处需要修改，见下方标注。</span>
                 </div>
             </c:if>
             <c:if test="${not isNew}"><input type="hidden" name="id" value="${q.id}"></c:if>
@@ -100,7 +100,7 @@
                           ${not empty errors.stem ? 'aria-invalid="true" aria-describedby="stem-err"' : ''}><c:out value="${q.stem}"/></textarea>
                 <c:choose>
                     <c:when test="${not empty errors.stem}"><span class="field-error" id="stem-err"><c:out value="${errors.stem}"/></span></c:when>
-                    <c:otherwise><span class="hint">填空题用 ____ 表示要填的空。</span></c:otherwise>
+                    <c:otherwise><span class="hint">用 ____ 表示填空位置。</span></c:otherwise>
                 </c:choose>
             </div>
 
@@ -143,7 +143,7 @@
                           ${q.type == 'BLANK' && not empty errors.answer ? 'aria-invalid="true"' : ''}><c:out value="${q.blankLines}"/></textarea>
                 <c:choose>
                     <c:when test="${q.type == 'BLANK' && not empty errors.answer}"><span class="field-error"><c:out value="${errors.answer}"/></span></c:when>
-                    <c:otherwise><span class="hint">每行对应一个空，按题干里空的顺序填写。同一个空有多种写法都算对时，用竖线隔开，例如 destroy | destroy()。判分时忽略首尾空格、全角半角和英文大小写。</span></c:otherwise>
+                    <c:otherwise><span class="hint">每行对应一个空，按题干顺序填写；多种正确写法用竖线分隔，如 destroy | destroy()。判分时忽略首尾空格、全半角与英文大小写。</span></c:otherwise>
                 </c:choose>
             </div>
 
@@ -154,7 +154,7 @@
                           ${q.type == 'SHORT' && not empty errors.answer ? 'aria-invalid="true"' : ''}><c:if test="${q.type == 'SHORT'}"><c:out value="${q.answer}"/></c:if></textarea>
                 <c:choose>
                     <c:when test="${q.type == 'SHORT' && not empty errors.answer}"><span class="field-error"><c:out value="${errors.answer}"/></span></c:when>
-                    <c:otherwise><span class="hint">简答题不自动判分，教师复核时对照参考答案给分。写成几个得分要点更方便复核。</span></c:otherwise>
+                    <c:otherwise><span class="hint">由教师对照参考答案复核给分，建议按得分要点书写。</span></c:otherwise>
                 </c:choose>
             </div>
 
@@ -164,7 +164,7 @@
                           ${not empty errors.analysis ? 'aria-invalid="true"' : ''}><c:out value="${q.analysis}"/></textarea>
                 <c:choose>
                     <c:when test="${not empty errors.analysis}"><span class="field-error"><c:out value="${errors.analysis}"/></span></c:when>
-                    <c:otherwise><span class="hint">选填。练习截止后学生才能看到解析。</span></c:otherwise>
+                    <c:otherwise><span class="hint">选填，练习截止后对学生可见。</span></c:otherwise>
                 </c:choose>
             </div>
 

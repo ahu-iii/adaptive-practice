@@ -118,7 +118,7 @@ public class PracticeServlet extends HttpServlet {
             showNewForm(req, resp, p, e.getMessage(), teacherId);
             return;
         }
-        WebUtil.flash(req, "success", "已创建草稿，接下来往试卷里加题");
+        WebUtil.flash(req, "success", "草稿已创建，请向试卷添加题目");
         WebUtil.redirect(req, resp, PracticePaperServlet.editPath(id));
     }
 

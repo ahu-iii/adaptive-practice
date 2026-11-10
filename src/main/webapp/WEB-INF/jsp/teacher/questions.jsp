@@ -19,8 +19,8 @@
         <c:when test="${empty courses}">
             <div class="empty">
                 <ui:icon name="library-big"/>
-                <strong>你还没有任教的课程</strong>
-                <p>题目要归到某门课的知识点下。管理员把课程指定给你之后，就可以在这里录入题目。</p>
+                <strong>尚未分配任教课程</strong>
+                <p>管理员指定任课后方可录入题目。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -89,14 +89,14 @@
                         <div class="empty">
                             <ui:icon name="search"/>
                             <strong>没有符合条件的题目</strong>
-                            <p>换个关键词，或者清空筛选条件再看看。</p>
+                            <p>请调整或清空筛选条件。</p>
                         </div>
                     </c:when>
                     <c:when test="${page.total == 0}">
                         <div class="empty">
                             <ui:icon name="library-big"/>
-                            <strong>${empty query.courseId ? '题库还是空的' : '这门课还没有题目'}</strong>
-                            <p>可以逐题录入，也可以下载 Excel 模板批量填写后导入。录入前先在“课程与知识点”里建好知识点。</p>
+                            <strong>暂无题目</strong>
+                            <p>可逐题录入，或通过 Excel 模板批量导入。</p>
                         </div>
                     </c:when>
                     <c:otherwise>
@@ -138,7 +138,7 @@
                                                         <button class="btn btn-ghost btn-sm" type="submit">${q.status == 'ENABLED' ? '停用' : '启用'}</button>
                                                     </form>
                                                 </c:if>
-                                                <form method="post" action="${ctx}/teacher/questions/delete" data-confirm="确定删除这道题吗？删除后不能恢复。"><ui:csrf/>
+                                                <form method="post" action="${ctx}/teacher/questions/delete" data-confirm="确定删除此题？删除后无法恢复。"><ui:csrf/>
                                                     <input type="hidden" name="id" value="${q.id}">
                                                     <input type="hidden" name="back" value="<c:out value='${back}'/>">
                                                     <button class="btn btn-ghost btn-sm is-danger" type="submit"><ui:icon name="trash-2" cls="icon-sm"/>删除</button>

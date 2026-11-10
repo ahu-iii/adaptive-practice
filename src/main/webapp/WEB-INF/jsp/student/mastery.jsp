@@ -8,7 +8,7 @@
         <div>
             <div class="title-row">
                 <h1>掌握度</h1>
-                <ui:help label="掌握度怎么算"><p>掌握度 = 最近一次答对的题占比 ×（1 − 还在复习中的题占比）。</p><p>每道题只看最近一次作答，练习、今日复习、专项练习都算。把错题复习到“已掌握”，掌握度可以到 100%。</p></ui:help>
+                <ui:help label="掌握度怎么算"><p>掌握度 = 最近一次答对的题目占比 ×（1 − 复习中的题目占比）。</p><p>每道题只取最近一次作答，练习、今日复习与专项练习均计入。错题复习至“已掌握”后，掌握度可达 100%。</p></ui:help>
             </div>
         </div>
         <c:if test="${not empty courses}">
@@ -30,8 +30,8 @@
         <c:when test="${empty courses}">
             <div class="empty">
                 <ui:icon name="gauge"/>
-                <strong>你还没有选课</strong>
-                <p>选课并做过练习后，这里会按知识点显示你的掌握情况。</p>
+                <strong>尚未加入任何课程</strong>
+                <p>加入课程并完成练习后，将按知识点显示掌握情况。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -39,8 +39,8 @@
                 <c:when test="${empty rows}">
                     <div class="empty">
                         <ui:icon name="gauge"/>
-                        <strong>这门课还没有知识点</strong>
-                        <p>任课教师建好知识点、学生作答之后，按知识点统计的正确率和掌握度会出现在这里。</p>
+                        <strong>该课程暂无知识点</strong>
+                        <p>任课教师建立知识点后将在此统计。</p>
                     </div>
                 </c:when>
                 <c:otherwise>
@@ -48,7 +48,7 @@
                         <c:when test="${total.questions == 0}">
                             <div class="alert alert-info" role="status">
                                 <ui:icon name="info"/>
-                                <span>这门课还没有可统计的作答。交卷判分后这里会显示掌握度；也可以先挑一个知识点做专项练习。</span>
+                                <span>暂无可统计的作答。交卷判分或完成专项练习后显示掌握度。</span>
                             </div>
                         </c:when>
                         <c:otherwise>
@@ -58,9 +58,9 @@
                                     <strong class="num">${total.percent}%</strong>
                                 </div>
                                 <p class="result-counts num">
-                                    <span>作答过 <b>${total.questions}</b> 道题</span>
-                                    <span>最近一次答对 <b>${total.accuracyPercent}%</b></span>
-                                    <span>复习中错题 <b>${total.reviewing}</b> 道</span>
+                                    <span>作答 <b>${total.questions}</b> 道</span>
+                                    <span>正确率 <b>${total.accuracyPercent}%</b></span>
+                                    <span>复习中 <b>${total.reviewing}</b> 道</span>
                                 </p>
                             </section>
                         </c:otherwise>
@@ -89,7 +89,7 @@
                                                 <td class="num muted">0</td>
                                                 <td class="num muted">—</td>
                                                 <td class="num muted">${m.reviewing}</td>
-                                                <td class="muted">还没作答</td>
+                                                <td class="muted">未作答</td>
                                                 <td class="col-center"></td>
                                             </c:when>
                                             <c:otherwise>
@@ -120,7 +120,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <p class="hint">一级知识点汇总它下面的子知识点。专项练习每轮 ${drillSize} 道。</p>
+                        <p class="hint">一级知识点为其子知识点的汇总。</p>
                     </section>
                 </c:otherwise>
             </c:choose>

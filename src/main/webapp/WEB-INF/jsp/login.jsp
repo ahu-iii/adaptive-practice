@@ -18,7 +18,7 @@
         <form class="auth-form" method="post" action="${ctx}/login"><ui:csrf/>
             <header>
                 <h2>登录</h2>
-                <p class="muted">账号由管理员创建。忘记密码请联系管理员重置。</p>
+                <p class="muted">账号由管理员分配，忘记密码请联系管理员重置。</p>
             </header>
             <c:if test="${not empty error}">
                 <div class="alert alert-error" role="alert">

@@ -71,9 +71,14 @@ class PracticeSnapshotTest {
         p.setStartAt(LocalDateTime.of(2026, 10, 26, 9, 0));
         p.setEndAt(LocalDateTime.of(2026, 10, 26, 11, 0));
 
-        assertEquals("未开始，10-26 09:00 开放", p.phaseHintAt(LocalDateTime.of(2026, 10, 26, 8, 59)));
-        assertEquals("进行中，10-26 11:00 截止", p.phaseHintAt(LocalDateTime.of(2026, 10, 26, 9, 0)));
-        assertEquals("已到截止时间，等待收卷", p.phaseHintAt(LocalDateTime.of(2026, 10, 26, 11, 0)));
+        assertEquals("未开始", p.phaseHintAt(LocalDateTime.of(2026, 10, 26, 8, 59)));
+        assertEquals("进行中", p.phaseHintAt(LocalDateTime.of(2026, 10, 26, 9, 0)));
+        assertEquals("待收卷", p.phaseHintAt(LocalDateTime.of(2026, 10, 26, 11, 0)));
+
+        // 学生端：已发布的直接显示阶段，过了截止时间就是已截止
+        assertEquals("未开始", p.studentPhaseAt(LocalDateTime.of(2026, 10, 26, 8, 59)));
+        assertEquals("进行中", p.studentPhaseAt(LocalDateTime.of(2026, 10, 26, 9, 0)));
+        assertEquals("已截止", p.studentPhaseAt(LocalDateTime.of(2026, 10, 26, 11, 0)));
 
         // 其他状态只看状态标签，没有阶段说明
         p.setStatus(PracticeStatus.DRAFT);

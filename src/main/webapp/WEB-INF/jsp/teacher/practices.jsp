@@ -18,8 +18,8 @@
         <c:when test="${empty courses}">
             <div class="empty">
                 <ui:icon name="clipboard-list"/>
-                <strong>你还没有任教的课程</strong>
-                <p>练习要发布到某门课。管理员把课程指定给你之后，就可以在这里组卷发布。</p>
+                <strong>尚未分配任教课程</strong>
+                <p>管理员指定任课后方可组卷发布。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -51,14 +51,14 @@
                         <div class="empty">
                             <ui:icon name="search"/>
                             <strong>没有符合条件的练习</strong>
-                            <p>换个课程或状态看看。</p>
+                            <p>请调整筛选条件。</p>
                         </div>
                     </c:when>
                     <c:when test="${empty practices}">
                         <div class="empty">
                             <ui:icon name="clipboard-list"/>
-                            <strong>还没有练习</strong>
-                            <p>新建一个草稿，从题库挑题或按知识点随机抽题组成试卷，设好截止时间后发布。</p>
+                            <strong>暂无练习</strong>
+                            <p>新建草稿并组卷后即可发布。</p>
                         </div>
                     </c:when>
                     <c:otherwise>

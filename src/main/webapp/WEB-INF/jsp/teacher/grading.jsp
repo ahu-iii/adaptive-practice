@@ -7,7 +7,7 @@
         <div>
             <div class="title-row">
                 <h1>简答题复核</h1>
-                <ui:help label="复核规则"><p>客观题交卷时已自动判分，这里只给作答了的简答题打分。<c:if test="${applicationScope.aiEnabled}">AI 的建议分可以采纳，也可以改。</c:if></p><p>一份答卷的简答题全部复核完就出分；没拿满分的简答题进学生的错题本。</p></ui:help>
+                <ui:help label="复核规则"><p>客观题在交卷时自动判分，此处只为已作答的简答题给分。<c:if test="${applicationScope.aiEnabled}">AI 建议分可直接采纳或修改。</c:if></p><p>答卷中的简答题全部复核后出分；未得满分的简答题进入学生错题本。</p></ui:help>
             </div>
         </div>
     </header>
@@ -16,8 +16,8 @@
         <c:when test="${empty rows}">
             <div class="empty">
                 <ui:icon name="file-check"/>
-                <strong>没有待复核的答卷</strong>
-                <p>含简答题的练习有学生交卷后，会出现在这里。</p>
+                <strong>暂无待复核答卷</strong>
+                <p>含简答题的练习交卷后将在此列出。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -56,7 +56,7 @@
                                 </c:if>
                                 <td>
                                     <div class="row-actions">
-                                        <a class="btn btn-ghost btn-sm" href="${url}"><ui:icon name="arrow-right" cls="icon-sm"/>去复核</a>
+                                        <a class="btn btn-ghost btn-sm" href="${url}"><ui:icon name="arrow-right" cls="icon-sm"/>复核</a>
                                     </div>
                                 </td>
                             </tr>

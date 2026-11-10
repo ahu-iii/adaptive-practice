@@ -39,7 +39,7 @@
                 <legend class="field-label">选课学生</legend>
                 <c:choose>
                     <c:when test="${empty students}">
-                        <span class="hint">系统里还没有学生账号。</span>
+                        <span class="hint">暂无学生账号。</span>
                     </c:when>
                     <c:otherwise>
                         <div class="check-grid">

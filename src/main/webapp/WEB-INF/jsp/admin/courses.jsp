@@ -17,8 +17,8 @@
         <c:when test="${empty courses}">
             <div class="empty">
                 <ui:icon name="book-open"/>
-                <strong>还没有课程</strong>
-                <p>新建课程并指定任课教师后，教师就能在“课程与知识点”里维护知识点、录入题目。</p>
+                <strong>暂无课程</strong>
+                <p>新建课程并指定任课教师后，教师即可维护知识点与题库。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -61,7 +61,7 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="hint">课程下还有知识点、题目或练习时不能删除。</p>
+                <p class="hint">包含知识点、题目或练习的课程不能删除。</p>
             </section>
         </c:otherwise>
     </c:choose>

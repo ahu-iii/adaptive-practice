@@ -8,10 +8,10 @@
     <header class="page-header">
         <div>
             <h1>专项练习：<c:out value="${drill.kpName}"/></h1>
-            <p><c:out value="${drill.courseName}"/> · 共 ${drill.total} 道<c:if test="${not empty current}">，现在是第 <b class="num">${drill.position}</b> 道</c:if></p>
+            <p><c:out value="${drill.courseName}"/> · 共 ${drill.total} 道</p>
         </div>
         <div class="page-actions">
-            <a class="btn btn-ghost" href="${ctx}/student/mastery?courseId=${drill.courseId}"><ui:icon name="gauge"/>回到掌握度</a>
+            <a class="btn btn-ghost" href="${ctx}/student/mastery?courseId=${drill.courseId}"><ui:icon name="gauge"/>掌握度</a>
         </div>
     </header>
 
@@ -19,10 +19,9 @@
         <c:set var="q" value="${result.question}"/>
         <section class="panel question" aria-label="上一题的批改结果">
             <div class="question-meta">
-                <span>刚才这题</span>
-                <span><c:out value="${q.kpName}"/></span>
-                <span>${q.type.label}</span>
-                <span>难度 ${q.difficultyLabel}</span>
+                <span class="q-type">${q.type.label}</span>
+                <span class="q-path"><c:out value="${q.kpName}"/></span>
+                <span class="q-facts"><span>难度 <b>${q.difficultyLabel}</b></span></span>
             </div>
             <div class="stem rich"><c:out value="${q.stem}"/></div>
             <c:choose>
@@ -43,7 +42,7 @@
                 <div class="verdict">
                     <c:choose>
                         <c:when test="${result.correct}"><span class="verdict-right">回答正确</span></c:when>
-                        <c:when test="${result.gaveUp}"><span class="verdict-wrong">不会</span></c:when>
+                        <c:when test="${result.gaveUp}"><span class="verdict-wrong">已跳过</span></c:when>
                         <c:otherwise><span class="verdict-wrong">回答错误</span></c:otherwise>
                     </c:choose>
                 </div>
@@ -56,10 +55,10 @@
                         <c:if test="${not empty q.analysis}"><div>解析：<span class="rich"><c:out value="${q.analysis}"/></span></div></c:if>
                     </c:when>
                     <c:otherwise>
-                        <p class="muted"><ui:icon name="lock" cls="icon-sm"/> 这道题刚被放进还没截止的练习，截止后再看答案和解析。</p>
+                        <p class="muted"><ui:icon name="lock" cls="icon-sm"/> 该题所在练习尚未截止，截止后公布答案与解析。</p>
                     </c:otherwise>
                 </c:choose>
-                <c:if test="${not result.correct}"><p class="muted">这道题已经收进错题本，明天开始复习。</p></c:if>
+                <c:if test="${not result.correct}"><p class="muted">已加入错题本，次日开始复习。</p></c:if>
             </div>
         </section>
     </c:if>
@@ -69,10 +68,10 @@
             <c:set var="q" value="${current.question}"/>
             <section class="panel question" aria-label="专项练习题">
                 <div class="question-meta">
-                    <span>第 <b>${drill.position}</b> / ${drill.total} 题</span>
-                    <span><c:out value="${q.kpName}"/></span>
-                    <span>${q.type.label}</span>
-                    <span>难度 ${q.difficultyLabel}</span>
+                    <span class="q-no">${drill.position} / ${drill.total}</span>
+                    <span class="q-type">${q.type.label}</span>
+                    <span class="q-path"><c:out value="${q.kpName}"/></span>
+                    <span class="q-facts"><span>难度 <b>${q.difficultyLabel}</b></span></span>
                 </div>
                 <div class="stem rich" id="drill-stem"><c:out value="${q.stem}"/></div>
                 <form class="review-form" method="post" action="${ctx}/student/drill"><ui:csrf/>
@@ -80,7 +79,7 @@
                     <ui:answerFields q="${current.paper}" name="answer" editable="${true}" labelledby="drill-stem"/>
                     <div class="form-actions">
                         <button class="btn btn-primary" type="submit"><ui:icon name="send" cls="icon-sm"/>提交答案</button>
-                        <button class="btn btn-ghost" type="submit" name="giveup" value="1" formnovalidate>不会，看答案</button>
+                        <button class="btn btn-ghost" type="submit" name="giveup" value="1" formnovalidate>跳过并查看答案</button>
                     </div>
                 </form>
             </section>
@@ -88,7 +87,7 @@
         <c:otherwise>
             <section class="panel" aria-labelledby="summary-title">
                 <div class="panel-header">
-                    <h2 id="summary-title">这一轮做完了</h2>
+                    <h2 id="summary-title">本轮完成</h2>
                 </div>
                 <div class="result-summary">
                     <div class="result-score">
@@ -97,10 +96,10 @@
                     </div>
                     <div class="result-facts">
                         <p class="result-counts num">
-                            <span>答错 <b>${drill.answered - drill.correct}</b> 道，已收进错题本</span>
-                            <c:if test="${drill.skipped > 0}"><span>跳过 <b>${drill.skipped}</b> 道（练习途中被放进了没截止的练习）</span></c:if>
+                            <span>答错 <b>${drill.answered - drill.correct}</b> 道</span>
+                            <c:if test="${drill.skipped > 0}"><span>跳过 <b>${drill.skipped}</b> 道</span></c:if>
                         </p>
-                        <p class="muted">掌握度已经按这一轮的结果更新。</p>
+                        <p class="muted">答错的题目已加入错题本，结果已计入掌握度。</p>
                     </div>
                 </div>
                 <div class="table-wrap">
@@ -128,9 +127,9 @@
                     <input type="hidden" name="kpId" value="${drill.kpId}">
                     <button class="btn btn-primary" type="submit"><ui:icon name="shuffle" cls="icon-sm"/>再练一轮</button>
                     <c:if test="${drill.answered > drill.correct}">
-                        <a class="btn btn-secondary" href="${ctx}/student/wrongbook?courseId=${drill.courseId}"><ui:icon name="notebook-pen" cls="icon-sm"/>去错题本</a>
+                        <a class="btn btn-secondary" href="${ctx}/student/wrongbook?courseId=${drill.courseId}"><ui:icon name="notebook-pen" cls="icon-sm"/>错题本</a>
                     </c:if>
-                    <a class="btn btn-ghost" href="${ctx}/student/mastery?courseId=${drill.courseId}">回到掌握度</a>
+                    <a class="btn btn-ghost" href="${ctx}/student/mastery?courseId=${drill.courseId}">掌握度</a>
                 </form>
             </section>
         </c:otherwise>

@@ -21,19 +21,19 @@
             <a class="btn btn-ghost" href="${ctx}/teacher/practices?courseId=${p.courseId}#p-${p.id}"><ui:icon name="chevron-left"/>练习列表</a>
             <c:choose>
                 <c:when test="${draft}">
-                    <form method="post" action="${ctx}/teacher/practices/delete" data-confirm="确定删除这份草稿吗？试卷里的题会一起移除（题库里的题不受影响）。"><ui:csrf/>
+                    <form method="post" action="${ctx}/teacher/practices/delete" data-confirm="确定删除此草稿？题库中的题目不受影响。"><ui:csrf/>
                         <input type="hidden" name="id" value="${p.id}">
                         <button class="btn btn-ghost is-danger" type="submit"><ui:icon name="trash-2"/>删除草稿</button>
                     </form>
                     <form method="post" action="${ctx}/teacher/practices/publish"
-                          data-confirm="发布后选课学生就能看到并作答。题目内容会存一份快照，之后在题库里改题不影响这次练习。确定发布吗？"><ui:csrf/>
+                          data-confirm="发布后选课学生即可作答，试卷以发布时的快照为准。确定发布？"><ui:csrf/>
                         <input type="hidden" name="id" value="${p.id}">
                         <button class="btn btn-primary" type="submit"><ui:icon name="send"/>发布练习</button>
                     </form>
                 </c:when>
                 <c:when test="${p.withdrawable}">
                     <form method="post" action="${ctx}/teacher/practices/withdraw"
-                          data-confirm="撤回后学生暂时看不到这次练习，试卷可以重新修改，之后再发布。确定撤回吗？"><ui:csrf/>
+                          data-confirm="撤回后学生将看不到此练习，修改试卷后可重新发布。确定撤回？"><ui:csrf/>
                         <input type="hidden" name="id" value="${p.id}">
                         <button class="btn btn-secondary" type="submit"><ui:icon name="undo-2"/>撤回为草稿</button>
                     </form>
@@ -80,7 +80,7 @@
                 <div class="panel-header">
                     <div>
                         <h2 id="paper-title">试卷</h2>
-                        <p class="num">共 ${fn:length(rows)} 题，总分 ${p.totalScoreText} 分 · 发布时存快照，之后改题库不影响这份试卷</p>
+                        <p class="num">共 ${fn:length(rows)} 题，总分 ${p.totalScoreText} 分</p>
                     </div>
                     <div class="page-actions">
                         <a class="btn btn-secondary" href="${ctx}/teacher/practices/pick?id=${p.id}"><ui:icon name="list-plus"/>从题库挑选</a>
@@ -92,8 +92,8 @@
                     <c:when test="${empty rows}">
                         <div class="empty">
                             <ui:icon name="inbox"/>
-                            <strong>试卷里还没有题</strong>
-                            <p>从题库里逐题挑选，或者按“知识点 + 难度 + 数量”随机抽题。两种方式可以混用，加进来的题排在最后。</p>
+                            <strong>试卷暂无题目</strong>
+                            <p>可从题库挑选，或按知识点与难度随机抽题。</p>
                         </div>
                     </c:when>
                     <c:otherwise>
@@ -150,7 +150,7 @@
                         </div>
                         <div class="form-actions">
                             <button class="btn btn-secondary" type="submit" form="scores-form">保存分值</button>
-                            <span class="hint">每题 0.5–100 分，最多一位小数。加题时按题型给默认分：单选、判断 2 分，多选、填空 4 分，简答 10 分。</span>
+                            <span class="hint">每题 0.5–100 分，至多一位小数。</span>
                         </div>
                     </c:otherwise>
                 </c:choose>
@@ -161,10 +161,10 @@
             <div class="alert alert-info" role="status">
                 <ui:icon name="info"/>
                 <span>
-                    下面是发布时存下的试卷快照，学生作答和判分都以它为准，之后在题库里改题不会影响这次练习。
+                    以下为发布时的试卷快照，作答与判分均以此为准。
                     <c:choose>
-                        <c:when test="${p.withdrawable}">还没有学生开始作答，需要改试卷可以先撤回为草稿。</c:when>
-                        <c:when test="${p.status == 'PUBLISHED'}">已有 ${p.startedCount} 名学生开始作答，不能再撤回。</c:when>
+                        <c:when test="${p.withdrawable}">尚无学生作答，可撤回为草稿后修改。</c:when>
+                        <c:when test="${p.status == 'PUBLISHED'}">已有 ${p.startedCount} 名学生开始作答，不能撤回。</c:when>
                     </c:choose>
                 </span>
             </div>
@@ -181,10 +181,13 @@
                         <c:set var="q" value="${r.content}"/>
                         <li class="question" id="pq-${r.seq}">
                             <div class="question-meta">
-                                <span>第 <b>${r.seq}</b> 题</span>
-                                <span>${q.type.label}</span>
-                                <span><b>${r.scoreText}</b> 分</span>
-                                <span><c:out value="${q.kpName}"/> · ${q.difficultyLabel}</span>
+                                <span class="q-no">第 ${r.seq} 题</span>
+                                <span class="q-type">${q.type.label}</span>
+                                <span class="q-path"><c:out value="${q.kpName}"/></span>
+                                <span class="q-facts">
+                                    <span>难度 <b>${q.difficultyLabel}</b></span>
+                                    <span><b>${r.scoreText}</b> 分</span>
+                                </span>
                             </div>
                             <div class="stem rich"><c:out value="${q.stem}"/></div>
                             <c:if test="${not empty q.options}">

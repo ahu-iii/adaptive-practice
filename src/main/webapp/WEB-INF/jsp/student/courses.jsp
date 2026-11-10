@@ -13,8 +13,8 @@
         <c:when test="${empty courses}">
             <div class="empty">
                 <ui:icon name="book-open"/>
-                <strong>你还没有选课</strong>
-                <p>管理员把你加入课程后，这里会列出课程和任课教师，老师发布的练习也会随之出现。</p>
+                <strong>尚未加入任何课程</strong>
+                <p>加入课程后，课程与任课教师将在此列出。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -26,7 +26,7 @@
                             <th class="col-title">课程</th>
                             <th class="col-center">任课教师</th>
                             <th class="col-center">练习</th>
-                            <th class="col-center">可以作答</th>
+                            <th class="col-center">进行中</th>
                             <th><span class="sr-only">操作</span></th>
                         </tr>
                         </thead>
@@ -43,7 +43,7 @@
                                 <td class="col-center">${c.openPracticeCount}</td>
                                 <td>
                                     <div class="row-actions">
-                                        <a class="btn btn-ghost btn-sm" href="${practicesUrl}"><ui:icon name="arrow-right" cls="icon-sm"/>看练习</a>
+                                        <a class="btn btn-ghost btn-sm" href="${practicesUrl}"><ui:icon name="arrow-right" cls="icon-sm"/>查看练习</a>
                                     </div>
                                 </td>
                             </tr>

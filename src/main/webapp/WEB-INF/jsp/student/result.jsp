@@ -12,29 +12,24 @@
                 <h1><c:out value="${p.title}"/></h1>
                 <span class="chip chip-${s.status.chip}">${s.status.label}</span>
             </div>
-            <p class="num"><c:out value="${p.courseName}"/> · ${s.submittedAtText}${s.autoSubmitted ? ' 截止时自动交卷' : ' 交卷'} · 截止时间 ${p.endAtText}</p>
+            <p class="num"><c:out value="${p.courseName}"/> · ${s.autoSubmitted ? '自动交卷' : '交卷'} ${s.submittedAtText} · 截止 ${p.endAtText}</p>
         </div>
         <div class="page-actions">
-            <a class="btn btn-ghost" href="${ctx}/student/practices"><ui:icon name="chevron-left"/>返回练习列表</a>
+            <a class="btn btn-ghost" href="${ctx}/student/practices"><ui:icon name="chevron-left"/>练习列表</a>
         </div>
     </header>
 
     <section class="panel result-summary" aria-label="得分">
-        <div class="result-score">
-            <c:choose>
-                <c:when test="${s.status == 'GRADED'}">
-                    <span class="result-score-label">得分</span>
-                    <span class="score num">${s.totalScoreText} / ${p.totalScoreText}</span>
-                </c:when>
-                <c:otherwise>
-                    <span class="result-score-label">客观题得分</span>
-                    <span class="score num">${s.objectiveScoreText}</span>
-                </c:otherwise>
-            </c:choose>
-        </div>
+        <%-- 待复核时标题旁已有状态标签，这里不再重复，也不显示客观题部分分 --%>
+        <c:if test="${s.status == 'GRADED'}">
+            <div class="result-score">
+                <span class="result-score-label">得分</span>
+                <span class="score num">${s.totalScoreText} / ${p.totalScoreText}</span>
+            </div>
+        </c:if>
         <div class="result-facts">
             <c:if test="${s.status == 'PENDING_REVIEW'}">
-                <p>试卷里有简答题，老师复核后给出总分。</p>
+                <p>简答题复核完成后公布总分。</p>
             </c:if>
             <c:choose>
                 <c:when test="${report.revealed}">
@@ -42,12 +37,12 @@
                         <span>答对 <b>${report.correctCount}</b> 题</span>
                         <span>答错 <b>${report.wrongCount}</b> 题</span>
                         <c:if test="${report.pendingCount > 0}"><span>待复核 <b>${report.pendingCount}</b> 题</span></c:if>
-                        <c:if test="${report.unansweredCount > 0}"><span>其中未作答 <b>${report.unansweredCount}</b> 题</span></c:if>
+                        <c:if test="${report.unansweredCount > 0}"><span>未作答 <b>${report.unansweredCount}</b> 题</span></c:if>
                     </p>
-                    <c:if test="${report.wrongCount > 0}"><p class="muted">做错的题已经收进错题本，明天开始安排复习。</p></c:if>
+                    <c:if test="${report.wrongCount > 0}"><p class="muted">错题已加入错题本。</p></c:if>
                 </c:when>
                 <c:otherwise>
-                    <p class="muted">${p.endAtText} 截止后，可以在这里看到每题对错、标准答案和解析。</p>
+                    <p class="muted">截止后公布各题对错、答案与解析。</p>
                 </c:otherwise>
             </c:choose>
         </div>
@@ -58,16 +53,16 @@
             <c:forEach var="it" items="${report.items}">
                 <li class="question" id="q-${it.seq}">
                     <div class="question-meta">
-                        <span>第 <b>${it.seq}</b> 题</span>
-                        <span>${it.type.label}</span>
-                        <span><b>${it.scoreText}</b> 分</span>
+                        <span class="q-no">第 ${it.seq} 题</span>
+                        <span class="q-type">${it.type.label}</span>
+                        <span class="q-facts"><span><b>${it.scoreText}</b> 分</span></span>
                     </div>
                     <div class="stem rich"><c:out value="${it.stem}"/></div>
 
                     <c:choose>
                         <c:when test="${it.type == 'SINGLE' || it.type == 'MULTIPLE' || it.type == 'JUDGE'}">
                             <ui:markedOptions type="${it.type}" options="${it.options}" chosen="${it.chosenKeys}" keys="${it.keyKeys}" revealed="${report.revealed}"/>
-                            <c:if test="${empty it.myAnswer}"><p class="muted">这题没有作答。</p></c:if>
+                            <c:if test="${empty it.myAnswer}"><p class="muted">未作答</p></c:if>
                         </c:when>
                         <c:otherwise>
                             <div class="my-answer">
@@ -85,7 +80,7 @@
                             <div class="analysis">
                                 <div class="verdict">
                                     <c:choose>
-                                        <c:when test="${it.pending}"><span class="chip chip-warn">等待老师复核</span></c:when>
+                                        <c:when test="${it.pending}"><span class="chip chip-warn">待复核</span></c:when>
                                         <c:when test="${it.correct}"><span class="verdict-right">回答正确</span></c:when>
                                         <c:when test="${it.partial}"><span class="verdict-wrong">部分正确</span></c:when>
                                         <c:otherwise><span class="verdict-wrong">${empty it.myAnswer ? '未作答' : '回答错误'}</span></c:otherwise>
@@ -100,7 +95,7 @@
                             </div>
                         </c:when>
                         <c:when test="${it.pending}">
-                            <p class="hint">简答题等老师复核后给分。</p>
+                            <p class="hint">待教师复核</p>
                         </c:when>
                     </c:choose>
                 </li>

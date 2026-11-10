@@ -69,7 +69,7 @@ public class AiQuestionServlet extends HttpServlet {
                     boolean approve = "approve".equals(req.getParameter("decision"));
                     try {
                         service.review(id, teacherId, approve);
-                        WebUtil.flash(req, "success", approve ? "已通过，这道题进入题库，可以组卷了" : "已驳回");
+                        WebUtil.flash(req, "success", approve ? "已通过，题目已加入题库" : "已驳回");
                     } catch (BizException e) {
                         if (e.getHttpStatus() != 400) {
                             throw e;

@@ -19,17 +19,17 @@
             <c:when test="${job.failed}">
                 <div class="alert alert-error" role="alert">
                     <ui:icon name="circle-alert"/>
-                    <span>这次没有生成出可用的题（<c:out value="${job.target}"/>）。<c:if test="${not empty job.error}">原因：<c:out value="${job.error}"/>。</c:if>可以换个知识点或稍后再试。</span>
+                    <span>未生成可用题目（<c:out value="${job.target}"/>）。<c:if test="${not empty job.error}">原因：<c:out value="${job.error}"/>。</c:if>请更换知识点或稍后重试。</span>
                 </div>
             </c:when>
             <c:otherwise>
                 <div class="alert alert-success" role="status">
                     <ui:icon name="circle-check"/>
                     <span>
-                        已生成 ${job.saved} 道${job.type.label}题，在下面待审核。
-                        <c:if test="${job.discarded > 0}">另有 ${job.discarded} 道格式不合格，重试后仍不合格，已丢弃。</c:if>
-                        <c:if test="${job.duplicates > 0}">${job.duplicates} 道和题库里已有的题重复，没有保存。</c:if>
-                        <c:if test="${not empty job.spread}">按子知识点自动归类：<c:out value="${job.spread}"/>。审核时可以在“修改”里改知识点。</c:if>
+                        已生成 ${job.saved} 道${job.type.label}题，待审核。
+                        <c:if test="${job.discarded > 0}">${job.discarded} 道格式不合格，已丢弃。</c:if>
+                        <c:if test="${job.duplicates > 0}">${job.duplicates} 道与题库重复，未保存。</c:if>
+                        <c:if test="${not empty job.spread}">已按子知识点归类：<c:out value="${job.spread}"/>。</c:if>
                     </span>
                 </div>
             </c:otherwise>
@@ -39,17 +39,17 @@
     <section class="panel" aria-labelledby="gen-title">
         <div class="panel-header">
             <h2 id="gen-title">生成题目</h2>
-            <p>一次最多 ${maxCount} 道，计入今天的 AI 使用次数</p>
+            <p>每次最多 ${maxCount} 道，计入每日额度</p>
         </div>
         <c:choose>
             <c:when test="${running}">
                 <div class="ai-note is-waiting" role="status">
                     <div class="ai-note-head"><ui:icon name="bot"/><span>AI 正在出题…</span></div>
-                    <span><c:out value="${job.target}"/> · ${job.count} 道${job.type.label}题。页面会自动刷新，生成完就能在下面审核。</span>
+                    <span><c:out value="${job.target}"/> · ${job.count} 道${job.type.label}题，完成后自动刷新。</span>
                 </div>
             </c:when>
             <c:when test="${empty kps}">
-                <p class="hint">你任教的课程里还没有知识点。先到“课程与知识点”里建好知识点，再来让 AI 出题。</p>
+                <p class="hint">任教课程暂无知识点，请先在“课程与知识点”中创建。</p>
             </c:when>
             <c:otherwise>
                 <form class="form" method="post" action="${ctx}/teacher/ai/generate"><ui:csrf/>
@@ -67,7 +67,7 @@
                                     </optgroup>
                                 </c:forEach>
                             </select>
-                            <span class="hint">选一级知识点时，AI 会把每道题归到它下面最贴切的二级知识点；没有二级知识点就都挂在一级上。</span>
+                            <span class="hint">选择一级知识点时，题目将自动归入最相近的二级知识点。</span>
                         </div>
                         <div class="field">
                             <label for="type">题型</label>
@@ -102,15 +102,15 @@
         <div class="panel-header">
             <div class="title-row">
                 <h2 id="pending-title">待审核</h2>
-                <ui:help label="审核规则"><p>通过后进题库、状态为已启用，才能组卷。</p><p>要修改就先在题目表单里改，保存后回来再通过。</p><p>驳回的题不进题库，但会保留，用来统计采纳率。</p></ui:help>
+                <ui:help label="审核规则"><p>通过后题目进入题库并启用，可用于组卷。</p><p>如需修改，先在题目表单中编辑保存，再回到此处通过。</p><p>驳回的题目不进入题库，仅保留用于统计采纳率。</p></ui:help>
             </div>
         </div>
         <c:choose>
             <c:when test="${empty page.items}">
                 <div class="empty">
                     <ui:icon name="inbox"/>
-                    <strong>没有待审核的题</strong>
-                    <p>用上面的表单让 AI 出一批题，生成的题会出现在这里。</p>
+                    <strong>暂无待审核题目</strong>
+                    <p>AI 生成的题目将在此审核。</p>
                 </div>
             </c:when>
             <c:otherwise>
@@ -122,10 +122,12 @@
                         </c:url>
                         <li class="question" id="q-${q.id}">
                             <div class="question-meta">
-                                <span><c:out value="${q.courseName}"/> · <c:out value="${q.kpName}"/></span>
-                                <span>${q.type.label}</span>
-                                <span>${q.difficultyLabel}</span>
-                                <span class="chip chip-${q.status.chip}">${q.status.label}</span>
+                                <span class="q-type">${q.type.label}</span>
+                                <span class="q-path"><c:out value="${q.courseName}"/><span class="sep">/</span><c:out value="${q.kpName}"/></span>
+                                <span class="q-facts">
+                                    <span>难度 <b>${q.difficultyLabel}</b></span>
+                                    <span class="chip chip-${q.status.chip}">${q.status.label}</span>
+                                </span>
                             </div>
                             <div class="stem rich"><c:out value="${q.stem}"/></div>
                             <c:if test="${q.type.choice}">

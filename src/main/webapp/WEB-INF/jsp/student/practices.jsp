@@ -27,8 +27,8 @@
         <c:when test="${empty courses}">
             <div class="empty">
                 <ui:icon name="clipboard-list"/>
-                <strong>你还没有选课</strong>
-                <p>练习发布在课程里。管理员把你加入课程后，老师发布的练习会出现在这里。</p>
+                <strong>尚未加入任何课程</strong>
+                <p>加入课程后，教师发布的练习将在此列出。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -36,8 +36,8 @@
                 <c:when test="${empty practices}">
                     <div class="empty">
                         <ui:icon name="clipboard-list"/>
-                        <strong>${empty courseId ? '暂时没有练习' : '这门课暂时没有练习'}</strong>
-                        <p>老师发布练习后会出现在这里，开放作答前也能看到开始时间。</p>
+                        <strong>暂无练习</strong>
+                        <p>教师发布练习后将在此列出。</p>
                     </div>
                 </c:when>
                 <c:otherwise>
@@ -49,7 +49,7 @@
                                     <th class="col-title">练习</th>
                                     <th class="col-center">作答时间</th>
                                     <th class="col-center">状态</th>
-                                    <th class="col-center">我的作答</th>
+                                    <th class="col-center">我的成绩</th>
                                     <th><span class="sr-only">操作</span></th>
                                 </tr>
                                 </thead>
@@ -62,17 +62,14 @@
                                             <div class="cell-sub"><c:out value="${p.courseName}"/> · ${p.questionCount} 题 · ${p.totalScoreText} 分</div>
                                         </td>
                                         <td class="col-center cell-nowrap num">${p.startAtShortText}<br><span class="muted">至 ${p.endAtShortText}</span></td>
-                                        <td class="col-center">
-                                            <span class="chip chip-${p.status.chip}">${p.status.label}</span>
-                                            <c:if test="${not empty p.phaseHint}"><div class="cell-sub cell-nowrap">${p.phaseHint}</div></c:if>
-                                        </td>
-                                        <td class="col-center">
+                                        <td class="col-center"><span class="chip chip-${p.studentPhaseChip}">${p.studentPhase}</span></td>
+                                        <td class="col-center cell-nowrap">
                                             <c:choose>
-                                                <c:when test="${not empty p.myStatus}">
-                                                    <span class="chip chip-${p.myStatus.chip}">${p.myStatus.label}</span>
-                                                    <c:if test="${not empty p.myScoreHint}"><div class="cell-sub cell-nowrap num">${p.myScoreHint}</div></c:if>
-                                                </c:when>
-                                                <c:otherwise><span class="muted">未开始</span></c:otherwise>
+                                                <%-- 已出分直接写分数；待复核时的客观题分不是最终成绩，不显示 --%>
+                                                <c:when test="${not empty p.myScoreText}"><span class="score-cell num"><b>${p.myScoreText}</b> / ${p.totalScoreText}</span></c:when>
+                                                <c:when test="${not empty p.myStatus}"><span class="chip chip-${p.myStatus.chip}">${p.myStatus.label}</span></c:when>
+                                                <c:when test="${p.studentPhase == '已截止' || p.studentPhase == '已出分'}"><span class="muted">未作答</span></c:when>
+                                                <c:otherwise><span class="muted">—</span></c:otherwise>
                                             </c:choose>
                                         </td>
                                         <td>

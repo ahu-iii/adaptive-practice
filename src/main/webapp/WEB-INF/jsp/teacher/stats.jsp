@@ -30,8 +30,8 @@
         <c:when test="${empty courses}">
             <div class="empty">
                 <ui:icon name="chart-column"/>
-                <strong>你还没有任教的课程</strong>
-                <p>管理员把课程指定给你、学生做过练习之后，这里会出现这门课的统计。</p>
+                <strong>尚未分配任教课程</strong>
+                <p>管理员指定任课后显示统计。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -39,7 +39,7 @@
                 <div class="panel-header">
                     <div class="title-row">
                         <h2 id="practice-title">练习正确率</h2>
-                        <ui:help label="正确率怎么算"><p>正确率只算已交卷、已判出对错的答案，还没复核的简答题不计入。</p><p>平均分只算已出分的答卷。</p></ui:help>
+                        <ui:help label="正确率怎么算"><p>正确率只统计已判定对错的答案，未复核的简答题不计入。</p><p>平均分只统计已出分的答卷。</p></ui:help>
                     </div>
                     <p class="num">选课 ${stats.enrolled} 人</p>
                 </div>
@@ -47,8 +47,8 @@
                     <c:when test="${empty stats.practices}">
                         <div class="empty">
                             <ui:icon name="clipboard-list"/>
-                            <strong>这门课还没有发布过练习</strong>
-                            <p>练习发布、学生交卷后，每份练习的交卷人数、平均分和正确率会列在这里。</p>
+                            <strong>暂无已发布的练习</strong>
+                            <p>学生交卷后显示交卷人数、平均分与正确率。</p>
                         </div>
                     </c:when>
                     <c:otherwise>
@@ -77,7 +77,7 @@
                                         <td class="num">${empty p.avgScore ? '—' : p.avgScoreText}</td>
                                         <td>
                                             <c:choose>
-                                                <c:when test="${empty p.accuracyPercent}"><span class="muted">还没有交卷</span></c:when>
+                                                <c:when test="${empty p.accuracyPercent}"><span class="muted">暂无交卷</span></c:when>
                                                 <c:otherwise>
                                                     <span class="meter" role="img" aria-label="正确率 ${p.accuracyPercent}%">
                                                         <span class="meter-track"><span class="meter-bar" style="width: ${p.accuracyPercent}%"></span></span>
@@ -120,7 +120,7 @@
                                                 <td class="num">${empty q.avgScore ? '—' : q.avgScoreText}</td>
                                                 <td>
                                                     <c:choose>
-                                                        <c:when test="${empty q.accuracyPercent}"><span class="muted">${q.question.type == 'SHORT' && p.submitted > 0 ? '等待复核' : '—'}</span></c:when>
+                                                        <c:when test="${empty q.accuracyPercent}"><span class="muted">${q.question.type == 'SHORT' && p.submitted > 0 ? '待复核' : '—'}</span></c:when>
                                                         <c:otherwise>
                                                             <span class="meter" role="img" aria-label="正确率 ${q.accuracyPercent}%">
                                                                 <span class="meter-track"><span class="meter-bar" style="width: ${q.accuracyPercent}%"></span></span>
@@ -145,15 +145,15 @@
                 <div class="panel-header">
                     <div class="title-row">
                         <h2 id="mastery-title">知识点掌握度（全班）</h2>
-                        <ui:help label="全班掌握度怎么算"><p>每名学生的掌握度和学生端“掌握度”页是同一个公式。</p><p>平均只算作答过这个知识点的学生，低于 60% 算薄弱。</p></ui:help>
+                        <ui:help label="全班掌握度怎么算"><p>每名学生的掌握度与学生端“掌握度”页公式一致。</p><p>平均值只统计作答过该知识点的学生，低于 60% 视为薄弱。</p></ui:help>
                     </div>
                 </div>
                 <c:choose>
                     <c:when test="${stats.masteryEmpty}">
                         <div class="empty">
                             <ui:icon name="gauge"/>
-                            <strong>还没有学生作答过这门课的题</strong>
-                            <p>学生交卷、做今日复习或专项练习后，这里按知识点汇总全班的掌握情况。</p>
+                            <strong>暂无作答数据</strong>
+                            <p>学生作答后按知识点汇总全班掌握情况。</p>
                         </div>
                     </c:when>
                     <c:otherwise>
@@ -175,7 +175,7 @@
                                         <td class="num">${m.answered} / ${m.enrolled}</td>
                                         <c:choose>
                                             <c:when test="${empty m.average}">
-                                                <td class="muted">还没人作答</td>
+                                                <td class="muted">未作答</td>
                                                 <td class="col-center"></td>
                                                 <td class="num muted">0</td>
                                             </c:when>
@@ -195,7 +195,7 @@
                                 </tbody>
                             </table>
                         </div>
-                        <p class="hint">一级知识点这一行汇总了它下面所有子知识点。</p>
+                        <p class="hint">一级知识点为其子知识点的汇总。</p>
                     </c:otherwise>
                 </c:choose>
             </section>
@@ -203,14 +203,14 @@
             <section class="panel" aria-labelledby="wrong-title">
                 <div class="panel-header">
                     <h2 id="wrong-title">高频错题</h2>
-                    <p>按做错的学生数排，前 10 道；导出的 Excel 里是全部</p>
+                    <p>按答错人数排序，显示前 10 道</p>
                 </div>
                 <c:choose>
                     <c:when test="${empty stats.wrong}">
                         <div class="empty">
                             <ui:icon name="notebook-pen"/>
-                            <strong>还没有错题</strong>
-                            <p>学生交卷后做错的题会收进错题本，错的人多的题排在这里。</p>
+                            <strong>暂无错题</strong>
+                            <p>学生交卷后按答错人数排列。</p>
                         </div>
                     </c:when>
                     <c:otherwise>

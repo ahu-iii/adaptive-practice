@@ -7,10 +7,10 @@
     <header class="page-header">
         <div>
             <h1><c:out value="${course.name}"/> · 知识点</h1>
-            <p>最多两级，题目可以挂在任意一级上。</p>
+            <p>最多两级，题目可归属任一级。</p>
         </div>
         <div class="page-actions">
-            <a class="btn btn-ghost" href="${ctx}/teacher/courses"><ui:icon name="chevron-left"/>全部课程</a>
+            <a class="btn btn-ghost" href="${ctx}/teacher/courses"><ui:icon name="chevron-left"/>课程列表</a>
             <a class="btn btn-secondary" href="${ctx}/teacher/questions?courseId=${course.id}"><ui:icon name="library-big"/>本课题库</a>
         </div>
     </header>
@@ -33,8 +33,8 @@
         <c:when test="${empty tree}">
             <div class="empty">
                 <ui:icon name="book-open"/>
-                <strong>这门课还没有知识点</strong>
-                <p>先按章节添加一级知识点，再在下面添加二级知识点。录入或导入题目时要选知识点。</p>
+                <strong>暂无知识点</strong>
+                <p>先按章节添加一级知识点，再在其下添加二级知识点。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -81,7 +81,7 @@
                     </li>
                 </c:forEach>
             </ul>
-            <p class="hint">有子知识点或题目的知识点不能删除。名称里不能有斜杠，因为 Excel 导入用“一级/二级”来指定知识点。</p>
+            <p class="hint">包含子知识点或题目的知识点不能删除；名称中不能包含斜杠（/）。</p>
         </c:otherwise>
     </c:choose>
 </ui:app>

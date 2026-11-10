@@ -73,7 +73,7 @@ public class WrongBookServlet extends HttpServlet {
         long id = WebUtil.requireLong(req, "id");
         try {
             service.markMastered(id, studentId);
-            WebUtil.flash(req, "success", "已标记为已掌握，这道题不再安排复习");
+            WebUtil.flash(req, "success", "已标记为已掌握");
         } catch (BizException e) {
             if (e.getHttpStatus() != 400) {
                 throw e;
@@ -88,7 +88,7 @@ public class WrongBookServlet extends HttpServlet {
         long id = WebUtil.requireLong(req, "id");
         try {
             analysisService.request(id, WebUtil.currentUser(req));
-            WebUtil.flash(req, "success", "AI 正在分析这道题的错因，过几秒刷新页面查看");
+            WebUtil.flash(req, "success", "已提交错因分析，完成后自动更新");
         } catch (BizException e) {
             if (e.getHttpStatus() != 400 && e.getHttpStatus() != 429) {
                 throw e;

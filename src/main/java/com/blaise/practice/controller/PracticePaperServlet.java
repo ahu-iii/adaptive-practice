@@ -138,7 +138,7 @@ public class PracticePaperServlet extends HttpServlet {
         String back = req.getParameter("back");
         String backPath = back != null && back.startsWith(PICK_PATH + "?") ? back : PICK_PATH + "?id=" + id;
         if (ids.isEmpty()) {
-            WebUtil.flash(req, "error", "还没有勾选题目");
+            WebUtil.flash(req, "error", "未勾选题目");
             WebUtil.redirect(req, resp, backPath);
             return;
         }

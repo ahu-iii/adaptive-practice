@@ -45,7 +45,7 @@
     </c:when>
     <c:otherwise>
         <div class="field">
-            <label for="${name}">你的回答</label>
+            <label for="${name}">作答</label>
             <textarea class="textarea textarea-song textarea-answer" id="${name}" name="${name}"
                       maxlength="5000" aria-describedby="${name}-count" ${editable ? '' : 'disabled'}><c:out value="${q.answer}"/></textarea>
             <p class="hint num" id="${name}-count" data-count-for="${name}">最多 5000 字</p>

@@ -13,23 +13,23 @@
                 <h1><c:out value="${p.title}"/></h1>
                 <span class="chip chip-${sheet.submission.status.chip}">${sheet.submission.status.label}</span>
             </div>
-            <p class="num"><c:out value="${p.courseName}"/> · 共 ${total} 题，总分 ${p.totalScoreText} 分 · ${p.endAtText} 截止</p>
+            <p class="num"><c:out value="${p.courseName}"/> · ${total} 题 · 总分 ${p.totalScoreText} · 截止 ${p.endAtText}</p>
         </div>
         <div class="page-actions">
-            <a class="btn btn-ghost" href="${ctx}/student/practices"><ui:icon name="chevron-left"/>返回练习列表</a>
+            <a class="btn btn-ghost" href="${ctx}/student/practices"><ui:icon name="chevron-left"/>练习列表</a>
         </div>
     </header>
 
     <c:if test="${not sheet.editable}">
         <div class="alert alert-info" role="status">
             <ui:icon name="info"/>
-            <span>已到截止时间，答案不能再修改。下面是你保存过的答案，系统会在一分钟内自动交卷，交卷后本页自动打开成绩页。</span>
+            <span>已到截止时间，答案已锁定。系统将在一分钟内自动交卷，随后跳转到成绩页。</span>
         </div>
     </c:if>
     <noscript>
         <div class="alert alert-error" role="alert">
             <ui:icon name="circle-alert"/>
-            <span>答案要靠浏览器脚本自动保存。请开启 JavaScript 后刷新页面，否则填写的内容不会被保存。</span>
+            <span>自动保存需要 JavaScript，请启用后刷新页面，否则答案无法保存。</span>
         </div>
     </noscript>
 
@@ -41,14 +41,14 @@
                 <c:forEach var="q" items="${sheet.questions}" varStatus="st">
                     <li class="question" id="q-${q.seq}" data-seq="${q.seq}" data-qid="${q.questionId}" data-type="${q.type}">
                         <div class="question-meta">
-                            <span>第 <b>${q.seq} / ${total}</b> 题</span>
-                            <span>${q.type.label}</span>
-                            <span><b>${q.scoreText}</b> 分</span>
+                            <span class="q-no">第 ${q.seq} 题</span>
+                            <span class="q-type">${q.type.label}</span>
+                            <span class="q-facts"><span><b>${q.scoreText}</b> 分</span></span>
                         </div>
                         <div class="stem rich" id="stem-${q.seq}"><c:out value="${q.stem}"/></div>
 
                         <ui:answerFields q="${q}" name="q${q.questionId}" editable="${sheet.editable}" labelledby="stem-${q.seq}"/>
-                        <c:if test="${q.type == 'MULTIPLE'}"><p class="hint">多选题：全部选对得满分，少选得一半，选错不得分。</p></c:if>
+                        <c:if test="${q.type == 'MULTIPLE'}"><p class="hint">全部选对得满分，少选得一半分，错选不得分。</p></c:if>
 
                         <div class="answer-nav" hidden>
                             <button class="btn btn-secondary" type="button" data-go="prev" ${st.first ? 'disabled' : ''}><ui:icon name="chevron-left"/>上一题</button>
@@ -61,12 +61,12 @@
 
         <aside class="panel answer-side" aria-label="作答进度">
             <div class="countdown" id="countdown">
-                <span class="countdown-label"><ui:icon name="timer" cls="icon-sm"/>距离截止</span>
+                <span class="countdown-label"><ui:icon name="timer" cls="icon-sm"/>剩余时间</span>
                 <strong class="countdown-value num" id="countdown-value" role="timer" aria-live="off">--:--:--</strong>
             </div>
             <div class="save-row">
                 <p class="save-status" id="save-status" role="status" aria-live="polite">
-                    ${sheet.editable ? '答案每 30 秒和切换题目时自动保存' : '答案已锁定'}
+                    ${sheet.editable ? '每 30 秒及切换题目时自动保存' : '答案已锁定'}
                 </p>
                 <c:if test="${sheet.editable}">
                     <button class="btn btn-secondary btn-sm" type="button" id="save-now"><ui:icon name="save" cls="icon-sm"/>立即保存</button>
@@ -82,7 +82,7 @@
                        aria-label="第 ${q.seq} 题，${q.type.label}，${q.answered ? '已答' : '未答'}">${q.seq}</a>
                 </c:forEach>
             </nav>
-            <p class="hint">深色格子是已作答的题。到截止时间还没交卷的，系统会自动交卷。</p>
+            <p class="hint">深色为已作答。截止时未交卷的答卷将自动提交。</p>
             <c:if test="${sheet.editable}">
                 <button class="btn btn-primary btn-block" type="button" id="submit-paper"><ui:icon name="send" cls="icon-sm"/>交卷</button>
             </c:if>

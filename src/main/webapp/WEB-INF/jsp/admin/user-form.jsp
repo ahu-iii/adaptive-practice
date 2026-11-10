@@ -6,7 +6,7 @@
     <header class="page-header">
         <div>
             <h1>新建用户</h1>
-            <p>初始密码是 ${defaultPassword}，第一次登录要先改密码。建好后到“课程管理”里加进选课名单或指定任课。</p>
+            <p>初始密码为 ${defaultPassword}，首次登录须修改。选课与任课在“课程管理”中设置。</p>
         </div>
     </header>
 
@@ -31,7 +31,7 @@
                     <label for="username">用户名</label>
                     <input class="input" id="username" name="username" maxlength="30" required pattern="[A-Za-z0-9_.\-]{3,30}"
                            autocomplete="off" aria-describedby="username-hint" value="<c:out value='${username}'/>">
-                    <span class="hint" id="username-hint">登录用，3–30 位字母、数字、下划线、点或减号，建好后不能改。学生可以用学号。</span>
+                    <span class="hint" id="username-hint">3–30 位字母、数字、下划线、点或减号，创建后不可修改；学生可使用学号。</span>
                 </div>
                 <div class="field">
                     <label for="realName">姓名</label>

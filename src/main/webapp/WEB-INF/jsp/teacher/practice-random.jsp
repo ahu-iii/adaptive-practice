@@ -6,10 +6,10 @@
     <header class="page-header">
         <div>
             <h1>随机抽题</h1>
-            <p>给“<c:out value="${p.title}"/>”抽题 · 只抽已启用、还不在试卷里的题</p>
+            <p><c:out value="${p.title}"/></p>
         </div>
         <div class="page-actions">
-            <a class="btn btn-secondary" href="${ctx}/teacher/practices/edit?id=${p.id}#paper"><ui:icon name="chevron-left"/>回到试卷</a>
+            <a class="btn btn-secondary" href="${ctx}/teacher/practices/edit?id=${p.id}#paper"><ui:icon name="chevron-left"/>返回试卷</a>
         </div>
     </header>
 
@@ -35,7 +35,7 @@
             <div class="panel-header">
                 <div>
                     <h2 id="rules-title">抽题规则</h2>
-                    <p>选一级知识点时，子知识点也算在内。</p>
+                    <p>一级知识点包含其子知识点</p>
                 </div>
             </div>
             <form class="form" method="post" action="${ctx}/teacher/practices/random" novalidate><ui:csrf/>
@@ -81,11 +81,11 @@
                     </c:forEach>
                 </div>
                 <div class="form-actions">
-                    <button class="btn btn-ghost" type="button" data-quota-add><ui:icon name="plus"/>再加一条规则</button>
+                    <button class="btn btn-ghost" type="button" data-quota-add><ui:icon name="plus"/>添加规则</button>
                 </div>
                 <div class="form-actions">
                     <button class="btn btn-primary" type="submit"><ui:icon name="shuffle"/>抽题并加入试卷</button>
-                    <span class="hint">任何一条规则题量不够，就一道都不加，并告诉你缺几道。</span>
+                    <span class="hint">任一规则题量不足时不加入任何题目，并提示所缺数量。</span>
                 </div>
             </form>
         </section>
@@ -93,16 +93,16 @@
         <section class="panel" aria-labelledby="avail-title">
             <div class="panel-header">
                 <div>
-                    <h2 id="avail-title">可抽的题</h2>
-                    <p>已启用、还不在试卷里的题数。</p>
+                    <h2 id="avail-title">可抽题量</h2>
+                    <p>已启用且不在试卷中的题目</p>
                 </div>
             </div>
             <c:choose>
                 <c:when test="${empty availability}">
                     <div class="empty">
                         <ui:icon name="library-big"/>
-                        <strong>这门课还没有知识点</strong>
-                        <p>先在“课程与知识点”里建知识点，再往题库里加题。</p>
+                        <strong>该课程暂无知识点</strong>
+                        <p>请先在“课程与知识点”中创建。</p>
                     </div>
                 </c:when>
                 <c:otherwise>

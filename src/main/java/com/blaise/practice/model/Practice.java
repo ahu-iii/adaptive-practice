@@ -47,25 +47,49 @@ public class Practice {
     }
 
     /**
-     * 已发布练习的时间阶段说明，显示在状态标签旁边，例如“未开始，10-26 12:00 开放”“进行中，11-02 18:00 截止”。
-     * 状态标签本身只显示真实状态（已发布），和列表的状态筛选一致；阶段只是按当前时间推出来的提示，不单独存（spec §3.2）。
-     * “已到截止时间”是定时任务还没来得及把它改成已截止。其他状态返回空串。
+     * 已发布练习按当前时间推出的阶段：未开始 / 进行中 / 待收卷，显示在状态标签旁边。
+     * 状态标签本身只显示真实状态（已发布），和列表的状态筛选一致；阶段不单独存（spec §3.2）。
+     * 作答时间已经在同一行显示，这里只给一个词。“待收卷”是定时任务还没来得及把它改成已截止。其他状态返回空串。
      */
     public String phaseHintAt(LocalDateTime now) {
         if (status != PracticeStatus.PUBLISHED || startAt == null || endAt == null) {
             return "";
         }
         if (now.isBefore(startAt)) {
-            return "未开始，" + startAt.format(SHORT) + " 开放";
+            return "未开始";
         }
-        if (now.isBefore(endAt)) {
-            return "进行中，" + endAt.format(SHORT) + " 截止";
-        }
-        return "已到截止时间，等待收卷";
+        return now.isBefore(endAt) ? "进行中" : "待收卷";
     }
 
     public String getPhaseHint() {
         return phaseHintAt(LocalDateTime.now());
+    }
+
+    /**
+     * 学生端列表的状态：学生只看得到已发布之后的练习，“已发布”对他们没有信息量，
+     * 所以已发布的直接显示阶段（未开始 / 进行中），过了截止时间的统一叫“已截止”。
+     */
+    public String studentPhaseAt(LocalDateTime now) {
+        if (status == PracticeStatus.PUBLISHED) {
+            String hint = phaseHintAt(now);
+            return "待收卷".equals(hint) ? PracticeStatus.CLOSED.getLabel() : hint;
+        }
+        return status == null ? "" : status.getLabel();
+    }
+
+    public String getStudentPhase() {
+        return studentPhaseAt(LocalDateTime.now());
+    }
+
+    /** 学生端状态标签的颜色，和 {@link #getStudentPhase()} 对应。 */
+    public String getStudentPhaseChip() {
+        return switch (getStudentPhase()) {
+            case "未开始" -> "off";
+            case "进行中" -> "info";
+            case "已截止" -> "warn";
+            case "已出分" -> "ok";
+            default -> "off";
+        };
     }
 
     public boolean isDraft() {
@@ -111,15 +135,17 @@ public class Practice {
         return Scores.format(totalScore);
     }
 
-    /** 学生端列表“我的作答”下面的分数：已出分写总分，待复核写客观题得分。 */
+    /** 学生的最终得分（“40.5 / 50”）。只有已出分才有；待复核时客观题分不是最终成绩，不在列表里显示。 */
     public String getMyScoreHint() {
         if (myStatus == SubmissionStatus.GRADED && myTotalScore != null) {
-            return Scores.format(myTotalScore) + " / " + getTotalScoreText() + " 分";
-        }
-        if (myStatus == SubmissionStatus.PENDING_REVIEW && myObjectiveScore != null) {
-            return "客观题 " + Scores.format(myObjectiveScore) + " 分";
+            return Scores.format(myTotalScore) + " / " + getTotalScoreText();
         }
         return "";
+    }
+
+    /** 已出分时学生的总分（“40.5”），否则空串。 */
+    public String getMyScoreText() {
+        return myStatus == SubmissionStatus.GRADED && myTotalScore != null ? Scores.format(myTotalScore) : "";
     }
 
     /** 交过卷就能看成绩页。 */

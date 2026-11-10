@@ -7,10 +7,10 @@
     <header class="page-header">
         <div>
             <h1>从题库挑选</h1>
-            <p>给“<c:out value="${p.title}"/>”加题 · 试卷现有 ${fn:length(inPaper)} 道 · 只列已启用的题</p>
+            <p><c:out value="${p.title}"/> · 试卷现有 ${fn:length(inPaper)} 道</p>
         </div>
         <div class="page-actions">
-            <a class="btn btn-secondary" href="${ctx}/teacher/practices/edit?id=${p.id}#paper"><ui:icon name="chevron-left"/>回到试卷</a>
+            <a class="btn btn-secondary" href="${ctx}/teacher/practices/edit?id=${p.id}#paper"><ui:icon name="chevron-left"/>返回试卷</a>
         </div>
     </header>
 
@@ -58,8 +58,8 @@
             <c:when test="${page.total == 0}">
                 <div class="empty">
                     <ui:icon name="search"/>
-                    <strong>没有符合条件的已启用题目</strong>
-                    <p>换个条件看看；停用和待审核的题不能组卷，可以先去题库启用。</p>
+                    <strong>没有符合条件的题目</strong>
+                    <p>此处仅列出已启用的题目。</p>
                 </div>
             </c:when>
             <c:otherwise>
@@ -90,7 +90,7 @@
                                         <label class="stem-cell rich-inline" for="qid-${q.id}"><c:out value="${q.stem}"/></label>
                                         <div class="cell-sub">
                                             <c:out value="${q.kpName}"/>
-                                            <c:if test="${added}"> · 已在试卷里</c:if>
+                                            <c:if test="${added}"> · 已在试卷中</c:if>
                                         </div>
                                     </td>
                                     <td class="cell-nowrap">${q.type.label}</td>
@@ -102,7 +102,7 @@
                     </div>
                     <div class="form-actions">
                         <button class="btn btn-primary" type="submit" data-pick-submit><ui:icon name="plus"/>加入试卷</button>
-                        <span class="hint" data-pick-count>勾选本页的题，加入后排在试卷最后。翻页前先把本页选好的加进去。</span>
+                        <span class="hint" data-pick-count>加入的题目排在试卷末尾；翻页前请先加入本页所选题目。</span>
                     </div>
                 </form>
                 <ui:pager page="${page}" path="/teacher/practices/pick" unit="道"/>

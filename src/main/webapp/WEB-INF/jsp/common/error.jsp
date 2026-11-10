@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="status" value="${not empty errorStatus ? errorStatus : requestScope['jakarta.servlet.error.status_code']}"/>
-<ui:bare title="出错了">
+<ui:bare title="出错">
 <main class="error-page">
     <div class="error-card">
         <span class="error-code">
@@ -15,16 +15,16 @@
             <c:choose>
                 <c:when test="${not empty errorMessage}"><c:out value="${errorMessage}"/></c:when>
                 <c:when test="${status == 404}">页面不存在</c:when>
-                <c:when test="${status == 403}">无权访问这个页面</c:when>
-                <c:otherwise>服务器出了点问题</c:otherwise>
+                <c:when test="${status == 403}">无权访问</c:when>
+                <c:otherwise>服务器错误</c:otherwise>
             </c:choose>
         </h1>
         <p class="muted">
             <c:choose>
-                <c:when test="${status == 404}">地址可能输错了，或者页面已被删除。</c:when>
-                <c:when test="${status == 403}">当前账号没有这个页面的权限。如果需要，请联系管理员。</c:when>
-                <c:when test="${status >= 500}">请稍后再试。如果一直出现，请把出错的时间告诉管理员。</c:when>
-                <c:otherwise>请返回上一步检查后再试。</c:otherwise>
+                <c:when test="${status == 404}">请检查地址是否正确，页面也可能已被删除。</c:when>
+                <c:when test="${status == 403}">当前账号无权访问此页面，如有需要请联系管理员。</c:when>
+                <c:when test="${status >= 500}">请稍后重试。若问题持续出现，请将出错时间告知管理员。</c:when>
+                <c:otherwise>请返回上一步检查后重试。</c:otherwise>
             </c:choose>
         </p>
         <a class="btn btn-secondary" href="${pageContext.request.contextPath}/"><ui:icon name="house"/>返回首页</a>

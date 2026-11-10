@@ -8,10 +8,10 @@
     <header class="page-header">
         <div>
             <h1>专项练习：<c:out value="${p.kp.name}"/></h1>
-            <p><c:out value="${p.course.name}"/>${p.kp.topLevel ? ' · 含下面的子知识点' : ''}</p>
+            <p><c:out value="${p.course.name}"/>${p.kp.topLevel ? ' · 含子知识点' : ''}</p>
         </div>
         <div class="page-actions">
-            <a class="btn btn-ghost" href="${ctx}/student/mastery?courseId=${p.course.id}"><ui:icon name="gauge"/>回到掌握度</a>
+            <a class="btn btn-ghost" href="${ctx}/student/mastery?courseId=${p.course.id}"><ui:icon name="gauge"/>掌握度</a>
         </div>
     </header>
 
@@ -19,27 +19,27 @@
         <c:when test="${p.available == 0}">
             <div class="empty">
                 <ui:icon name="inbox"/>
-                <strong>这个知识点现在没有能练的题</strong>
-                <p>专项练习只出已启用的单选、多选、判断、填空题；还在没截止的练习里的题要等练习截止后才能练。</p>
+                <strong>该知识点暂无可练习的题目</strong>
+                <p>专项练习仅抽取已启用的客观题；未截止练习中的题目须待截止后才可练习。</p>
             </div>
         </c:when>
         <c:otherwise>
             <section class="panel form-narrow">
                 <div class="panel-header">
-                    <h2>这一轮出 ${p.size} 道题</h2>
+                    <h2>本轮 ${p.size} 道题</h2>
                 </div>
                 <div class="form">
                     <c:if test="${p.partial}">
                         <div class="alert alert-info" role="status">
                             <ui:icon name="info"/>
-                            <span>一轮本来是 ${p.fullSize} 道，这个知识点现在只有 ${p.available} 道能练，这一轮就练这 ${p.available} 道。</span>
+                            <span>该知识点目前仅有 ${p.available} 道可练习的题目（每轮 ${p.fullSize} 道）。</span>
                         </div>
                     </c:if>
                     <ul class="issue-list">
-                        <li>先出你没做过的题，再出以前错过的题，最后才是做对过的题。</li>
-                        <li>难度从比你现在高一级的开始：你在这个知识点答对过的最难的题是“中”，就先出“难”的。</li>
-                        <li>一题一题做，提交后马上看到对错和解析。答错（包括点“不会”）的题会进错题本，从明天开始复习。</li>
-                        <li>每道题的结果都算进掌握度。</li>
+                        <li>优先抽取未做过的题，其次是做错过的题，最后是做对过的题。</li>
+                        <li>难度从高于当前水平一级开始。</li>
+                        <li>逐题提交，即时显示对错与解析；答错或跳过的题目进入错题本，次日开始复习。</li>
+                        <li>每题结果计入掌握度。</li>
                     </ul>
                     <form class="form-actions" method="post" action="${ctx}/student/drill/start"><ui:csrf/>
                         <input type="hidden" name="courseId" value="${p.course.id}">

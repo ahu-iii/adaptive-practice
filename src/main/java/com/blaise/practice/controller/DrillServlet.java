@@ -81,7 +81,7 @@ public class DrillServlet extends HttpServlet {
             throws SQLException, ServletException, IOException {
         DrillSession drill = drill(req);
         if (drill == null) {
-            WebUtil.flash(req, "info", "在掌握度页选一个知识点，点“专项练习”开始");
+            WebUtil.flash(req, "info", "请在掌握度页选择知识点后开始专项练习");
             WebUtil.redirect(req, resp, "/student/mastery");
             return;
         }
@@ -102,7 +102,7 @@ public class DrillServlet extends HttpServlet {
     private void answer(HttpServletRequest req, HttpServletResponse resp, long studentId) throws SQLException, IOException {
         DrillSession drill = drill(req);
         if (drill == null) {
-            WebUtil.flash(req, "info", "这一轮专项练习已经结束了");
+            WebUtil.flash(req, "info", "本轮专项练习已结束");
             WebUtil.redirect(req, resp, "/student/mastery");
             return;
         }

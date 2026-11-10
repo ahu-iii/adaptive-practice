@@ -7,10 +7,10 @@
     <header class="page-header">
         <div>
             <h1>Excel 导入题目</h1>
-            <p>下载模板，按格式逐行填写，再上传导入到某门课。</p>
+            <p>按模板格式填写后上传。</p>
         </div>
         <div class="page-actions">
-            <a class="btn btn-ghost" href="${ctx}/teacher/questions${empty courseId ? '' : '?courseId='.concat(courseId)}"><ui:icon name="chevron-left"/>返回题库</a>
+            <a class="btn btn-ghost" href="${ctx}/teacher/questions${empty courseId ? '' : '?courseId='.concat(courseId)}"><ui:icon name="chevron-left"/>题库</a>
         </div>
     </header>
 
@@ -22,13 +22,13 @@
         <section class="panel import-issues">
             <div class="alert alert-error" role="alert">
                 <ui:icon name="circle-alert"/>
-                <span>有 ${fn:length(result.errors)} 行不合格，整份文件都没有导入。先按下面的汇总把问题改掉，再重新上传。</span>
+                <span>${fn:length(result.errors)} 行不合格，文件未导入。请按下方汇总修改后重新上传。</span>
             </div>
 
             <div class="panel-header">
                 <div>
                     <h2>问题汇总</h2>
-                    <p>同样的问题合成一条，影响行数多的排在前面。行号是 Excel 里看到的行号。</p>
+                    <p>相同问题已合并，按影响行数排序；行号与 Excel 一致</p>
                 </div>
                 <c:if test="${not empty result.report}">
                     <a class="btn btn-secondary btn-sm" href="${ctx}/teacher/questions/import/report"><ui:icon name="download" cls="icon-sm"/>下载错误报告</a>
@@ -36,7 +36,7 @@
             </div>
             <div class="table-wrap">
                 <table class="table">
-                    <thead><tr><th>问题</th><th>出现在第几行</th><th class="num">行数</th></tr></thead>
+                    <thead><tr><th>问题</th><th>所在行</th><th class="num">行数</th></tr></thead>
                     <tbody>
                     <c:forEach var="g" items="${result.groups}">
                         <tr>
@@ -49,7 +49,7 @@
                 </table>
             </div>
             <c:if test="${not empty result.report}">
-                <p class="hint">错误报告就是你上传的文件，最后多了一列“问题”，写着每个出错行的原因。直接在这份文件里改，改好后上传它即可，“问题”这一列会被忽略。</p>
+                <p class="hint">错误报告即上传的原文件，末尾增加“问题”列说明出错原因。可直接修改后重新上传，“问题”列会被忽略。</p>
             </c:if>
 
             <details class="disclosure">
@@ -88,8 +88,8 @@
         <c:when test="${empty courses}">
             <div class="empty">
                 <ui:icon name="library-big"/>
-                <strong>你还没有任教的课程</strong>
-                <p>管理员把课程指定给你之后才能导入题目。</p>
+                <strong>尚未分配任教课程</strong>
+                <p>管理员指定任课后方可导入题目。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -104,7 +104,7 @@
                                     <option value="${c.id}" ${c.id == courseId ? 'selected' : ''}><c:out value="${c.name}"/>（${c.kpCount} 个知识点）</option>
                                 </c:forEach>
                             </select>
-                            <span class="hint">“知识点”列要写这门课里已有的知识点。</span>
+                            <span class="hint">“知识点”列须为该课程已有的知识点。</span>
                         </div>
                         <div class="field">
                             <label for="file">Excel 文件</label>
@@ -134,7 +134,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <p class="hint">有一行不合格就整份不导入，页面会列出每行的问题。题型和题干都与已有题目相同的行算重复题，自动跳过。</p>
+                    <p class="hint">任一行不合格则整份不导入。题型与题干均与已有题目相同的行视为重复，自动跳过。</p>
                 </section>
             </div>
         </c:otherwise>

@@ -6,7 +6,7 @@
     <header class="page-header">
         <div>
             <h1>新建练习</h1>
-            <p>先存为草稿，发布前学生看不到。</p>
+            <p>保存为草稿，发布前学生不可见。</p>
         </div>
     </header>
 
@@ -14,8 +14,8 @@
         <c:when test="${empty courses}">
             <div class="empty">
                 <ui:icon name="clipboard-list"/>
-                <strong>你还没有任教的课程</strong>
-                <p>管理员把课程指定给你之后才能新建练习。</p>
+                <strong>尚未分配任教课程</strong>
+                <p>管理员指定任课后方可新建练习。</p>
             </div>
         </c:when>
         <c:otherwise>
@@ -31,7 +31,7 @@
                                 <option value="${c.id}" ${c.id == p.courseId ? 'selected' : ''}><c:out value="${c.name}"/></option>
                             </c:forEach>
                         </select>
-                        <span class="hint">只能从这门课的题库里组卷，发布给这门课的选课学生。建好后不能换课程。</span>
+                        <span class="hint">创建后不可更改课程。</span>
                     </div>
                     <div class="field">
                         <label for="title">标题</label>
@@ -48,9 +48,9 @@
                             <input class="input" type="datetime-local" id="endAt" name="endAt" value="${p.endAtInput}" required>
                         </div>
                     </div>
-                    <span class="hint">开始时间早于发布时间也可以，表示发布后立即开放。草稿阶段随时可以改。</span>
+                    <span class="hint">开始时间早于发布时间时，发布后立即开放。</span>
                     <div class="form-actions">
-                        <button class="btn btn-primary" type="submit">保存草稿，去组卷</button>
+                        <button class="btn btn-primary" type="submit">保存草稿并组卷</button>
                         <a class="btn btn-ghost" href="${ctx}/teacher/practices">取消</a>
                     </div>
                 </form>

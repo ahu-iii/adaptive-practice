@@ -86,7 +86,7 @@ public class QuestionImportServlet extends HttpServlet {
                 return;
             }
             if (result.getImported() == 0) {
-                WebUtil.flash(req, "info", "没有导入新题：文件里的 " + result.getDuplicates() + " 道题都和题库里已有的题重复");
+                WebUtil.flash(req, "info", "未导入新题：文件中的 " + result.getDuplicates() + " 道题均与题库重复");
             } else {
                 WebUtil.flash(req, "success", "已导入 " + result.getImported() + " 道题"
                         + (result.getDuplicates() > 0 ? "，跳过 " + result.getDuplicates() + " 道重复题" : ""));
