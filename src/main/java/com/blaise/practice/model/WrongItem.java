@@ -1,11 +1,13 @@
 package com.blaise.practice.model;
 
 import com.blaise.practice.util.JsonUtil;
+import com.blaise.practice.util.QuestionCodec;
 import com.google.gson.JsonParseException;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Set;
 
 /**
  * 错题本里的一条（wrong_item），带上题库里这道题的当前内容。
@@ -34,6 +36,7 @@ public class WrongItem {
     private ErrorType aiErrorType;
     private String aiAnalysisJson;
     private Analysis analysis;
+    private LastAnswer lastAnswer;
 
     /** 清掉答案和解析（练习还没截止时）。AI 错因分析里会讲正确答案，一并清掉。 */
     public void redact() {
@@ -85,6 +88,56 @@ public class WrongItem {
             this.explanation = explanation;
             this.tip = tip;
         }
+    }
+
+    /**
+     * 最近一次答错时的答案（错题本列表由 WrongBookService 填上）。是学生自己写的，练习没截止时也显示，
+     * 只是不标对错。找不到作答记录时为 null。
+     */
+    public static class LastAnswer {
+        private final String text;
+        private final Set<String> chosenKeys;
+        private final String whenText;
+
+        public LastAnswer(String text, Set<String> chosenKeys, String whenText) {
+            this.text = text;
+            this.chosenKeys = chosenKeys;
+            this.whenText = whenText;
+        }
+
+        /** 显示用文字；没作答为空串。 */
+        public String getText() {
+            return text;
+        }
+
+        /** 选了的选项（判断题是 T / F）。 */
+        public Set<String> getChosenKeys() {
+            return chosenKeys;
+        }
+
+        /** 没作答或点了“不会，看答案”。 */
+        public boolean isBlank() {
+            return text == null || text.isEmpty();
+        }
+
+        /** 什么时候答的，如“11-08 · 练习《第三章小测》”。 */
+        public String getWhenText() {
+            return whenText;
+        }
+    }
+
+    /** 正确选项（判断题是 T / F），给选项画勾叉用；答案被清掉或不是选择 / 判断题时为空集合。 */
+    public Set<String> getKeyKeys() {
+        QuestionType type = question.getType();
+        return type.isChoice() || type == QuestionType.JUDGE ? QuestionCodec.answerKeys(question.getAnswer()) : Set.of();
+    }
+
+    public LastAnswer getLastAnswer() {
+        return lastAnswer;
+    }
+
+    public void setLastAnswer(LastAnswer lastAnswer) {
+        this.lastAnswer = lastAnswer;
     }
 
     public boolean isReviewing() {

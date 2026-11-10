@@ -68,7 +68,32 @@ public class WrongBookService {
         Page<WrongItem> result = wrongItemDao.findByStudent(studentId, courseId, kpId, status, errorType,
                 Math.max(page, 1), PAGE_SIZE, LocalDateTime.now());
         result.getItems().stream().filter(WrongItem::isLocked).forEach(WrongItem::redact);
+        attachLastAnswers(studentId, result.getItems());
         return result;
+    }
+
+    /** 给每条错题带上“最近一次答错时的答案”，一页一次查询。 */
+    private void attachLastAnswers(long studentId, List<WrongItem> items) throws SQLException {
+        Map<Long, WrongItemDao.LastWrong> last = wrongItemDao.findLatestWrongAnswers(studentId,
+                items.stream().map(WrongItem::getQuestionId).toList());
+        for (WrongItem w : items) {
+            WrongItemDao.LastWrong l = last.get(w.getQuestionId());
+            if (l != null) {
+                w.setLastAnswer(lastAnswerOf(w.getQuestion().getType(), l));
+            }
+        }
+    }
+
+    static WrongItem.LastAnswer lastAnswerOf(QuestionType type, WrongItemDao.LastWrong l) {
+        String where = switch (l.source()) {
+            case "PRACTICE" -> l.practiceTitle() == null ? "练习" : "练习《" + l.practiceTitle() + "》";
+            case "REVIEW" -> "今日复习";
+            case "DRILL" -> "专项练习";
+            default -> "";
+        };
+        String when = l.at() == null ? where : l.at().format(DateTimeFormatter.ofPattern("MM-dd")) + " · " + where;
+        return new WrongItem.LastAnswer(AnswerRules.displayText(type, l.answer()),
+                QuestionCodec.answerKeys(l.answer()), when);
     }
 
     /** 学生手动“我已掌握”（spec §3.4）。 */

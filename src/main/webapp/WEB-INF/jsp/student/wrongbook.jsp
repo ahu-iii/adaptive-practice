@@ -89,12 +89,36 @@
                                 </c:choose>
                             </div>
                             <div class="stem rich"><c:out value="${q.stem}"/></div>
-                            <c:if test="${not empty q.options && q.type.choice}">
-                                <ul class="options">
-                                    <c:forEach var="o" items="${q.options}">
-                                        <li class="option"><span class="option-letter">${o.key}.</span><span class="option-text rich"><c:out value="${o.text}"/></span></li>
-                                    </c:forEach>
-                                </ul>
+                            <c:set var="mine" value="${w.lastAnswer}"/>
+                            <c:choose>
+                                <%-- 有作答记录的选择 / 判断题：在选项上标出当时的选择；练习没截止时只标选择、不画对错 --%>
+                                <c:when test="${not empty mine && (q.type.choice || q.type == 'JUDGE')}">
+                                    <ui:markedOptions type="${q.type}" options="${q.options}" chosen="${mine.chosenKeys}" keys="${w.keyKeys}" revealed="${not w.locked}"/>
+                                </c:when>
+                                <c:when test="${not empty q.options && q.type.choice}">
+                                    <ul class="options">
+                                        <c:forEach var="o" items="${q.options}">
+                                            <li class="option"><span class="option-letter">${o.key}.</span><span class="option-text rich"><c:out value="${o.text}"/></span></li>
+                                        </c:forEach>
+                                    </ul>
+                                </c:when>
+                            </c:choose>
+                            <c:if test="${not empty mine}">
+                                <div class="my-answer">
+                                    <c:choose>
+                                        <c:when test="${mine.blank}">
+                                            <span class="answer-key-label">我的答案</span><span class="verdict-wrong">未作答</span>
+                                        </c:when>
+                                        <%-- 选择 / 判断题的选择已经标在选项上，这里只写是哪一次 --%>
+                                        <c:when test="${q.type.choice || q.type == 'JUDGE'}">
+                                            <span class="answer-key-label">最近一次答错</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="answer-key-label">我的答案</span><span class="my-answer-text"><c:out value="${mine.text}"/></span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                    <span class="muted"><c:out value="${mine.whenText}"/></span>
+                                </div>
                             </c:if>
                             <c:choose>
                                 <c:when test="${w.locked}">

@@ -328,31 +328,71 @@ public class WrongItemDao {
     }
 
     /**
-     * 错因分析用：这名学生这道题最近一次答错时写的答案，取练习交卷和今日复习里更晚的那次；
+     * 错因分析用：这名学生这道题最近一次答错时写的答案（见 {@link #findLatestWrongAnswers}）；
      * 没作答（或点了“不会”）为 null。一次也找不到时也返回 null。
      */
     public String findLatestWrongAnswer(long studentId, long questionId) throws SQLException {
+        LastWrong last = findLatestWrongAnswers(studentId, List.of(questionId)).get(questionId);
+        return last == null ? null : last.answer();
+    }
+
+    /**
+     * 这名学生最近一次答错时写的答案，questionId → 记录。答错的来源有三处，取最晚的一次：
+     * 练习交卷（answer_record，没作答的题也有一行、answer 为空）、今日复习（review_log）、专项练习（drill_record）。
+     * 一次也找不到的题不在结果里（升级前的旧数据可能这样）。
+     */
+    public Map<Long, LastWrong> findLatestWrongAnswers(long studentId, Collection<Long> questionIds) throws SQLException {
+        Map<Long, LastWrong> result = new HashMap<>();
+        if (questionIds.isEmpty()) {
+            return result;
+        }
+        String in = String.join(",", java.util.Collections.nCopies(questionIds.size(), "?"));
         String sql = """
-                SELECT answer FROM (
-                    SELECT ar.answer, s.submitted_at AS at FROM answer_record ar
-                    JOIN submission s ON s.id = ar.submission_id
-                    WHERE s.student_id = ? AND ar.question_id = ? AND ar.is_correct = 0
-                    UNION ALL
-                    SELECT r.answer, r.created_at AS at FROM review_log r
-                    JOIN wrong_item w ON w.id = r.wrong_item_id
-                    WHERE w.student_id = ? AND w.question_id = ? AND r.is_correct = 0
-                ) e ORDER BY at DESC LIMIT 1
-                """;
+                SELECT question_id, answer, at, source, practice_title FROM (
+                    SELECT e.*, ROW_NUMBER() OVER (PARTITION BY question_id ORDER BY at DESC, prio) AS rn FROM (
+                        SELECT ar.question_id, ar.answer, s.submitted_at AS at, 'PRACTICE' AS source, p.title AS practice_title, 1 AS prio
+                        FROM answer_record ar
+                        JOIN submission s ON s.id = ar.submission_id
+                        JOIN practice p ON p.id = s.practice_id
+                        WHERE s.student_id = ? AND ar.is_correct = 0 AND ar.question_id IN (%1$s)
+                        UNION ALL
+                        SELECT w.question_id, r.answer, r.created_at, 'REVIEW', NULL, 2
+                        FROM review_log r
+                        JOIN wrong_item w ON w.id = r.wrong_item_id
+                        WHERE w.student_id = ? AND r.is_correct = 0 AND w.question_id IN (%1$s)
+                        UNION ALL
+                        SELECT d.question_id, d.answer, d.created_at, 'DRILL', NULL, 3
+                        FROM drill_record d
+                        WHERE d.student_id = ? AND d.is_correct = 0 AND d.question_id IN (%1$s)
+                    ) e
+                ) t WHERE rn = 1
+                """.formatted(in);
         try (Connection conn = DbUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, studentId);
-            ps.setLong(2, questionId);
-            ps.setLong(3, studentId);
-            ps.setLong(4, questionId);
+            int i = 1;
+            for (int part = 0; part < 3; part++) {
+                ps.setLong(i++, studentId);
+                for (long qid : questionIds) {
+                    ps.setLong(i++, qid);
+                }
+            }
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? rs.getString(1) : null;
+                while (rs.next()) {
+                    result.put(rs.getLong("question_id"), new LastWrong(rs.getString("answer"),
+                            rs.getObject("at", LocalDateTime.class), rs.getString("source"), rs.getString("practice_title")));
+                }
             }
         }
+        return result;
+    }
+
+    /**
+     * 最近一次答错。answer 为空表示没作答或点了“不会”。
+     *
+     * @param source        PRACTICE / REVIEW / DRILL
+     * @param practiceTitle source 为 PRACTICE 时是练习标题
+     */
+    public record LastWrong(String answer, LocalDateTime at, String source, String practiceTitle) {
     }
 
     private WrongItem findOne(String sql, long id, long studentId, LocalDateTime now) throws SQLException {
