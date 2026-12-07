@@ -88,7 +88,7 @@ public class WrongBookService {
     /** 学生手动“我已掌握”（spec §3.4）。 */
     public void markMastered(long id, long studentId) throws SQLException {
         if (wrongItemDao.markMastered(id, studentId) == 0) {
-            throw new BizException("这道题已经是已掌握，或者不在你的错题本里");
+            throw new BizException("该题已标记为掌握，或不在错题本中");
         }
     }
 
@@ -138,7 +138,7 @@ public class WrongBookService {
             LocalDateTime now = LocalDateTime.now();
             WrongItem w = wrongItemDao.lockOwned(id, studentId, now);
             if (w == null) {
-                throw BizException.notFound("这道题不在你的错题本里");
+                throw BizException.notFound("该题不在错题本中");
             }
             if (!w.isReviewing() || w.getNextReviewAt() == null || w.getNextReviewAt().isAfter(now)) {
                 throw new BizException(409, "这道题今天已经复习过了");
@@ -253,7 +253,7 @@ public class WrongBookService {
 
     private void requireCourse(long studentId, long courseId) throws SQLException {
         if (courseDao.findByStudent(studentId).stream().noneMatch(c -> c.getId() == courseId)) {
-            throw BizException.notFound("课程不存在，或者你没有选这门课");
+            throw BizException.notFound("课程不存在，或尚未选修该课程");
         }
     }
 

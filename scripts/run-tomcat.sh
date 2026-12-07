@@ -7,7 +7,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 PORT="${PORT:-8090}"
-SHUTDOWN_PORT="${SHUTDOWN_PORT:-8015}"
+SHUTDOWN_PORT="${SHUTDOWN_PORT:--1}"
 
 if [[ -z "${CATALINA_HOME:-}" ]]; then
   if command -v brew >/dev/null && [[ -d "$(brew --prefix)/opt/tomcat@10/libexec" ]]; then
@@ -30,7 +30,7 @@ if [[ ! -d "$CATALINA_BASE/conf" ]]; then
   # -L：Homebrew 的 conf 是符号链接，必须复制真实文件，不能改到系统 Tomcat 的配置
   cp -RL "$CATALINA_HOME/conf" "$CATALINA_BASE/conf"
 fi
-# 每次都按 PORT 重写端口，避免和已在运行的 8080/8005 冲突
+# 每次都按 PORT 重写端口；前台运行默认 SHUTDOWN_PORT=-1（禁用关闭端口），避免和已在运行的 8080/8005/8015 冲突
 sed -E -e "s/port=\"[0-9]+\" shutdown=/port=\"$SHUTDOWN_PORT\" shutdown=/" \
        -e "s/Connector port=\"[0-9]+\" protocol=\"HTTP\/1.1\"/Connector port=\"$PORT\" protocol=\"HTTP\/1.1\"/" \
        "$CATALINA_HOME/conf/server.xml" > "$CATALINA_BASE/conf/server.xml"

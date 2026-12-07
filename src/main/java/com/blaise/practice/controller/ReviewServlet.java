@@ -52,13 +52,13 @@ public class ReviewServlet extends HttpServlet {
                     long practiceId = WebUtil.requireLong(req, "practiceId");
                     int n = service.adoptAll(practiceId, teacherId);
                     WebUtil.flash(req, n > 0 ? "success" : "info",
-                            n > 0 ? "已按 AI 建议分给 " + n + " 份答案打分" : "没有可以采纳的 AI 建议");
+                            n > 0 ? "已按 AI 建议分为 " + n + " 份答案评分" : "暂无可采纳的 AI 建议");
                     WebUtil.redirect(req, resp, practicePath(practiceId));
                 }
                 case "/teacher/grading/retry" -> {
                     long practiceId = WebUtil.requireLong(req, "practiceId");
                     long id = WebUtil.requireLong(req, "id");
-                    PracticeServlet.act(req, run(() -> service.retryAi(id, teacherId)), "已重新排队，稍后刷新查看 AI 建议");
+                    PracticeServlet.act(req, run(() -> service.retryAi(id, teacherId)), "已重新提交生成，完成后自动更新");
                     WebUtil.redirect(req, resp, practicePath(practiceId) + "#a-" + id);
                 }
                 default -> doGet(req, resp);

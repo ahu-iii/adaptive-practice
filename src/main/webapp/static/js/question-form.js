@@ -38,6 +38,12 @@
         if (hint) {
             hint.textContent = multiple ? '勾选所有正确选项（至少两个）。' : '勾选唯一的正确选项。';
         }
+        const stemHint = form.querySelector('[data-stem-hint]');
+        if (stemHint) {
+            stemHint.textContent = type === 'BLANK'
+                ? '用 ____ 表示填空位置；支持代码块（```）与 LaTeX 公式（$...$）。'
+                : '支持代码块（```）与 LaTeX 公式（$...$）。';
+        }
     }
 
     function syncCourse() {

@@ -32,7 +32,8 @@
                 <div class="field">
                     <label for="confirm">确认新密码</label>
                     <input class="input" id="confirm" name="confirm" type="password" required maxlength="${maxLength}"
-                           autocomplete="new-password">
+                           autocomplete="new-password" data-match="next" aria-describedby="confirm-err">
+                    <span class="field-error" id="confirm-err" hidden>两次输入的新密码不一致。</span>
                 </div>
             </div>
             <div class="form-actions">

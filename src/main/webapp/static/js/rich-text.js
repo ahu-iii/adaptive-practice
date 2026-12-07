@@ -280,11 +280,30 @@
 
     function renderInline(node, math) {
         const src = node.textContent;
-        if (!/[`$\\*]/.test(src)) return;
-        const flat = blocks(src).map(b => b.kind === 'code' ? '`' + b.code.replace(/\s+/g, ' ').trim() + '`'
-            : b.kind === 'math' ? '$' + b.tex + '$' : b.text).join(' ');
+        const list = blocks(src);
+        if (list.length === 1 && list[0].kind === 'text' && !/[`$\\*]/.test(src)) return;
+        const frag = document.createDocumentFragment();
+        let needSpace = false;
+        const appendSpace = () => {
+            if (needSpace) frag.append(' ');
+            needSpace = true;
+        };
+        list.forEach((b) => {
+            if (b.kind === 'code') {
+                appendSpace();
+                frag.append(el('span', 'rt-badge', b.lang ? `代码 · ${b.lang}` : '代码'));
+            } else if (b.kind === 'math') {
+                appendSpace();
+                frag.append(mathNode(b.tex, false, math));
+            } else {
+                const t = b.text.replace(/\s*\n\s*/g, ' ').trim();
+                if (!t) return;
+                appendSpace();
+                inline(t, frag, math);
+            }
+        });
         node.textContent = '';
-        inline(flat.replace(/\s*\n\s*/g, ' '), node, math);
+        node.append(frag);
     }
 
     function renderRich(root) {

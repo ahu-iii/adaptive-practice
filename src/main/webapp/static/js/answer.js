@@ -28,6 +28,8 @@
     const statusEl = document.getElementById('save-status');
     const saveNow = document.getElementById('save-now');
     const submitBtn = document.getElementById('submit-paper');
+    const submitBtns = [...root.querySelectorAll('#submit-paper, [data-submit-paper]')];
+    const jumpBtn = document.getElementById('jump-unanswered');
     const answeredEl = document.getElementById('answered-count');
 
     /** 改动过、还没保存成功的题目 id。 */
@@ -84,8 +86,23 @@
         if (link) {
             e.preventDefault();
             show(sheetLinks.indexOf(link), true);
+            return;
+        }
+        const sub = e.target.closest('[data-submit-paper]');
+        if (sub) {
+            submitPaper(sub);
         }
     });
+
+    if (jumpBtn) {
+        jumpBtn.addEventListener('click', () => {
+            const after = sheetLinks.findIndex((a, i) => i > current && !a.classList.contains('is-answered'));
+            const idx = after >= 0 ? after : sheetLinks.findIndex((a) => !a.classList.contains('is-answered'));
+            if (idx >= 0) {
+                show(idx, true);
+            }
+        });
+    }
 
     // ---------- 读取答案 ----------
 
@@ -127,7 +144,7 @@
                 break;
             default:
                 fields[0].value = value ?? '';
-                updateCount(fields[0]);
+                window.refreshCharCount?.(fields[0]);
         }
     }
 
@@ -138,12 +155,21 @@
         return value !== null && value.trim() !== '';
     }
 
+    function syncJump() {
+        if (!jumpBtn) {
+            return;
+        }
+        const answered = sheetLinks.filter((a) => a.classList.contains('is-answered')).length;
+        jumpBtn.hidden = !editable || answered === 0 || answered === sheetLinks.length;
+    }
+
     function refreshAnswered(li) {
         const link = sheetLinks[items.indexOf(li)];
         const answered = isAnswered(valueOf(li));
         link.classList.toggle('is-answered', answered);
-        link.setAttribute('aria-label', link.getAttribute('aria-label').replace(/(已答|未答)$/,answered ? '已答' : '未答'));
+        link.setAttribute('aria-label', link.getAttribute('aria-label').replace(/(已答|未答)$/, answered ? '已答' : '未答'));
         answeredEl.textContent = sheetLinks.filter((a) => a.classList.contains('is-answered')).length;
+        syncJump();
     }
 
     function onEdit(e) {
@@ -153,21 +179,12 @@
         }
         dirty.add(li.dataset.qid);
         refreshAnswered(li);
-        updateCount(e.target);
         setStatus('有未保存的修改');
     }
 
     root.addEventListener('input', onEdit);
     root.addEventListener('change', onEdit);
-
-    /** 简答题字数。 */
-    function updateCount(field) {
-        const hint = root.querySelector(`[data-count-for="${field.id}"]`);
-        if (hint) {
-            hint.textContent = `已写 ${field.value.length} / ${field.maxLength} 字`;
-        }
-    }
-    root.querySelectorAll('.textarea-answer').forEach((t) => t.value && updateCount(t));
+    syncJump();
 
     // ---------- 自动保存 ----------
 
@@ -181,7 +198,8 @@
         dirty.clear();
         dropPending();
         root.querySelectorAll('.answer-paper input, .answer-paper textarea').forEach((f) => f.disabled = true);
-        [saveNow, submitBtn].forEach((b) => b && (b.disabled = true));
+        [saveNow, jumpBtn, ...submitBtns].forEach((b) => b && (b.disabled = true));
+        syncJump();
         setStatus(message);
     }
 
@@ -304,17 +322,20 @@
     // ---------- 交卷 ----------
 
     function setSubmitting(on) {
-        submitBtn.classList.toggle('is-busy', on);
-        submitBtn.toggleAttribute('aria-busy', on);
-        submitBtn.disabled = on || !editable;
+        submitBtns.forEach((b) => {
+            b.classList.toggle('is-busy', on);
+            b.toggleAttribute('aria-busy', on);
+            b.disabled = on || !editable;
+        });
     }
 
     /**
      * 交卷前先 await save()：最后几秒的改动还在 dirty 里，不先存完就会丢。
      * 保存失败（dirty 还有内容）就不交卷，让学生检查网络后再点；保存时收到 409 说明已经交过或已截止，页面已锁定。
      */
-    async function submitPaper() {
-        if (!editable || submitBtn.disabled) {
+    async function submitPaper(trigger) {
+        const activeBtn = trigger || submitBtn;
+        if (!editable || !activeBtn || activeBtn.disabled) {
             return;
         }
         const left = sheetLinks.length - sheetLinks.filter((a) => a.classList.contains('is-answered')).length;
@@ -322,7 +343,7 @@
             ? `尚有 ${left} 题未作答，未作答的题按 0 分计。交卷后不可修改，确定交卷？`
             : '交卷后不可修改答案，确定交卷？';
         if (!await confirmDialog(message, '交卷')) {
-            submitBtn.focus();
+            activeBtn.focus();
             return;
         }
         setSubmitting(true);
@@ -358,7 +379,7 @@
     }
 
     if (submitBtn) {
-        submitBtn.addEventListener('click', submitPaper);
+        submitBtn.addEventListener('click', () => submitPaper(submitBtn));
     }
 
     // ---------- 倒计时 ----------

@@ -28,8 +28,8 @@
             </div>
             <div class="field">
                 <label for="f-kp">知识点</label>
-                <select class="select" id="f-kp" name="kpId" data-autosubmit ${empty courseId ? 'disabled title="先选课程"' : ''}>
-                    <option value="">${empty courseId ? '先选课程' : '全部知识点'}</option>
+                <select class="select" id="f-kp" name="kpId" data-autosubmit ${empty courseId ? 'disabled title="请先选择课程"' : ''}>
+                    <option value="">${empty courseId ? '请先选择课程' : '全部知识点'}</option>
                     <c:forEach var="kp" items="${kps}">
                         <option value="${kp.id}" ${kp.id == kpId ? 'selected' : ''}>${kp.topLevel ? '' : '　'}<c:out value="${kp.name}"/></option>
                     </c:forEach>
@@ -56,6 +56,9 @@
                 </div>
             </c:if>
             <noscript><button class="btn btn-secondary" type="submit">筛选</button></noscript>
+            <c:if test="${not empty courseId || not empty kpId || not empty status || not empty errorType}">
+                <a class="btn btn-ghost" href="${ctx}/student/wrongbook">清空条件</a>
+            </c:if>
         </form>
 
         <c:choose>
@@ -63,7 +66,7 @@
                 <div class="empty">
                     <ui:icon name="notebook-pen"/>
                     <c:choose>
-                        <c:when test="${empty courseId && empty status}">
+                        <c:when test="${empty courseId && empty kpId && empty status && empty errorType}">
                             <strong>暂无错题</strong>
                             <p>交卷后答错、少选或未作答的客观题将自动收录。</p>
                         </c:when>
@@ -144,7 +147,7 @@
                                     <c:choose>
                                         <c:when test="${applicationScope.aiEnabled && w.aiDone}">
                                             <div class="ai-note ai-analysis">
-                                                <div class="ai-note-head"><ui:icon name="bot"/><span>AI 错因分析</span></div>
+                                                <div class="ai-note-head"><ui:icon name="bot"/><span>AI 错因分析</span><span class="ai-note-meta">仅供参考</span></div>
                                                 <span class="remark">${w.aiErrorType.label}</span>
                                                 <div class="rich"><c:out value="${w.aiExplanation}"/></div>
                                                 <c:if test="${not empty w.aiTip}"><p><span class="muted">复习建议：</span><c:out value="${w.aiTip}"/></p></c:if>

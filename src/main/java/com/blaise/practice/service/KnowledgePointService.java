@@ -142,7 +142,7 @@ public class KnowledgePointService {
         boolean dup = siblings.stream()
                 .anyMatch(s -> s.getName().equals(name) && !Objects.equals(s.getId(), selfId));
         if (dup) {
-            throw new BizException("同一级下已经有“" + name + "”了，换个名称");
+            throw new BizException("同级下已存在“" + name + "”，请使用其他名称");
         }
     }
 }

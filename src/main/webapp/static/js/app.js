@@ -75,6 +75,73 @@ document.addEventListener('click', (e) => {
     }
 });
 
+function checkMatch(confirmEl) {
+    const target = confirmEl.form && confirmEl.form.elements[confirmEl.dataset.match];
+    if (!target) {
+        return true;
+    }
+    const mismatch = confirmEl.value !== '' && confirmEl.value !== target.value;
+    if (mismatch) {
+        confirmEl.setAttribute('aria-invalid', 'true');
+    } else {
+        confirmEl.removeAttribute('aria-invalid');
+    }
+    const errId = confirmEl.getAttribute('aria-describedby');
+    const errEl = errId ? document.getElementById(errId) : null;
+    if (errEl) {
+        errEl.hidden = !mismatch;
+    }
+    return !mismatch;
+}
+
+function refreshCharCount(field) {
+    if (!field || !field.id) {
+        return;
+    }
+    const hint = document.querySelector(`[data-count-for="${CSS.escape(field.id)}"]`);
+    if (!hint) {
+        return;
+    }
+    const max = field.maxLength > 0 ? field.maxLength : 5000;
+    hint.textContent = field.value.length > 0
+        ? `已输入 ${field.value.length} / ${max} 字`
+        : `最多 ${max} 字`;
+}
+window.refreshCharCount = refreshCharCount;
+document.querySelectorAll('[data-count-for]').forEach((hint) => {
+    refreshCharCount(document.getElementById(hint.dataset.countFor));
+});
+
+function hasReviewAnswer(form) {
+    const radios = [...form.querySelectorAll('input[type="radio"], input[type="checkbox"]')];
+    if (radios.some((f) => f.checked)) {
+        return true;
+    }
+    const texts = [...form.querySelectorAll('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]), textarea')];
+    return texts.some((f) => f.value.trim() !== '');
+}
+
+function showEmptyReviewTip(form) {
+    let tip = form.querySelector('[data-empty-tip]');
+    if (!tip) {
+        tip = document.createElement('p');
+        tip.className = 'field-error';
+        tip.setAttribute('role', 'alert');
+        tip.dataset.emptyTip = '1';
+        tip.textContent = '请先作答，或点击“跳过并查看答案”。';
+        const actions = form.querySelector('.form-actions');
+        if (actions) {
+            actions.before(tip);
+        } else {
+            form.append(tip);
+        }
+    }
+    const first = form.querySelector('input:not([type="hidden"]), textarea');
+    if (first) {
+        first.focus();
+    }
+}
+
 /**
  * 通用表单行为（用 data 属性声明，页面上不写内联脚本）：
  * - form[data-confirm]：提交前在页面内确认，例如删除、发布；
@@ -84,6 +151,21 @@ document.addEventListener('submit', (e) => {
     const form = e.target;
     // 对话框里的 method="dialog" 表单只是关闭对话框，不发请求，不走下面的确认和防重复提交
     if (form.method === 'dialog') {
+        return;
+    }
+    if (form.matches('.review-form')) {
+        const sub = e.submitter;
+        const skipCheck = sub && (sub.name === 'giveup' || sub.name === 'selfcheck');
+        if (!skipCheck && !hasReviewAnswer(form)) {
+            e.preventDefault();
+            showEmptyReviewTip(form);
+            return;
+        }
+    }
+    const badMatch = [...form.querySelectorAll('[data-match]')].find((el) => !checkMatch(el));
+    if (badMatch) {
+        e.preventDefault();
+        badMatch.focus();
         return;
     }
     if (form.dataset.confirm && !form.dataset.confirmed) {
@@ -132,8 +214,34 @@ window.addEventListener('pageshow', (e) => {
     });
 });
 
+document.addEventListener('input', (e) => {
+    const el = e.target;
+    refreshCharCount(el);
+    if (el.matches && el.matches('[data-match]')) {
+        checkMatch(el);
+    } else if (el.form && el.name) {
+        el.form.querySelectorAll(`[data-match="${CSS.escape(el.name)}"]`).forEach(checkMatch);
+    }
+    if (el.form && el.form.matches('.review-form')) {
+        el.form.querySelector('[data-empty-tip]')?.remove();
+    }
+});
+
 document.addEventListener('change', (e) => {
     const el = e.target;
+    const wrongToggle = el.closest('[data-wrong-only]');
+    if (wrongToggle) {
+        const panel = wrongToggle.closest('.panel');
+        if (panel) {
+            panel.querySelectorAll('.paper > li[data-correct="true"]').forEach((li) => {
+                li.hidden = wrongToggle.checked;
+            });
+        }
+        return;
+    }
+    if (el.form && el.form.matches('.review-form')) {
+        el.form.querySelector('[data-empty-tip]')?.remove();
+    }
     if (!el.matches('select[data-autosubmit]') || !el.form) {
         return;
     }
@@ -146,10 +254,56 @@ document.addEventListener('change', (e) => {
     el.form.requestSubmit();
 });
 
+function clearPopPos(pop) {
+    const body = pop.querySelector('.pop-body');
+    if (!body) {
+        return;
+    }
+    body.style.position = '';
+    body.style.top = '';
+    body.style.bottom = '';
+    body.style.left = '';
+    body.style.right = '';
+    body.style.transformOrigin = '';
+}
+
+function positionTablePop(pop) {
+    const body = pop.querySelector('.pop-body');
+    const summary = pop.querySelector('summary');
+    if (!body || !summary) {
+        return;
+    }
+    clearPopPos(pop);
+    if (!pop.closest('.table-wrap') || window.innerWidth <= 640) {
+        return;
+    }
+    const rect = summary.getBoundingClientRect();
+    const gap = 4;
+    body.style.position = 'fixed';
+    body.style.right = Math.max(8, window.innerWidth - rect.right) + 'px';
+    body.style.left = 'auto';
+    const bodyHeight = body.offsetHeight;
+    const spaceBelow = window.innerHeight - rect.bottom - gap;
+    const spaceAbove = rect.top - gap;
+    if (spaceBelow < bodyHeight && spaceAbove > spaceBelow) {
+        body.style.bottom = (window.innerHeight - rect.top + gap) + 'px';
+        body.style.top = 'auto';
+        body.style.transformOrigin = 'bottom right';
+    } else {
+        body.style.top = (rect.bottom + gap) + 'px';
+        body.style.bottom = 'auto';
+        body.style.transformOrigin = 'top right';
+    }
+}
+
 /** details.pop 弹出的小表单：同时只开一个，点外面或按 Esc 关闭；打开时聚焦第一个输入框。 */
 document.addEventListener('toggle', (e) => {
     const pop = e.target;
-    if (!(pop instanceof HTMLDetailsElement) || !pop.matches('.pop') || !pop.open) {
+    if (!(pop instanceof HTMLDetailsElement) || !pop.matches('.pop')) {
+        return;
+    }
+    if (!pop.open) {
+        clearPopPos(pop);
         return;
     }
     document.querySelectorAll('details.pop[open]').forEach((other) => {
@@ -157,6 +311,7 @@ document.addEventListener('toggle', (e) => {
             other.open = false;
         }
     });
+    positionTablePop(pop);
     const input = pop.querySelector('input:not([type="hidden"])');
     if (input) {
         input.focus();
@@ -164,7 +319,34 @@ document.addEventListener('toggle', (e) => {
     }
 }, true);
 
+window.addEventListener('resize', () => {
+    document.querySelectorAll('.table-wrap details.pop[open]').forEach((pop) => {
+        pop.open = false;
+    });
+});
+
+document.addEventListener('scroll', (e) => {
+    const open = document.querySelectorAll('.table-wrap details.pop[open]');
+    if (open.length === 0) {
+        return;
+    }
+    if (e.target instanceof Element && e.target.classList.contains('table-wrap')) {
+        open.forEach((pop) => {
+            if (e.target.contains(pop)) {
+                pop.open = false;
+            }
+        });
+        return;
+    }
+    open.forEach(positionTablePop);
+}, true);
+
 document.addEventListener('click', (e) => {
+    const dismiss = e.target.closest('[data-dismiss-alert]');
+    if (dismiss) {
+        dismiss.closest('.alert')?.remove();
+        return;
+    }
     const close = e.target.closest('[data-pop-close]');
     if (close) {
         const pop = close.closest('details.pop');

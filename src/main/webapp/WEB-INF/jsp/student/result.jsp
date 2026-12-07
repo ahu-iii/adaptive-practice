@@ -39,7 +39,7 @@
                         <c:if test="${report.pendingCount > 0}"><span>待复核 <b>${report.pendingCount}</b> 题</span></c:if>
                         <c:if test="${report.unansweredCount > 0}"><span>未作答 <b>${report.unansweredCount}</b> 题</span></c:if>
                     </p>
-                    <c:if test="${report.wrongCount > 0}"><p class="muted">错题已加入错题本。</p></c:if>
+                    <c:if test="${report.wrongCount > 0}"><p class="muted">错题已加入错题本，<a href="${ctx}/student/wrongbook?courseId=${p.courseId}">前往错题本查看</a>。</p></c:if>
                 </c:when>
                 <c:otherwise>
                     <p class="muted">截止后公布各题对错、答案与解析。</p>
@@ -49,9 +49,18 @@
     </section>
 
     <section class="panel" aria-label="答卷">
+        <c:if test="${report.revealed && report.wrongCount > 0 && report.correctCount > 0}">
+            <div class="panel-header">
+                <h2>答卷明细</h2>
+                <label class="inline-check">
+                    <input type="checkbox" data-wrong-only>
+                    <span>仅看错题（${report.wrongCount}）</span>
+                </label>
+            </div>
+        </c:if>
         <ol class="paper">
             <c:forEach var="it" items="${report.items}">
-                <li class="question" id="q-${it.seq}">
+                <li class="question" id="q-${it.seq}" data-correct="${it.correct && !it.pending}">
                     <div class="question-meta">
                         <span class="q-no">第 ${it.seq} 题</span>
                         <span class="q-type">${it.type.label}</span>
@@ -66,9 +75,9 @@
                         </c:when>
                         <c:otherwise>
                             <div class="my-answer">
-                                <span class="answer-key-label">你的答案</span>
+                                <span class="answer-key-label">我的答案</span>
                                 <c:choose>
-                                    <c:when test="${empty it.myAnswer}"><span class="muted">没有作答</span></c:when>
+                                    <c:when test="${empty it.myAnswer}"><span class="muted">未作答</span></c:when>
                                     <c:otherwise><span class="my-answer-text"><c:out value="${it.myAnswerText}"/></span></c:otherwise>
                                 </c:choose>
                             </div>

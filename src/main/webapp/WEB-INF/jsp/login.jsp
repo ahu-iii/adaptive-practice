@@ -6,8 +6,8 @@
 <div class="auth">
     <section class="auth-side">
         <div class="auth-intro">
-            <h1>错因驱动的自适应练习与复习系统</h1>
-            <p>做错的题进错题本，按间隔复习到掌握。</p>
+            <h1>在线练习与错题复习系统</h1>
+            <p>答错的题目自动收录至错题本，按间隔复习直至掌握。</p>
         </div>
         <%-- 复习曲线：按第 1、2、4、7、15 天复习时的记忆变化，由 scripts/gen-review-curve.py 生成 --%>
         <img class="auth-curve" src="${ctx}/static/img/review-curve.svg?v=${applicationScope.assetVersion}" alt="" aria-hidden="true">

@@ -56,11 +56,11 @@
                         </c:when>
                         <c:otherwise>
                             <%-- 只读：锁图标代替下方提示，四个字段保持同一高度 --%>
-                            <div class="input-group" title="题目建好后不能换课程">
+                            <div class="input-group" title="题目创建后不可更改课程">
                                 <ui:icon name="lock"/>
                                 <input class="input" id="courseId" value="<c:out value='${q.courseName}'/>" readonly aria-describedby="courseId-hint">
                             </div>
-                            <span class="sr-only" id="courseId-hint">题目建好后不能换课程</span>
+                            <span class="sr-only" id="courseId-hint">题目创建后不可更改课程</span>
                         </c:otherwise>
                     </c:choose>
                 </div>
@@ -100,13 +100,13 @@
                           ${not empty errors.stem ? 'aria-invalid="true" aria-describedby="stem-err"' : ''}><c:out value="${q.stem}"/></textarea>
                 <c:choose>
                     <c:when test="${not empty errors.stem}"><span class="field-error" id="stem-err"><c:out value="${errors.stem}"/></span></c:when>
-                    <c:otherwise><span class="hint">用 ____ 表示填空位置。</span></c:otherwise>
+                    <c:otherwise><span class="hint" data-stem-hint>支持代码块（```）与 LaTeX 公式（$...$）。</span></c:otherwise>
                 </c:choose>
             </div>
 
             <%-- 单选 / 多选：选项 + 勾选正确答案 --%>
             <fieldset class="field fieldset" data-types="SINGLE MULTIPLE" ${choice ? '' : 'hidden'}>
-                <legend class="field-label">选项和正确答案</legend>
+                <legend class="field-label">选项与正确答案</legend>
                 <span class="hint" data-answer-hint>${q.type == 'MULTIPLE' ? '勾选所有正确选项（至少两个）。' : '勾选唯一的正确选项。'}</span>
                 <div class="option-editor">
                     <c:forEach var="o" items="${optionRows}">
@@ -138,7 +138,7 @@
 
             <%-- 填空 --%>
             <div class="field" data-types="BLANK" ${q.type == 'BLANK' ? '' : 'hidden'}>
-                <label for="answerBlank">每个空的答案</label>
+                <label for="answerBlank">各空正确答案</label>
                 <textarea class="textarea" id="answerBlank" name="answerBlank" rows="3"
                           ${q.type == 'BLANK' && not empty errors.answer ? 'aria-invalid="true"' : ''}><c:out value="${q.blankLines}"/></textarea>
                 <c:choose>

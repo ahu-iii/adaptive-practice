@@ -29,10 +29,13 @@
                 <label for="f-keyword">用户名或姓名</label>
                 <div class="input-group">
                     <ui:icon name="search"/>
-                    <input class="input" id="f-keyword" name="keyword" maxlength="50" value="<c:out value='${keyword}'/>">
+                    <input class="input" id="f-keyword" name="keyword" maxlength="50" value="<c:out value='${keyword}'/>" placeholder="输入用户名或姓名回车搜索">
                 </div>
             </div>
             <button class="btn btn-secondary" type="submit">搜索</button>
+            <c:if test="${not empty role || not empty keyword}">
+                <a class="btn btn-ghost" href="${ctx}/admin/users">清空条件</a>
+            </c:if>
         </form>
 
         <c:choose>

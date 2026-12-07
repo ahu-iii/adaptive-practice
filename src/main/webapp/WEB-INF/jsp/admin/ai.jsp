@@ -35,7 +35,7 @@
     <c:forEach var="block" items="${['today', 'week']}">
         <c:set var="rows" value="${block == 'today' ? today : week}"/>
         <section class="panel" aria-labelledby="t-${block}">
-            <div class="panel-header"><h2 id="t-${block}">${block == 'today' ? '今天' : '最近 7 天'}</h2></div>
+            <div class="panel-header"><h2 id="t-${block}">${block == 'today' ? '今日' : '最近 7 天'}</h2></div>
             <c:choose>
                 <c:when test="${empty rows}"><p class="hint">暂无调用记录。</p></c:when>
                 <c:otherwise>
@@ -96,7 +96,7 @@
     </section>
 
     <section class="panel" aria-labelledby="fail-title">
-        <div class="panel-header"><h2 id="fail-title">最近的失败</h2><p>“输出不合格”指模型返回的内容未通过校验</p></div>
+        <div class="panel-header"><h2 id="fail-title">近期失败记录</h2><p>“输出不合格”指模型返回的内容未通过校验</p></div>
         <c:choose>
             <c:when test="${empty failures}"><p class="hint">暂无失败记录。</p></c:when>
             <c:otherwise>

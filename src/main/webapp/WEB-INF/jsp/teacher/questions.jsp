@@ -37,8 +37,8 @@
                     </div>
                     <div class="field">
                         <label for="f-kp">知识点</label>
-                        <select class="select" id="f-kp" name="kpId" ${empty query.courseId ? 'disabled title="先选课程"' : ''}>
-                            <option value="">${empty query.courseId ? '先选课程' : '全部知识点'}</option>
+                        <select class="select" id="f-kp" name="kpId" data-autosubmit ${empty query.courseId ? 'disabled title="请先选择课程"' : ''}>
+                            <option value="">${empty query.courseId ? '请先选择课程' : '全部知识点'}</option>
                             <c:forEach var="kp" items="${kps}">
                                 <option value="${kp.id}" ${kp.id == query.kpId ? 'selected' : ''}>${kp.topLevel ? '' : '　'}<c:out value="${kp.name}"/></option>
                             </c:forEach>
@@ -46,7 +46,7 @@
                     </div>
                     <div class="field">
                         <label for="f-type">题型</label>
-                        <select class="select" id="f-type" name="type">
+                        <select class="select" id="f-type" name="type" data-autosubmit>
                             <option value="">全部题型</option>
                             <c:forEach var="t" items="${types}">
                                 <option value="${t}" ${t == query.type ? 'selected' : ''}>${t.label}</option>
@@ -55,7 +55,7 @@
                     </div>
                     <div class="field">
                         <label for="f-diff">难度</label>
-                        <select class="select" id="f-diff" name="difficulty">
+                        <select class="select" id="f-diff" name="difficulty" data-autosubmit>
                             <option value="">全部难度</option>
                             <option value="1" ${query.difficulty == 1 ? 'selected' : ''}>易</option>
                             <option value="2" ${query.difficulty == 2 ? 'selected' : ''}>中</option>
@@ -64,7 +64,7 @@
                     </div>
                     <div class="field">
                         <label for="f-status">状态</label>
-                        <select class="select" id="f-status" name="status">
+                        <select class="select" id="f-status" name="status" data-autosubmit>
                             <option value="">全部状态</option>
                             <c:forEach var="s" items="${statuses}">
                                 <option value="${s}" ${s == query.status ? 'selected' : ''}>${s.label}</option>
@@ -75,10 +75,10 @@
                         <label for="f-keyword">题干关键词</label>
                         <div class="input-group">
                             <ui:icon name="search"/>
-                            <input class="input" id="f-keyword" name="keyword" maxlength="100" value="<c:out value='${query.keyword}'/>">
+                            <input class="input" id="f-keyword" name="keyword" maxlength="100" value="<c:out value='${query.keyword}'/>" placeholder="输入关键词回车搜索">
                         </div>
                     </div>
-                    <button class="btn btn-secondary" type="submit">筛选</button>
+                    <button class="btn btn-secondary" type="submit">搜索</button>
                     <c:if test="${query.filtered}">
                         <a class="btn btn-ghost" href="${ctx}/teacher/questions${empty query.courseId ? '' : '?courseId='.concat(query.courseId)}">清空条件</a>
                     </c:if>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>组件示例 · 自适应练习与复习系统</title>
+    <title>组件示例 · 在线练习与错题复习系统</title>
     <link rel="stylesheet" href="css/app.css">
     <style>
         /* 只用于本示例页的排版，不属于设计系统 */
@@ -20,7 +20,7 @@
         .sg-type code { font: var(--text-xs) var(--font-mono); color: var(--ink-2); }
         .sg-nav { width: 240px; border-radius: var(--r-md); }
         .sg-nav.sidebar { position: static; height: auto; }
-        @media (max-width: 900px) { .sg-nav.sidebar { flex-direction: column; align-items: stretch; } .sg-nav .nav { flex-direction: column; } }
+        @media (max-width: 900px) { .sg-nav.sidebar { flex-direction: column; align-items: stretch; } .sg-nav .nav { order: 0; flex: none; flex-direction: column; border-top: 0; padding-top: 0; } }
     </style>
 </head>
 <body>
@@ -223,8 +223,8 @@ map.put("a", 2);
             </div>
             <div class="empty">
                 <svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#calendar-clock"/></svg>
-                <strong>今天没有要复习的题</strong>
-                <p>做完练习后，答错的题会自动进入错题本，并在第 1、2、4、7、15 天提醒你复习。</p>
+                <strong>今日无待复习题目</strong>
+                <p>练习中答错的题目将自动收录至错题本，并按第 1、2、4、7、15 天安排复习。</p>
             </div>
         </div>
     </section>
@@ -281,12 +281,12 @@ map.put("a", 2);
     <section class="sg-section">
         <h2>侧栏导航</h2>
         <div class="sidebar sg-nav">
-            <span class="brand">自适应练习与复习系统</span>
+            <span class="brand">在线练习与错题复习系统</span>
             <nav class="nav" aria-label="示例导航">
                 <a class="nav-item is-active" href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#house"/></svg><span>首页</span></a>
                 <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#notebook-pen"/></svg><span>错题本</span><span class="count">12</span></a>
                 <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#calendar-clock"/></svg><span>今日复习</span><span class="count">5</span></a>
-                <span class="nav-item is-disabled" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#gauge"/></svg><span>掌握度</span><span class="soon">即将开放</span></span>
+                <a class="nav-item" href="#"><svg class="icon" aria-hidden="true"><use href="icons/sprite.svg#gauge"/></svg><span>掌握度</span></a>
             </nav>
         </div>
     </section>

@@ -8,7 +8,7 @@
         <div>
             <div class="title-row">
                 <h1>掌握度</h1>
-                <ui:help label="掌握度怎么算"><p>掌握度 = 最近一次答对的题目占比 ×（1 − 复习中的题目占比）。</p><p>每道题只取最近一次作答，练习、今日复习与专项练习均计入。错题复习至“已掌握”后，掌握度可达 100%。</p></ui:help>
+                <ui:help label="掌握度计算规则"><p>掌握度 = 最近一次答对的题目占比 ×（1 − 复习中的题目占比）。</p><p>每道题只取最近一次作答，练习、今日复习与专项练习均计入。错题复习至“已掌握”后，掌握度可达 100%。</p></ui:help>
             </div>
         </div>
         <c:if test="${not empty courses}">
@@ -72,8 +72,8 @@
                                 <thead>
                                 <tr>
                                     <th class="col-title">知识点</th>
-                                    <th class="num">作答过的题</th>
-                                    <th class="num">最近一次答对</th>
+                                    <th class="num">已作答题目</th>
+                                    <th class="num">最近答对率</th>
                                     <th class="num">复习中错题</th>
                                     <th>掌握度</th>
                                     <th class="col-center">状态</th>
@@ -111,7 +111,7 @@
                                                 <div class="row-actions">
                                                     <a class="btn ${m.weak ? 'btn-secondary' : 'btn-ghost'} btn-sm cell-nowrap"
                                                        href="${ctx}/student/drill/new?courseId=${courseId}&amp;kpId=${m.kp.id}"
-                                                       title="这个知识点有 ${drillable[m.kp.id]} 道题能练"><ui:icon name="shuffle" cls="icon-sm"/>专项练习</a>
+                                                       title="该知识点共有 ${drillable[m.kp.id]} 道可练习题目"><ui:icon name="shuffle" cls="icon-sm"/>专项练习</a>
                                                 </div>
                                             </c:if>
                                         </td>

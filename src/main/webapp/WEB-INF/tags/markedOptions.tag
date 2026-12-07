@@ -21,7 +21,7 @@
                     <span class="option-text rich"><c:out value="${o.text}"/></span>
                 </c:otherwise>
             </c:choose>
-            <c:if test="${isChosen}"><span class="option-tag">你的选择</span></c:if>
+            <c:if test="${isChosen}"><span class="option-tag">我的选择</span></c:if>
             <c:if test="${revealed && isChosen && !isRight}"><svg class="pen-mark" role="img" aria-label="选错"><use href="${sprite}#pen-cross"/></svg></c:if>
             <c:if test="${revealed && isRight}"><svg class="pen-mark" role="img" aria-label="正确答案"><use href="${sprite}#pen-check"/></svg></c:if>
         </li>

@@ -80,7 +80,7 @@
                                 </div>
                                 <div class="my-answer">
                                     <c:choose>
-                                        <c:when test="${empty a.answer}"><span class="muted">没有作答</span></c:when>
+                                        <c:when test="${empty a.answer}"><span class="muted">未作答</span></c:when>
                                         <c:otherwise><span class="my-answer-text"><c:out value="${a.answer}"/></span></c:otherwise>
                                     </c:choose>
                                 </div>
@@ -92,6 +92,7 @@
                                                 <div class="ai-note-head">
                                                     <ui:icon name="bot"/><span>AI 建议分</span>
                                                     <span class="ai-score">${a.aiScoreText} / ${pq.scoreText}</span>
+                                                    <span class="ai-note-meta">仅供参考</span>
                                                 </div>
                                                 <c:if test="${not empty a.hitPoints}">
                                                     <div class="ai-points"><span class="muted">已答要点</span>

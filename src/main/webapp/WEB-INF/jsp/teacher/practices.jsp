@@ -44,6 +44,9 @@
                         </select>
                     </div>
                     <noscript><button class="btn btn-secondary" type="submit">筛选</button></noscript>
+                    <c:if test="${not empty courseId || not empty status}">
+                        <a class="btn btn-ghost" href="${ctx}/teacher/practices">清空条件</a>
+                    </c:if>
                 </form>
 
                 <c:choose>

@@ -67,7 +67,7 @@ public class ShortAnswerService {
             if (in.answer() == null || in.answer().isBlank()) {
                 // 没作答的不用问模型
                 answerDao.writeAiSuggestion(answerId, AiStatus.DONE, BigDecimal.ZERO.setScale(1),
-                        JsonUtil.toJson(new ShortAnswer.AiComment(List.of(), List.of(), "没有作答")));
+                        JsonUtil.toJson(new ShortAnswer.AiComment(List.of(), List.of(), "未作答")));
                 return;
             }
             Map<String, String> vars = Map.of(
@@ -95,7 +95,7 @@ public class ShortAnswerService {
     public void retryAi(long answerId, long teacherId) throws SQLException {
         AiService.requireEnabled();
         if (answerDao.retryAi(answerId, teacherId) == 0) {
-            throw new BizException("这份答案的 AI 建议已经在生成或已经生成好了，或者已经复核过了");
+            throw new BizException("该答案的 AI 建议已生成或正在生成，或已完成复核");
         }
         AiTaskQueue.kick();
     }
@@ -138,12 +138,12 @@ public class ShortAnswerService {
                 throw new BizException("只有简答题需要复核，客观题交卷时已经自动判分");
             }
             if (t.submissionStatus() != SubmissionStatus.PENDING_REVIEW) {
-                throw new BizException(409, "这份答卷的简答题已经全部复核、出分了，不能再改分");
+                throw new BizException(409, "该答卷简答题已全部复核并出分，不可修改分数");
             }
             BigDecimal full = t.fullScore();
             BigDecimal score = parseReviewScore(scoreText, full);
             if (score == null) {
-                throw new BizException("分数要在 0 到 " + Scores.format(full) + " 分之间，最多一位小数");
+                throw new BizException("分数须在 0 至 " + Scores.format(full) + " 分之间，最多一位小数");
             }
             answerDao.writeReview(answerId, score, score.compareTo(full) == 0, teacherId, now);
             if (answerDao.countUngraded(t.submissionId()) == 0) {

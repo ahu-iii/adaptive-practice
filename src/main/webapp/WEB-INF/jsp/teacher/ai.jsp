@@ -138,12 +138,12 @@
                                 </ul>
                             </c:if>
                             <div class="answer-key">
-                                <span class="answer-key-label">${q.type == 'SHORT' ? '参考答案' : '答案'}</span>
+                                <span class="answer-key-label">${q.type == 'SHORT' ? '参考答案' : '正确答案'}</span>
                                 <span class="answer-key-text rich"><c:out value="${q.answerText}"/></span>
                             </div>
                             <c:if test="${not empty q.analysis}"><div class="hint">解析：<span class="rich"><c:out value="${q.analysis}"/></span></div></c:if>
                             <div class="row-actions">
-                                <form method="post" action="${ctx}/teacher/ai/review"><ui:csrf/>
+                                <form method="post" action="${ctx}/teacher/ai/review" data-confirm="确定驳回此题？驳回后不进入题库。"><ui:csrf/>
                                     <input type="hidden" name="id" value="${q.id}">
                                     <input type="hidden" name="decision" value="reject">
                                     <button class="btn btn-ghost btn-sm is-danger" type="submit"><ui:icon name="x" cls="icon-sm"/>驳回</button>

@@ -15,7 +15,7 @@
     <%-- app.js 的 api() 把它放进 X-CSRF-Token 请求头 --%>
     <meta name="csrf-token" content="${sessionScope.csrfToken}">
     <c:if test="${not empty refresh}"><meta http-equiv="refresh" content="${refresh}"></c:if>
-    <title><c:out value="${title}"/> · 自适应练习与复习系统</title>
+    <title><c:out value="${title}"/> · 在线练习与错题复习系统</title>
     <link rel="icon" href="${ctx}/static/img/favicon.svg?v=${applicationScope.assetVersion}" type="image/svg+xml">
     <link rel="stylesheet" href="${ctx}/static/css/app.css?v=${applicationScope.assetVersion}">
     <script src="${ctx}/static/js/app.js?v=${applicationScope.assetVersion}" defer></script>
@@ -27,7 +27,7 @@
 <body>
 <div class="shell">
     <aside class="sidebar">
-        <a class="brand" href="${ctx}/">自适应练习与复习系统</a>
+        <a class="brand" href="${ctx}/">在线练习与错题复习系统</a>
         <nav class="nav" aria-label="主导航">
             <%-- 还没改初始密码时哪里都去不了（AuthFilter），菜单先不显示 --%>
             <c:choose>
@@ -85,7 +85,8 @@
                 <c:set var="flash" value="${sessionScope.flash}"/>
                 <div class="alert alert-${flash.type}" role="${flash.type == 'error' ? 'alert' : 'status'}">
                     <ui:icon name="${flash.type == 'error' ? 'circle-alert' : flash.type == 'success' ? 'circle-check' : 'info'}"/>
-                    <span><c:out value="${flash.message}"/></span>
+                    <span class="alert-msg"><c:out value="${flash.message}"/></span>
+                    <button class="alert-close" type="button" data-dismiss-alert aria-label="关闭提示"><ui:icon name="x" cls="icon-sm"/></button>
                 </div>
                 <c:remove var="flash" scope="session"/>
             </c:if>

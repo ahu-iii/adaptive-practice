@@ -30,9 +30,9 @@
                 </c:when>
                 <c:otherwise>
                     <div class="my-answer">
-                        <span class="answer-key-label">你的答案</span>
+                        <span class="answer-key-label">我的答案</span>
                         <c:choose>
-                            <c:when test="${result.gaveUp}"><span class="muted">没有作答</span></c:when>
+                            <c:when test="${result.gaveUp}"><span class="muted">未作答</span></c:when>
                             <c:otherwise><span class="my-answer-text"><c:out value="${result.myAnswerText}"/></span></c:otherwise>
                         </c:choose>
                     </div>

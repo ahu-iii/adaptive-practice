@@ -39,7 +39,7 @@
                 <div class="panel-header">
                     <div class="title-row">
                         <h2 id="practice-title">练习正确率</h2>
-                        <ui:help label="正确率怎么算"><p>正确率只统计已判定对错的答案，未复核的简答题不计入。</p><p>平均分只统计已出分的答卷。</p></ui:help>
+                        <ui:help label="正确率统计口径"><p>正确率只统计已判定对错的答案，未复核的简答题不计入。</p><p>平均分只统计已出分的答卷。</p></ui:help>
                     </div>
                     <p class="num">选课 ${stats.enrolled} 人</p>
                 </div>
@@ -145,7 +145,7 @@
                 <div class="panel-header">
                     <div class="title-row">
                         <h2 id="mastery-title">知识点掌握度（全班）</h2>
-                        <ui:help label="全班掌握度怎么算"><p>每名学生的掌握度与学生端“掌握度”页公式一致。</p><p>平均值只统计作答过该知识点的学生，低于 60% 视为薄弱。</p></ui:help>
+                        <ui:help label="全班掌握度计算规则"><p>每名学生的掌握度与学生端“掌握度”页公式一致。</p><p>平均值只统计作答过该知识点的学生，低于 60% 视为薄弱。</p></ui:help>
                     </div>
                 </div>
                 <c:choose>
@@ -162,7 +162,7 @@
                                 <thead>
                                 <tr>
                                     <th class="col-title">知识点</th>
-                                    <th class="num">作答过的学生</th>
+                                    <th class="num">已作答学生</th>
                                     <th>平均掌握度</th>
                                     <th class="col-center">状态</th>
                                     <th class="num">薄弱人数</th>
@@ -220,9 +220,9 @@
                                 <tr>
                                     <th class="col-center">排名</th>
                                     <th class="col-title">题目</th>
-                                    <th class="num">错过的学生</th>
+                                    <th class="num">答错学生数</th>
                                     <th class="num">累计错误次数</th>
-                                    <th class="num">仍在复习中</th>
+                                    <th class="num">复习中人数</th>
                                 </tr>
                                 </thead>
                                 <tbody>

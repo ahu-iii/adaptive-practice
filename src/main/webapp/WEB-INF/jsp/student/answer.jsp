@@ -52,7 +52,14 @@
 
                         <div class="answer-nav" hidden>
                             <button class="btn btn-secondary" type="button" data-go="prev" ${st.first ? 'disabled' : ''}><ui:icon name="chevron-left"/>上一题</button>
-                            <button class="btn btn-secondary" type="button" data-go="next" ${st.last ? 'disabled' : ''}>下一题<ui:icon name="chevron-right"/></button>
+                            <c:choose>
+                                <c:when test="${st.last && sheet.editable}">
+                                    <button class="btn btn-primary" type="button" data-submit-paper><ui:icon name="send" cls="icon-sm"/>交卷</button>
+                                </c:when>
+                                <c:otherwise>
+                                    <button class="btn btn-secondary" type="button" data-go="next" ${st.last ? 'disabled' : ''}>下一题<ui:icon name="chevron-right"/></button>
+                                </c:otherwise>
+                            </c:choose>
                         </div>
                     </li>
                 </c:forEach>
@@ -74,6 +81,7 @@
             </div>
             <div class="sheet-head">
                 <h2>答题卡</h2>
+                <button class="btn btn-ghost btn-sm sheet-jump" type="button" id="jump-unanswered" hidden>跳至未答</button>
                 <span class="muted num">已答 <b id="answered-count">${sheet.answeredCount}</b> / ${total}</span>
             </div>
             <nav class="answer-sheet" aria-label="题号">

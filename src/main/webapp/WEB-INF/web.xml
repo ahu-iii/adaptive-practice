@@ -4,7 +4,7 @@
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
 
-    <display-name>Error-Driven Adaptive Practice and Review System</display-name>
+    <display-name>Online Practice and Wrong-Answer Review System</display-name>
 
     <!-- Filter 顺序由 filter-mapping 的先后决定：Encoding → Exception → Auth → Csrf → Role -->
     <filter>

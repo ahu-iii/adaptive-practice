@@ -1,4 +1,4 @@
--- 错因驱动的自适应练习与复习系统：建表脚本（MySQL 8，utf8mb4）
+-- 在线练习与错题复习系统：建表脚本（MySQL 8，utf8mb4）
 -- 用法：mysql -uroot -p < sql/schema.sql
 -- 注意：会删除并重建 adaptive_practice 库。
 

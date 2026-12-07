@@ -1,6 +1,6 @@
-# 错因驱动的自适应练习与复习系统
+# 在线练习与错题复习系统
 
-英文名：Error-Driven Adaptive Practice and Review System（仓库与部署名 `adaptive-practice`）
+英文名：Online Practice and Wrong-Answer Review System（仓库与部署名 `adaptive-practice`）
 
 Java Web 课程设计：教师维护题库、组卷发布练习；学生在线作答，系统自动判分，把错题收进错题本，并按间隔复习计划推送复习。AI 辅助出题、简答题判分和错因分析，所有 AI 产出都要人工确认后才生效，关掉 AI 后系统照常可用。
 

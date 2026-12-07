@@ -31,7 +31,7 @@ public class WrongAnalysisService {
         AiService.requireEnabled();
         aiService.requireQuota(student);
         if (wrongItemDao.requestAnalysis(wrongItemId, student.getId()) == 0) {
-            throw new BizException("这道题已经分析过或正在分析，或者不在你的错题本里");
+            throw new BizException("该题已分析或正在分析中，或不在错题本中");
         }
         AiTaskQueue.submit("analyze:" + wrongItemId, () -> runAnalysis(wrongItemId, student.getId()));
     }

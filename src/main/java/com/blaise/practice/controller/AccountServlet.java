@@ -45,7 +45,7 @@ public class AccountServlet extends HttpServlet {
             throw new ServletException(e);
         }
         req.getSession().setAttribute(WebUtil.SESSION_USER, user.passwordChanged());
-        WebUtil.flash(req, "success", "密码已修改，下次登录用新密码");
+        WebUtil.flash(req, "success", "密码已修改，下次请使用新密码登录");
         WebUtil.redirect(req, resp, user.getRole().homePath());
     }
 

@@ -48,10 +48,13 @@
                 <label for="f-keyword">题干关键词</label>
                 <div class="input-group">
                     <ui:icon name="search"/>
-                    <input class="input" id="f-keyword" name="keyword" maxlength="100" value="<c:out value='${query.keyword}'/>">
+                    <input class="input" id="f-keyword" name="keyword" maxlength="100" value="<c:out value='${query.keyword}'/>" placeholder="输入关键词回车搜索">
                 </div>
             </div>
-            <button class="btn btn-secondary" type="submit">筛选</button>
+            <button class="btn btn-secondary" type="submit">搜索</button>
+            <c:if test="${not empty query.kpId || not empty query.type || not empty query.difficulty || not empty query.keyword}">
+                <a class="btn btn-ghost" href="${ctx}/teacher/practices/pick?id=${p.id}">清空条件</a>
+            </c:if>
         </form>
 
         <c:choose>
@@ -74,9 +77,9 @@
                                     <label class="sr-only" for="pick-all">全选本页</label>
                                     <input type="checkbox" id="pick-all" data-pick-all>
                                 </th>
-                                <th>题目</th>
-                                <th>题型</th>
-                                <th>难度</th>
+                                <th class="col-title">题目</th>
+                                <th class="col-center">题型</th>
+                                <th class="col-center">难度</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -86,15 +89,15 @@
                                     <td class="col-check">
                                         <input type="checkbox" name="qid" value="${q.id}" id="qid-${q.id}" ${added ? 'disabled checked' : ''}>
                                     </td>
-                                    <td>
+                                    <td class="col-title">
                                         <label class="stem-cell rich-inline" for="qid-${q.id}"><c:out value="${q.stem}"/></label>
                                         <div class="cell-sub">
                                             <c:out value="${q.kpName}"/>
                                             <c:if test="${added}"> · 已在试卷中</c:if>
                                         </div>
                                     </td>
-                                    <td class="cell-nowrap">${q.type.label}</td>
-                                    <td class="cell-nowrap">${q.difficultyLabel}</td>
+                                    <td class="col-center cell-nowrap">${q.type.label}</td>
+                                    <td class="col-center cell-nowrap">${q.difficultyLabel}</td>
                                 </tr>
                             </c:forEach>
                             </tbody>

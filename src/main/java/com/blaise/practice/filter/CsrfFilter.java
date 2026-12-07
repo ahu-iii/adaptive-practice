@@ -56,7 +56,7 @@ public class CsrfFilter extends HttpFilter {
                 req.getParts();
             } catch (IllegalStateException e) {
                 // 超过 @MultipartConfig 的大小限制，表单字段读不出来
-                throw new BizException("上传的文件太大了");
+                throw new BizException("上传文件超过大小限制");
             } catch (IOException | ServletException e) {
                 return null;
             }

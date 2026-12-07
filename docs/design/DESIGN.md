@@ -80,7 +80,8 @@
 
 - `<ui:app>` 的 `script` 属性加载页面专用脚本（`static/js/{script}.js`）；重定向前用 `WebUtil.flash(...)` 留下的提示由 `<ui:app>` 显示在内容区顶部。
 - 侧栏菜单在 `WEB-INF/tags/app.tag` 里按角色定义。新模块上线时，给对应的 `<ui:navItem>` 加上 `href`，它就会从“即将开放”变成可点击的链接；`active` 和页面传入的值一致时高亮。
-- 窄屏（≤ 900px）侧栏自动变成顶部横条，不需要额外代码。
+- 窄屏（≤ 900px）侧栏自动变成两行顶部横条（首行系统名与账号操作，次行主导航横向滚动），不需要额外代码。
+- 表格里的题干摘要（`.rich-inline`）遇到代码块时渲染为紧凑的 `.rt-badge`（`代码` / `代码 · 语言`），避免表格行高被压成一长串代码。
 
 ## 5. 组件
 
@@ -92,7 +93,7 @@
 | 按钮 | `.btn` + `.btn-primary` / `-secondary` / `-ghost` / `-danger`，尺寸 `.btn-sm`、`.btn-block`；只有图标时加 `.btn-icon`（正方形，必须有 `aria-label`）；要和上方正文左对齐的 ghost 按钮加 `.btn-flush` | 每个区域最多一个主按钮；按钮文字写动作（“发布练习”，不写“确定”）；上移 / 下移统一用箭头图标按钮 |
 | 表单 | `.form` › `.field` › `label` + `.input` / `.select` / `.textarea` + `.hint` / `.field-error` | 必须有可见的 label；出错时给输入框加 `aria-invalid="true"`，错误文字放在输入框下方 |
 | 带图标的输入框 | `.input-group` | 搜索框 |
-| 提示条 | `.alert` + `.alert-error` / `-info` / `-success` | 错误提示写清楚哪里错了、怎么改 |
+| 提示条 | `.alert` + `.alert-error` / `-info` / `-success`（含 `.alert-close` 关闭按钮） | 错误提示写清楚哪里错了、怎么改；Flash 提示可手动关闭 |
 | 状态标签 | `.chip` + `.chip-ok` / `-warn` / `-err` / `-info` / `-off` | 对应关系见下表 |
 | 面板 | `.panel` + `.panel-header` | 白底区块，不嵌套面板 |
 | 表格 | `.table-wrap` › `.table`，数字列 `.num`，短属性列 `.col-center`（短词再加 `.cell-nowrap`），名称列 `.col-title`；配置项这类键值表把字段名写成 `tbody th` | 窄屏时表格在自己的容器里横向滚动；题数、状态、时间段这类短属性列表头和内容一起居中；名称列有最小宽度，不会被挤成一两个字一行；每行末尾放明确的操作按钮（“编辑”“查看”），不只靠标题链接 |
@@ -112,13 +113,13 @@
 | 试卷预览 | `ol.paper` › `li.question` + `.answer-key` | 已发布练习的只读试卷；标准答案用绿色（`--ok`），不用红色 |
 | 抽题规则 | `.quota-list` › `fieldset.quota` | 随机组卷的一行规则（知识点、题型、难度、数量、删除），`static/js/practice.js` 负责增删行 |
 | 表格里的输入框 | `.input-score`、`.col-check`、`.cell-nowrap`、`.row-actions.is-nowrap` | 试卷里逐题改分值、挑题时的勾选列；短词和行内按钮不折行 |
-| 成绩页 | `.result-summary`（`.result-score` › `.score`、`.result-facts`）+ `ol.paper` › `li.question`（`.option.is-chosen` + `.option-tag`“你的选择”、`.my-answer`、`.analysis`） | 学生交卷后看（`student/result.jsp`）：截止前只有得分和自己的答案，没有对错、标准答案、解析（服务端就不给）；截止后选错的选项红圈 + 叉，正确选项红勾，每题下面 `.analysis` 写对错、正确答案（绿色）、得分 |
-| 作答控件、判分后的选项 | `<ui:answerFields>`、`<ui:markedOptions>` | 作答页和今日复习共用同一套输入控件；成绩页和复习结果共用同一套批改痕迹（你的选择、红圈、叉、勾） |
+| 成绩页 | `.result-summary`（`.result-score` › `.score`、`.result-facts`）+ `ol.paper` › `li.question`（`.option.is-chosen` + `.option-tag`“我的选择”、`.my-answer`、`.analysis`） | 学生交卷后看（`student/result.jsp`）：截止前只有得分和自己的答案，没有对错、标准答案、解析（服务端就不给）；截止后选错的选项红圈 + 叉，正确选项红勾，每题下面 `.analysis` 写对错、正确答案（绿色）、得分；答错后支持“仅看错题”筛选与错题本直达 |
+| 作答控件、判分后的选项 | `<ui:answerFields>`、`<ui:markedOptions>` | 作答页和今日复习共用同一套输入控件；成绩页和复习结果共用同一套批改痕迹（我的选择、红圈、叉、勾） |
 | 错题本 | `ol.paper` › `li.question`（`.question-meta` 里放课程/知识点、错几次、状态标签、下次复习） | 填空、简答和没作答的题用 `.answer-compare` 把“我的答案”（白底，标签旁红叉）和“正确答案”（绿底）左右对照，窄屏上下排，答案是放大的宋体；作答过的选择 / 判断题用 `<ui:markedOptions>` 在选项上批改。题目还在没截止的练习里时只显示我的答案，不打叉、不显示答案，换成带锁图标的提示；“我已掌握”是行内 ghost 按钮加确认 |
-| 今日复习 | `.panel.question` + `form.review-form`（`<ui:answerFields>` + “提交答案” / “不会，看答案”） | 一次一题；提交后上方显示上一题的批改结果（`.analysis` 里写对错、正确答案、下次复习），下方接着下一题 |
+| 今日复习 | `.panel.question` + `form.review-form`（`<ui:answerFields>` + “提交答案” / “跳过并查看答案”） | 一次一题；提交后上方显示上一题的批改结果（`.analysis` 里写对错、正确答案、下次复习），下方接着下一题；未作答禁止提交 |
 | 首页概览 | `.stat-row` › `.stat`（`.stat-label` + `.stat-value`）、`.link-list` › `a.link-item`（行里自带按钮时用 `div.link-item.is-static`）、`.panel-foot` | 标题是当天日期，不写问候语。首页只放真实数据和入口：学生的“今天要做”（待复习错题、进行中的练习）、薄弱知识点和最近成绩；教师的待处理（待复核简答题、待审核 AI 题，整行可点）、管理员的账号 / 课程数和今天的 AI 调用量；没有待办时显示空状态，不写“即将开放”这类过时占位 |
 | 掌握度 | `.mastery-summary` + 表格（一级知识点 `tr.is-group`、子知识点 `tr.is-child`）+ `.meter` | 条形用蓝黑色，不用红绿；状态标签：掌握较好 ok、一般 info、薄弱 warn（薄弱用琥珀色，不用红色） |
-| AI 建议 | `.ai-note`（`.ai-note-head` 带 `bot` 图标；`.is-waiting` 生成中、`.is-failed` 失败） | 浅蓝底（`--info-bg`），和教师给的正式分数、红笔批改区分开；AI 关掉（`applicationScope.aiEnabled` 为 false）时整块不渲染 |
+| AI 建议 | `.ai-note`（`.ai-note-head` 带 `bot` 图标与 `.ai-note-meta`“仅供参考”；`.is-waiting` 生成中、`.is-failed` 失败） | 浅蓝底（`--info-bg`），和教师给的正式分数、红笔批改区分开；AI 关掉（`applicationScope.aiEnabled` 为 false）时整块不渲染 |
 | 简答题复核 | `.panel.question` › `ol.grade-list` › `li.grade-item`（`.grade-who`、`.my-answer`、`.ai-note`、`form.grade-form`） | 每道简答题一块面板，下面逐份答案；打分框 `.input-score` + “给分”，有 AI 建议时旁边是“采纳 AI 建议（x 分）” |
 | AI 错因分析 | 错题本里 `.ai-note.ai-analysis` + `.remark`（错因类型） | 错因类型用手写批注；和答案一样，题目所在练习没截止时不显示 |
 | 批改 | `.pen-circle`、`.pen-mark`（`#pen-cross` / `#pen-check`）、`.verdict`、`.remark`、`.score`、`.analysis` | 只在判分后出现；作答过程中页面上不能有红笔 |

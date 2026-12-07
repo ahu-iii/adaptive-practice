@@ -64,7 +64,7 @@ public class KnowledgePointServlet extends HttpServlet {
                     anchor = "#kp-" + kp.getId();
                     try {
                         kpService.rename(teacherId, kp.getId(), req.getParameter("name"));
-                        WebUtil.flash(req, "success", "已把“" + kp.getName() + "”改名为“"
+                        WebUtil.flash(req, "success", "已将“" + kp.getName() + "”重命名为“"
                                 + req.getParameter("name").trim() + "”");
                     } catch (BizException e) {
                         flashError(req, e);

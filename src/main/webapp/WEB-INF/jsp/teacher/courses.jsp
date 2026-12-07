@@ -23,7 +23,7 @@
                     <table class="table">
                         <thead>
                         <tr>
-                            <th>课程</th>
+                            <th class="col-title">课程</th>
                             <th class="num">选课学生</th>
                             <th class="num">知识点</th>
                             <th class="num">题目</th>
@@ -33,7 +33,7 @@
                         <tbody>
                         <c:forEach var="c" items="${courses}">
                             <tr>
-                                <td>
+                                <td class="col-title">
                                     <strong><c:out value="${c.name}"/></strong>
                                     <c:if test="${not empty c.description}"><div class="cell-sub"><c:out value="${c.description}"/></div></c:if>
                                 </td>

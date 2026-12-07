@@ -75,17 +75,17 @@ public class UserService {
     public void changePassword(long userId, String current, String next, String confirm) throws SQLException {
         User u = require(userId);
         if (current == null || current.isEmpty() || !BCrypt.checkpw(current, u.getPasswordHash())) {
-            throw new BizException("当前密码不对");
+            throw new BizException("当前密码不正确");
         }
         String problem = PasswordRules.problem(next, u.getUsername());
         if (problem != null) {
             throw new BizException(problem);
         }
         if (next.equals(current) || next.equals(DEFAULT_PASSWORD)) {
-            throw new BizException("新密码不能和当前密码或初始密码一样");
+            throw new BizException("新密码不可与当前密码或初始密码相同");
         }
         if (!next.equals(confirm)) {
-            throw new BizException("两次输入的新密码不一样");
+            throw new BizException("两次输入的新密码不一致");
         }
         userDao.updatePassword(userId, BCrypt.hashpw(next, BCrypt.gensalt()), false);
     }
@@ -100,13 +100,13 @@ public class UserService {
     public User create(String username, String realName, Role role) throws SQLException {
         String name = username == null ? "" : username.trim();
         if (!validUsername(name)) {
-            throw new BizException("用户名要 3–30 位，只能用字母、数字、下划线、点和减号，例如学号 20260101");
+            throw new BizException("用户名须为 3–30 位字母、数字、下划线、点或减号（例如学号 20260101）");
         }
         if (role == null) {
             throw new BizException("请选择角色");
         }
         if (userDao.findByUsername(name) != null) {
-            throw new BizException("用户名“" + name + "”已经有人用了，换一个");
+            throw new BizException("用户名“" + name + "”已存在，请更换其他用户名");
         }
         User u = new User();
         u.setUsername(name);

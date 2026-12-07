@@ -4,7 +4,7 @@
 <%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="draft" value="${p.status == 'DRAFT'}"/>
-<ui:app title="${p.title}" active="practices">
+<ui:app title="${p.title}" active="practices" script="${draft ? 'practice' : ''}">
     <header class="page-header">
         <div>
             <div class="title-row">
@@ -39,7 +39,7 @@
                     </form>
                 </c:when>
                 <c:when test="${p.status == 'PUBLISHED'}">
-                    <span class="btn btn-secondary" aria-disabled="true" title="已有 ${p.startedCount} 名学生开始作答，不能撤回"><ui:icon name="undo-2"/>撤回为草稿</span>
+                    <span class="btn btn-secondary" aria-disabled="true" title="已有 ${p.startedCount} 名学生开始作答，不可撤回"><ui:icon name="undo-2"/>撤回为草稿</span>
                 </c:when>
             </c:choose>
         </div>
@@ -80,7 +80,7 @@
                 <div class="panel-header">
                     <div>
                         <h2 id="paper-title">试卷</h2>
-                        <p class="num">共 ${fn:length(rows)} 题，总分 ${p.totalScoreText} 分</p>
+                        <p class="num">共 ${fn:length(rows)} 题，总分 <span data-total-score>${p.totalScoreText}</span> 分<span class="muted" data-score-dirty hidden>（未保存）</span></p>
                     </div>
                     <div class="page-actions">
                         <a class="btn btn-secondary" href="${ctx}/teacher/practices/pick?id=${p.id}"><ui:icon name="list-plus"/>从题库挑选</a>
@@ -105,8 +105,8 @@
                                 <thead>
                                 <tr>
                                     <th class="num">题号</th>
-                                    <th>题目</th>
-                                    <th>题型</th>
+                                    <th class="col-title">题目</th>
+                                    <th class="col-center">题型</th>
                                     <th>分值</th>
                                     <th><span class="sr-only">操作</span></th>
                                 </tr>
@@ -115,14 +115,14 @@
                                 <c:forEach var="r" items="${rows}" varStatus="st">
                                     <tr id="pq-${r.seq}">
                                         <td class="num">${r.seq}</td>
-                                        <td>
+                                        <td class="col-title">
                                             <span class="stem-cell rich-inline"><c:out value="${r.content.stem}"/></span>
                                             <div class="cell-sub">
                                                 <c:out value="${r.content.kpName}"/> · ${r.content.difficultyLabel}
                                                 <c:if test="${r.unavailable}"> · <span class="chip chip-${r.liveStatus.chip}">题库中${r.liveStatus.label}</span></c:if>
                                             </div>
                                         </td>
-                                        <td class="cell-nowrap">${r.content.type.label}</td>
+                                        <td class="col-center cell-nowrap">${r.content.type.label}</td>
                                         <td>
                                             <label class="sr-only" for="score${r.seq}">第 ${r.seq} 题分值</label>
                                             <input class="input input-score num" id="score${r.seq}" name="score${r.seq}" form="scores-form"
@@ -164,7 +164,7 @@
                     以下为发布时的试卷快照，作答与判分均以此为准。
                     <c:choose>
                         <c:when test="${p.withdrawable}">尚无学生作答，可撤回为草稿后修改。</c:when>
-                        <c:when test="${p.status == 'PUBLISHED'}">已有 ${p.startedCount} 名学生开始作答，不能撤回。</c:when>
+                        <c:when test="${p.status == 'PUBLISHED'}">已有 ${p.startedCount} 名学生开始作答，不可撤回。</c:when>
                     </c:choose>
                 </span>
             </div>
@@ -198,7 +198,7 @@
                                 </ul>
                             </c:if>
                             <div class="answer-key">
-                                <span class="answer-key-label">${q.type == 'SHORT' ? '参考答案' : '答案'}</span>
+                                <span class="answer-key-label">${q.type == 'SHORT' ? '参考答案' : '正确答案'}</span>
                                 <span class="answer-key-text rich"><c:out value="${q.answerText}"/></span>
                             </div>
                             <c:if test="${not empty q.analysis}">

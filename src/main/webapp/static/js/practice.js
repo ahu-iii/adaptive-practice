@@ -82,3 +82,42 @@ if (quotaList) {
         focusTarget.querySelector('select').focus();
     });
 }
+
+// ---------- 草稿试卷：实时合计分值并提示未保存 ----------
+const scoreInputs = [...document.querySelectorAll('input[form="scores-form"].input-score')];
+const totalEl = document.querySelector('[data-total-score]');
+const dirtyEl = document.querySelector('[data-score-dirty]');
+if (scoreInputs.length > 0 && totalEl) {
+    const parseScore = (raw) => {
+        const normalized = raw.trim().replace(/[．。]/g, '.')
+            .replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFF10 + 0x30));
+        if (!/^\d+(\.\d0*)?$/.test(normalized)) {
+            return null;
+        }
+        const val = Number(normalized);
+        return val >= 0.5 && val <= 100 ? Math.round(val * 10) : null;
+    };
+    const refreshScores = () => {
+        let tenths = 0;
+        let valid = true;
+        let dirty = false;
+        scoreInputs.forEach((input) => {
+            if (input.value !== input.defaultValue) {
+                dirty = true;
+            }
+            const n = parseScore(input.value);
+            if (n === null) {
+                valid = false;
+            } else {
+                tenths += n;
+            }
+        });
+        if (valid) {
+            totalEl.textContent = tenths % 10 === 0 ? String(tenths / 10) : (tenths / 10).toFixed(1);
+        }
+        if (dirtyEl) {
+            dirtyEl.hidden = !dirty;
+        }
+    };
+    scoreInputs.forEach((input) => input.addEventListener('input', refreshScores));
+}
